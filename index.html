@@ -1289,6 +1289,14 @@
   button.btn-publicar-tuning{background:var(--ok);color:#10240f;
     border-color:rgba(0,0,0,.45)}
   button.btn-publicar-tuning:hover{background:#9bf0a8}
+  /* Borrar el guardado no se parece a «Limpiar» ranuras: rojo,
+     con papelera y el texto completo de qué se elimina. */
+  button.btn-borrar-tuning{background:#571f19;color:#ffe1da;
+    border-color:var(--mal);display:inline-flex;align-items:center;
+    justify-content:center;gap:8px}
+  button.btn-borrar-tuning:hover{background:#75291f;color:#fff}
+  button.btn-borrar-tuning svg{flex:none;width:19px;height:19px}
+  .acciones-guardar button[hidden]{display:none !important}
   @media(max-width:600px){
     /* En celular Guardar y Publicar van lado a lado */
     .acciones .acciones-guardar button{flex:1 1 140px;padding:10px 8px;
@@ -1666,6 +1674,22 @@
     border:1.5px solid var(--mal);background:#2a1713;color:#f3d9d2;
     font-size:.92rem;font-weight:800;line-height:1.5}
   .confirmar-borrado .tarjeta-tuning-acciones{margin-top:9px}
+  /* Notificación de duplicado y confirmación de borrado: encima
+     del panel de guardar y del apartado, sin confundirse con él. */
+  .panel-ayuda-fondo.modal-cuenta-fondo{z-index:90}
+  .modal-cuenta{max-width:520px}
+  .modal-cuenta .modal-cuenta-cuerpo{margin-top:12px;color:var(--texto);
+    font-size:1rem;font-weight:800;line-height:1.55}
+  .modal-cuenta .modal-cuenta-error{margin-top:12px;padding:11px 12px;
+    border:1.5px solid var(--mal);border-radius:10px;background:#2a1713;
+    color:#f3d9d2;font-size:.92rem;font-weight:800;line-height:1.45}
+  .modal-cuenta-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .modal-cuenta-acciones button{flex:1 1 180px;min-height:50px}
+  .modal-cuenta-acciones button[hidden]{display:none !important}
+  .modal-cuenta-acciones button:disabled{opacity:.55;cursor:wait}
+  @media(max-width:520px){
+    .modal-cuenta-acciones button{flex:1 1 100%}
+  }
   .panel-cuenta label{display:block;margin-top:16px;font-weight:900;
     font-size:.92rem}
   .panel-cuenta input[type="text"]{width:100%;min-height:50px;margin-top:7px;
@@ -1917,8 +1941,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <span class="estado-guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
         <div class="acciones-guardar">
           <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog">Guardar T.U.N.I.N.G.</button>
-          <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" aria-haspopup="dialog">Publicar</button>
+          <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" hidden>Publicar</button>
           <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" hidden>Guardar como nuevo</button>
+          <button id="btnBorrarTuning" type="button" class="btn-borrar-tuning" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span>Borrar T.U.N.I.N.G. guardado</span></button>
         </div>
         <button class="btn-compartir" data-compartir="tuning" type="button">Compartir T.U.N.I.N.G.</button>
         <button class="btn-compartir" data-compartir="estadisticas" type="button">Compartir estadísticas del traje</button>
@@ -2091,6 +2116,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <button id="btnVincularDesdePanel" type="button"
           class="btn-vincular-panel">Vincular Discord</button>
       </div>
+    </div>
+  </section>
+</div>
+
+<div class="panel-ayuda-fondo modal-cuenta-fondo"
+  id="modalCuentaFondo" hidden>
+  <section class="panel-ayuda modal-cuenta" id="modalCuenta"
+    role="alertdialog" aria-modal="true"
+    aria-labelledby="tituloModalCuenta"
+    aria-describedby="cuerpoModalCuenta">
+    <div class="panel-ayuda-cabecera">
+      <div>
+        <h2 id="tituloModalCuenta" tabindex="-1"></h2>
+      </div>
+    </div>
+    <p class="modal-cuenta-cuerpo" id="cuerpoModalCuenta"></p>
+    <div class="modal-cuenta-error" id="errorModalCuenta"
+      role="alert" hidden></div>
+    <div class="modal-cuenta-acciones">
+      <button id="btnCancelarModalCuenta" type="button"
+        class="secundario" hidden>Cancelar</button>
+      <button id="btnConfirmarModalCuenta" type="button">Entendido</button>
     </div>
   </section>
 </div>
@@ -55419,6 +55466,9 @@ function volverAMiTuning(){
 }
 
 function pintar(){
+  // La cuenta usa esto para saber si un guardado cargado ya se
+  // editó (Guardar cambios/Borrar) o sigue tal cual se guardó.
+  if (window.__armadoCambio) window.__armadoCambio();
   const hayPersonaje = !!(personaje && traje) && !enCatalogoPrincipal;
   $("inicioVacio").hidden = hayPersonaje;
   $("calculadora").hidden = !hayPersonaje;
@@ -56842,7 +56892,6 @@ abrirMenuTrajes(null, null, true);
   var misTunings = [];
   var publicados = [];
   var intencionGuardarTrasVincular = false;
-  var intencionPublicarTrasVincular = false;
   // Apartado de pantalla completa abierto («mis» o «publicados»)
   // o "" si ninguno; guardar/vincular van como panel encima.
   var vistaApartado = "";
@@ -56855,6 +56904,10 @@ abrirMenuTrajes(null, null, true);
     document.getElementById("btnVincularPrincipal").innerHTML;
   var vinculando = false;
   var guardando = false;
+  var publicando = false;
+  var borrandoGuardado = false;
+  var accionModalCuenta = null;
+  var botonQueAbrioModalCuenta = null;
 
   function $(id) { return document.getElementById(id); }
   function escapar(texto) {
@@ -56912,6 +56965,185 @@ abrirMenuTrajes(null, null, true);
       return "Personaje o traje ya no disponible";
     return [info.personaje, info.set, info.traje]
       .filter(Boolean).join(" · ");
+  }
+
+
+  // ---------- Guardado cargado: cambios, borrado y duplicados ----------
+  // El armado en pantalla puede estar ligado a una fila propia.
+  // Se conserva una foto de lo guardado para distinguir «sin
+  // cambios» (Guardar se convierte en Borrar) de «editado»
+  // (Guardar cambios y Borrar conviven). Publicar solo aparece
+  // con el guardado privado ya al día: primero se guarda en
+  // privado y después se publica.
+  var ICONO_BORRAR = '<svg viewBox="0 0 24 24" aria-hidden="true" ' +
+    'focusable="false" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.2" stroke-linecap="round" ' +
+    'stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3' +
+    'M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+  function clonarDatos(datos) {
+    return datos ? JSON.parse(JSON.stringify(datos)) : null;
+  }
+  function textoCanonico(valor) {
+    if (Array.isArray(valor))
+      return "[" + valor.map(textoCanonico).join(",") + "]";
+    if (valor && typeof valor === "object")
+      return "{" + Object.keys(valor).sort().map(function (clave) {
+        return JSON.stringify(clave) + ":" +
+          textoCanonico(valor[clave]);
+      }).join(",") + "}";
+    return JSON.stringify(valor);
+  }
+  function datosActuales() {
+    return puente ? puente.obtener() : null;
+  }
+  function hayCambiosSinGuardar() {
+    if (!tuningCargado || !tuningCargado.propio) return false;
+    if (!tuningCargado.datosGuardados) return true;
+    return textoCanonico(datosActuales()) !==
+      textoCanonico(tuningCargado.datosGuardados);
+  }
+  // Identidad para anti-duplicados publicados: mismo aspecto
+  // (trajeId, aunque cambie el set de dones) y los DOS especiales
+  // elegidos, sin importar en qué ranura especial quedó cada uno
+  // ni los niveles o ranuras normales. Si falta un especial, no
+  // hay dos especiales que coincidan: se permite publicar.
+  function clavePublicacion(datos) {
+    if (!datos || typeof datos.trajeId !== "string" ||
+        !datos.trajeId || !Array.isArray(datos.especiales))
+      return null;
+    var especiales = datos.especiales.map(function (entrada) {
+      return entrada && typeof entrada.memoria === "string"
+        ? entrada.memoria : null;
+    }).filter(Boolean);
+    if (especiales.length !== 2 ||
+        especiales[0] === especiales[1]) return null;
+    return datos.trajeId + "|" + especiales.slice().sort().join("|");
+  }
+  function esDuplicadoPublicado(datos, idPropio, filas) {
+    var clave = clavePublicacion(datos);
+    if (!clave || !usuario) return false;
+    return (filas || []).some(function (fila) {
+      return fila && fila.publico !== false &&
+        fila.usuario_id !== usuario.id &&
+        (!idPropio || fila.id !== idPropio) &&
+        clavePublicacion(fila.datos) === clave;
+    });
+  }
+  async function existeDuplicadoPublicado(datos, idPropio) {
+    if (!clavePublicacion(datos)) return false;
+    var consulta = cliente.from("tunings")
+      .select("id,usuario_id,datos,publico")
+      .eq("publico", true)
+      .neq("usuario_id", usuario.id)
+      .eq("datos->>trajeId", datos.trajeId);
+    if (idPropio) consulta = consulta.neq("id", idPropio);
+    var respuesta = await consulta;
+    if (respuesta.error) throw respuesta.error;
+    return esDuplicadoPublicado(datos, idPropio, respuesta.data || []);
+  }
+  function cerrarModalCuenta(devolverFoco) {
+    var fondo = $("modalCuentaFondo");
+    if (!fondo || fondo.hidden) return;
+    fondo.hidden = true;
+    accionModalCuenta = null;
+    var destino = botonQueAbrioModalCuenta;
+    botonQueAbrioModalCuenta = null;
+    if (devolverFoco !== false && destino &&
+        destino.offsetParent !== null)
+      destino.focus({ preventScroll: true });
+  }
+  function abrirModalCuenta(opciones, boton) {
+    botonQueAbrioModalCuenta = boton || document.activeElement;
+    accionModalCuenta = opciones.accion || null;
+    $("tituloModalCuenta").textContent = opciones.titulo;
+    $("cuerpoModalCuenta").textContent = opciones.cuerpo;
+    var error = $("errorModalCuenta");
+    error.hidden = true;
+    error.textContent = "";
+    var cancelar = $("btnCancelarModalCuenta");
+    var confirmar = $("btnConfirmarModalCuenta");
+    cancelar.hidden = !opciones.cancelar;
+    cancelar.disabled = false;
+    confirmar.disabled = false;
+    confirmar.textContent = opciones.confirmar || "Entendido";
+    confirmar.className = opciones.peligro ? "btn-borrar-tuning" : "";
+    $("modalCuentaFondo").hidden = false;
+    (opciones.cancelar ? cancelar : confirmar)
+      .focus({ preventScroll: true });
+  }
+  function mostrarDuplicadoPublicado(boton) {
+    abrirModalCuenta({
+      titulo: "No se pudo publicar",
+      cuerpo: "Este mismo set de T.U.N.I.N.G. ya ha sido " +
+        "publicado por otro usuario.",
+      confirmar: "Entendido"
+    }, boton);
+  }
+  function pedirBorrarGuardado(boton) {
+    if (!tuningCargado || !tuningCargado.propio || !usuario) return;
+    var cambios = hayCambiosSinGuardar();
+    abrirModalCuenta({
+      titulo: "¿Borrar este T.U.N.I.N.G. guardado?",
+      cuerpo: "«" + tuningCargado.nombre + "» se eliminará de " +
+        "«Mis T.U.N.I.N.G.»" +
+        (tuningCargado.publico
+          ? " y dejará de estar publicado" : "") +
+        ". No se puede deshacer. Esto no es «Limpiar»: " +
+        (cambios
+          ? "el armado y sus cambios sin guardar seguirán en " +
+            "pantalla, pero ya sin estar ligados a un guardado."
+          : "el armado seguirá en pantalla, pero ya sin estar " +
+            "ligado a un guardado."),
+      cancelar: true,
+      confirmar: "Sí, borrar guardado",
+      peligro: true,
+      accion: borrarGuardadoActual
+    }, boton);
+  }
+  async function borrarGuardadoActual() {
+    if (!tuningCargado || !tuningCargado.propio || !usuario ||
+        borrandoGuardado) return;
+    borrandoGuardado = true;
+    var filaId = tuningCargado.id;
+    var nombre = tuningCargado.nombre;
+    var confirmar = $("btnConfirmarModalCuenta");
+    var cancelar = $("btnCancelarModalCuenta");
+    confirmar.disabled = true;
+    cancelar.disabled = true;
+    confirmar.textContent = "Borrando…";
+    try {
+      var respuesta = await cliente.from("tunings")
+        .delete().eq("id", filaId).eq("usuario_id", usuario.id)
+        .select("id");
+      if (respuesta.error) throw respuesta.error;
+      if (!respuesta.data || !respuesta.data.length)
+        throw new Error("row-level security");
+      misTunings = misTunings.filter(function (f) {
+        return f.id !== filaId;
+      });
+      publicados = publicados.filter(function (f) {
+        return f.id !== filaId;
+      });
+      tuningCargado = null;
+      actualizarBotonesGuardar();
+      cerrarModalCuenta(false);
+      mostrarAviso("<b>T.U.N.I.N.G. borrado.</b> «" +
+        escapar(nombre) + "» se eliminó de tus guardados. " +
+        "El armado sigue en pantalla sin guardar.");
+      $("btnGuardarTuning").focus({ preventScroll: true });
+    } catch (error) {
+      var cajaError = $("errorModalCuenta");
+      cajaError.textContent = mensajeError(error,
+        "No se pudo borrar el T.U.N.I.N.G. guardado. " +
+        "Inténtalo de nuevo.");
+      cajaError.hidden = false;
+      confirmar.disabled = false;
+      cancelar.disabled = false;
+      confirmar.textContent = "Sí, borrar guardado";
+    } finally {
+      borrandoGuardado = false;
+      actualizarBotonesGuardar();
+    }
   }
 
   // ---------- Estado de sesión en previa y principal ----------
@@ -56988,29 +57220,86 @@ abrirMenuTrajes(null, null, true);
   }
   function actualizarBotonesGuardar() {
     var btn = $("btnGuardarTuning");
+    var btnPublicar = $("btnPublicarTuning");
     var btnNuevo = $("btnGuardarComoNuevo");
+    var btnBorrar = $("btnBorrarTuning");
     var estado = $("estadoGuardado");
     if (!btn) return;
+    btn.disabled = guardando || publicando || borrandoGuardado;
+    if (btnPublicar)
+      btnPublicar.disabled = guardando || publicando ||
+        borrandoGuardado;
+    if (btnNuevo)
+      btnNuevo.disabled = guardando || publicando ||
+        borrandoGuardado;
+    if (btnBorrar)
+      btnBorrar.disabled = guardando || publicando ||
+        borrandoGuardado;
     if (tuningCargado && tuningCargado.propio) {
-      btn.textContent = "Guardar cambios";
+      var cambios = hayCambiosSinGuardar();
       btnNuevo.hidden = false;
-      estado.textContent = "Editando «" + tuningCargado.nombre +
-        "» · " + (tuningCargado.publico ? "Público" : "Privado") +
-        (usuario ? "" : " · vincula Discord para guardar");
+      // Publicar solo con un guardado privado y sin cambios
+      // pendientes; si ya es público o aún no se guarda, no va.
+      btnPublicar.hidden = tuningCargado.publico || cambios ||
+        !usuario;
+      btnPublicar.textContent = publicando
+        ? "Publicando…" : "Publicar";
+      if (cambios) {
+        btn.className = "btn-guardar-tuning";
+        btn.textContent = "Guardar cambios";
+        btn.setAttribute("aria-haspopup", "dialog");
+        btn.removeAttribute("aria-label");
+        btnBorrar.hidden = false;
+        estado.textContent = "Editando «" + tuningCargado.nombre +
+          "» · " + (tuningCargado.publico ? "Público" : "Privado") +
+          " · Cambios sin guardar" +
+          (tuningCargado.publico
+            ? "."
+            : ". Guarda los cambios para poder publicarlo.");
+      } else {
+        // Recién cargado y sin editar: Guardar se convierte en
+        // Borrar, bien distinto de «Limpiar» ranuras.
+        btn.className = "btn-borrar-tuning";
+        btn.innerHTML = ICONO_BORRAR +
+          "<span>Borrar T.U.N.I.N.G. guardado</span>";
+        btn.setAttribute("aria-haspopup", "dialog");
+        btn.setAttribute("aria-label",
+          "Borrar el T.U.N.I.N.G. guardado «" +
+          tuningCargado.nombre + "»");
+        btnBorrar.hidden = true;
+        estado.textContent = "Editando «" + tuningCargado.nombre +
+          "» · " + (tuningCargado.publico ? "Público" : "Privado") +
+          " · Guardado" +
+          (tuningCargado.publico
+            ? "."
+            : ". Ya puedes publicarlo.");
+      }
     } else if (tuningCargado && !tuningCargado.propio) {
+      btn.className = "btn-guardar-tuning";
       btn.textContent = "Guardar T.U.N.I.N.G.";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.removeAttribute("aria-label");
+      btnPublicar.hidden = true;
       btnNuevo.hidden = true;
+      btnBorrar.hidden = true;
       estado.textContent = "Copia de «" + tuningCargado.nombre + "»" +
         (tuningCargado.autor ? " de " + tuningCargado.autor : "") +
         (usuario
-          ? ": guárdala como tuya sin tocar el original."
+          ? ": guárdala como tuya sin tocar el original. " +
+            "Queda privada; después podrás publicarla."
           : ": vincula Discord para guardarla como tuya.");
     } else {
+      btn.className = "btn-guardar-tuning";
       btn.textContent = "Guardar T.U.N.I.N.G.";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.removeAttribute("aria-label");
+      btnPublicar.hidden = true;
       btnNuevo.hidden = true;
+      btnBorrar.hidden = true;
       estado.textContent = "";
     }
   }
+  window.__armadoCambio = actualizarBotonesGuardar;
   function aplicarSesion(nuevaSesion) {
     sesion = nuevaSesion || null;
     var anterior = usuario && usuario.id;
@@ -57043,20 +57332,19 @@ abrirMenuTrajes(null, null, true);
   }
 
   // ---------- Vincular Discord (OAuth con PKCE) ----------
-  function guardarBorrador(intencionGuardar, intencionPublicar) {
+  function guardarBorrador(intencionGuardar) {
     try {
       var datos = puente ? puente.obtener() : null;
       if (datos) {
         sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify({
-          datos: datos, intencionGuardar: !!intencionGuardar,
-          intencionPublicar: !!intencionPublicar
+          datos: datos, intencionGuardar: !!intencionGuardar
         }));
       } else {
         sessionStorage.removeItem(CLAVE_BORRADOR);
       }
     } catch (e) { /* sin borrador, el OAuth sigue igual */ }
   }
-  async function vincularDiscord(intencionGuardar, intencionPublicar) {
+  async function vincularDiscord(intencionGuardar) {
     if (vinculando) return;
     if (usuario) { pasarACalculadora(); return; }
     if (!cliente) {
@@ -57070,7 +57358,7 @@ abrirMenuTrajes(null, null, true);
       return;
     }
     vinculando = true;
-    guardarBorrador(intencionGuardar, intencionPublicar);
+    guardarBorrador(intencionGuardar);
     var botones = [$("btnVincularPrevia"), $("btnVincularPrincipal"),
       $("btnVincularDesdePanel")];
     botones.forEach(function (b) { if (b) b.disabled = true; });
@@ -57130,6 +57418,8 @@ abrirMenuTrajes(null, null, true);
   var vistaActual = "";
   var modoGuardar = "nuevo"; // nuevo | cambios | editar-meta
   var idEditarMeta = null;
+  var datosEditarMeta = null;
+  var publicoOriginalEditarMeta = false;
   var publicoElegido = false;
 
   function mostrarEstadoPanel(id, mensaje, tipo) {
@@ -57247,6 +57537,7 @@ abrirMenuTrajes(null, null, true);
       cerrarPanelCuenta();
   });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("modalCuentaFondo").hidden) return;
     if (e.key === "Escape" && !panelFondo.hidden) cerrarPanelCuenta();
   });
 
@@ -57285,6 +57576,9 @@ abrirMenuTrajes(null, null, true);
       '" title="' + escapar(etiqueta) + '">' + interior + "</span>";
   }
   function tarjetaHTML(fila, esMio) {
+    // En «Publicados» lo propio sigue siendo propio: se carga
+    // para editarlo, no como copia de otro usuario.
+    esMio = !!esMio || !!(usuario && fila.usuario_id === usuario.id);
     var info = puente && puente.tarjeta
       ? puente.tarjeta(fila.datos) : null;
     var disponible = !!(info && info.disponible);
@@ -57336,8 +57630,8 @@ abrirMenuTrajes(null, null, true);
         "</b></span></div>";
     }
     var acciones = esMio
-      ? '<button type="button" data-accion="cargar">Cargar</button>' +
-        '<button type="button" class="secundario" data-accion="editar">Editar</button>' +
+      ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
+        '<button type="button" class="secundario" data-accion="editar">Editar nombre/visibilidad</button>' +
         '<button type="button" class="secundario" data-accion="duplicar">Duplicar</button>' +
         '<button type="button" class="secundario" data-accion="publicar">' +
           (fila.publico ? "Despublicar" : "Publicar") + "</button>" +
@@ -57357,7 +57651,7 @@ abrirMenuTrajes(null, null, true);
         (esMio
           ? '<span class="insignia-visibilidad' +
             (fila.publico ? " publico" : "") + '">' +
-            (fila.publico ? "Público" : "Privado") + "</span>"
+            (fila.publico ? "Público · Tuyo" : "Privado") + "</span>"
           : "") +
       "</div>" +
       '<div class="tarjeta-tuning-meta">' +
@@ -57458,6 +57752,24 @@ abrirMenuTrajes(null, null, true);
         "Cuando alguien publique uno, aparecerá aquí. Si " +
         "vinculas Discord, puedes publicar el tuyo.");
   }
+  function sincronizarFilaEnListas(fila) {
+    var indiceMis = misTunings.findIndex(function (f) {
+      return f.id === fila.id;
+    });
+    if (indiceMis >= 0) misTunings[indiceMis] = fila;
+    else misTunings.unshift(fila);
+    var indicePub = publicados.findIndex(function (f) {
+      return f.id === fila.id;
+    });
+    if (fila.publico) {
+      if (indicePub >= 0) {
+        fila.perfil = publicados[indicePub].perfil || fila.perfil;
+        publicados[indicePub] = fila;
+      }
+    } else if (indicePub >= 0) {
+      publicados.splice(indicePub, 1);
+    }
+  }
   async function cargarMis() {
     if (!cliente || !usuario) return;
     mostrarEstadoPanel("estadoMis", "Cargando tus T.U.N.I.N.G.…", "");
@@ -57524,10 +57836,8 @@ abrirMenuTrajes(null, null, true);
 
   // ---------- Guardar / editar ----------
   function textoConfirmarGuardar() {
-    return modoGuardar === "cambios"
-      ? (publicoElegido ? "Guardar y publicar" : "Guardar cambios")
+    return modoGuardar === "cambios" ? "Guardar cambios"
       : modoGuardar === "editar-meta" ? "Guardar"
-      : publicoElegido ? "Publicar T.U.N.I.N.G."
       : "Guardar T.U.N.I.N.G.";
   }
   function fijarPublico(valor) {
@@ -57558,13 +57868,9 @@ abrirMenuTrajes(null, null, true);
     opciones = opciones || {};
     if (!usuario) {
       intencionGuardarTrasVincular = true;
-      intencionPublicarTrasVincular = !!(opciones && opciones.publico);
       mostrarEstadoPanel("estadoVincularPanel",
-        intencionPublicarTrasVincular
-          ? "Vincula Discord para publicar tu T.U.N.I.N.G. " +
-            "Tu armado actual se conserva al volver."
-          : "Vincula Discord para guardar tu T.U.N.I.N.G. " +
-            "Tu armado actual se conserva al volver.", "");
+        "Vincula Discord para guardar tu T.U.N.I.N.G. " +
+        "Tu armado actual se conserva al volver.", "");
       abrirPanelCuenta("vincular", boton);
       return;
     }
@@ -57576,19 +57882,35 @@ abrirMenuTrajes(null, null, true);
     }
     modoGuardar = modo;
     idEditarMeta = opciones.id || null;
+    datosEditarMeta = opciones.datos
+      ? clonarDatos(opciones.datos) : null;
+    publicoOriginalEditarMeta = !!opciones.publico;
     $("nombreTuning").value = opciones.nombre || "";
-    fijarPublico(!!opciones.publico);
+    // Primero guardar en privado, después publicar: un armado
+    // nuevo o un guardado privado con cambios no se publica
+    // desde este formulario. La visibilidad solo se ajusta en
+    // un guardado ya al día (editar-meta) o para despublicar /
+    // conservar público un guardado que ya era público.
+    var mostrarOpcionPublico = modo === "editar-meta" ||
+      (modo === "cambios" && tuningCargado &&
+        tuningCargado.propio && tuningCargado.publico);
+    $("btnPublicoTuning").hidden = !mostrarOpcionPublico;
+    fijarPublico(mostrarOpcionPublico ? !!opciones.publico : false);
     actualizarContadorNombre();
     mostrarEstadoPanel("estadoGuardar", "", "");
     $("textoGuardar").textContent =
       modo === "cambios"
-        ? "Actualiza tu T.U.N.I.N.G. guardado con el armado actual."
+        ? (tuningCargado && tuningCargado.publico
+            ? "Actualiza tu T.U.N.I.N.G. publicado con el " +
+              "armado actual. Sigue público salvo que lo pases " +
+              "a privado."
+            : "Actualiza tu T.U.N.I.N.G. guardado con el " +
+              "armado actual. Queda privado; después de guardar " +
+              "los cambios podrás publicarlo.")
         : modo === "editar-meta"
           ? "Cambia el nombre o la visibilidad; el armado guardado no se toca."
-          : opciones.publico
-            ? "Ponle nombre a tu armado y publícalo para todos."
-            : "Ponle nombre a tu armado. Queda privado en tu " +
-              "cuenta y puedes verlo desde otros dispositivos.";
+          : "Ponle nombre a tu armado. Queda privado en tu " +
+            "cuenta; después de guardarlo podrás publicarlo.";
     $("btnConfirmarGuardar").textContent = textoConfirmarGuardar();
     abrirPanelCuenta("guardar", boton);
     $("nombreTuning").select();
@@ -57599,21 +57921,57 @@ abrirMenuTrajes(null, null, true);
     var nombres = puente.nombres(datos.personajeId, datos.trajeId);
     return nombres ? nombres.personaje : "";
   }
-  // Guardar = privado; Publicar = público. Editando uno propio,
-  // Guardar cambios conserva su visibilidad y Publicar lo pasa
-  // a público. En todos los casos el nombre se edita antes de
-  // confirmar y la visibilidad se puede ajustar en el formulario.
-  function pedirGuardar(boton, publicar) {
+  // Guardar siempre deja el armado en privado (o conserva
+  // público uno que ya lo era). Publicar es un paso posterior,
+  // solo con el guardado privado ya al día.
+  function pedirGuardar(boton) {
     if (tuningCargado && tuningCargado.propio) {
       abrirGuardar("cambios", {
         nombre: tuningCargado.nombre,
-        publico: publicar ? true : tuningCargado.publico
+        publico: tuningCargado.publico
       }, boton);
     } else {
       abrirGuardar("nuevo", {
         nombre: tuningCargado ? tuningCargado.nombre : nombreSugerido(),
-        publico: !!publicar
+        publico: false
       }, boton);
+    }
+  }
+  async function publicarGuardadoActual(boton) {
+    if (!tuningCargado || !tuningCargado.propio ||
+        tuningCargado.publico || hayCambiosSinGuardar() ||
+        !usuario || !cliente || publicando) return;
+    publicando = true;
+    actualizarBotonesGuardar();
+    try {
+      var datos = clonarDatos(tuningCargado.datosGuardados) ||
+        datosActuales();
+      if (await existeDuplicadoPublicado(datos, tuningCargado.id)) {
+        mostrarDuplicadoPublicado(boton);
+        return;
+      }
+      var respuesta = await cliente.from("tunings")
+        .update({ publico: true })
+        .eq("id", tuningCargado.id).eq("usuario_id", usuario.id)
+        .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+        .maybeSingle();
+      if (respuesta.error) throw respuesta.error;
+      if (!respuesta.data) throw new Error("row-level security");
+      var fila = respuesta.data;
+      sincronizarFilaEnListas(fila);
+      tuningCargado.nombre = fila.nombre;
+      tuningCargado.publico = true;
+      mostrarAviso("<b>T.U.N.I.N.G. publicado.</b> «" +
+        escapar(fila.nombre) + "» ya aparece en " +
+        "«Ver T.U.N.I.N.G. publicados».");
+    } catch (error) {
+      mostrarAviso("<b>No se pudo publicar.</b> " +
+        escapar(mensajeError(error,
+          "Inténtalo de nuevo; tu T.U.N.I.N.G. sigue guardado " +
+          "en privado.")));
+    } finally {
+      publicando = false;
+      actualizarBotonesGuardar();
     }
   }
   $("formGuardarTuning").addEventListener("submit", async function (e) {
@@ -57633,6 +57991,33 @@ abrirMenuTrajes(null, null, true);
     btn.textContent = "Guardando…";
     mostrarEstadoPanel("estadoGuardar", "Guardando…", "");
     try {
+      // Anti-duplicados solo al publicar: pasar de privado a
+      // público, o cambiar aspecto/especiales de uno que sigue
+      // público. Guardar en privado siempre se permite, aunque
+      // sea duplicado; renombrar uno público sin tocar su
+      // aspecto/especiales no se autobloquea.
+      var datosCandidato = modoGuardar === "editar-meta"
+        ? datosEditarMeta : datosActuales();
+      var idCandidato = modoGuardar === "editar-meta"
+        ? idEditarMeta
+        : (tuningCargado && tuningCargado.propio
+            ? tuningCargado.id : null);
+      var comprobarDuplicado = false;
+      if (modoGuardar === "editar-meta") {
+        comprobarDuplicado = publicoElegido &&
+          !publicoOriginalEditarMeta;
+      } else if (modoGuardar === "cambios" && tuningCargado &&
+          tuningCargado.propio && publicoElegido) {
+        comprobarDuplicado = !tuningCargado.publico ||
+          clavePublicacion(datosCandidato) !==
+            clavePublicacion(tuningCargado.datosGuardados);
+      }
+      if (comprobarDuplicado &&
+          await existeDuplicadoPublicado(datosCandidato,
+            idCandidato)) {
+        mostrarDuplicadoPublicado(btn);
+        return;
+      }
       var fila = null;
       if (modoGuardar === "editar-meta") {
         var respMeta = await cliente.from("tunings")
@@ -57656,28 +58041,35 @@ abrirMenuTrajes(null, null, true);
       } else {
         var respNuevo = await cliente.from("tunings")
           .insert({ usuario_id: usuario.id, nombre: nombre,
-            publico: publicoElegido, datos: puente.obtener() })
+            publico: false, datos: puente.obtener() })
           .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
           .single();
         if (respNuevo.error) throw respNuevo.error;
         fila = respNuevo.data;
       }
-      var indice = misTunings.findIndex(function (f) {
-        return f.id === fila.id;
-      });
-      if (indice >= 0) misTunings[indice] = fila;
-      else misTunings.unshift(fila);
-      if (modoGuardar !== "editar-meta" ||
-          (tuningCargado && tuningCargado.id === fila.id)) {
+      sincronizarFilaEnListas(fila);
+      if (modoGuardar === "editar-meta") {
+        // Solo nombre/visibilidad: si es el cargado, se actualiza
+        // sin marcar como guardados cambios del armado pendientes.
+        if (tuningCargado && tuningCargado.propio &&
+            tuningCargado.id === fila.id) {
+          tuningCargado.nombre = fila.nombre;
+          tuningCargado.publico = fila.publico;
+        }
+      } else {
         tuningCargado = { id: fila.id, nombre: fila.nombre,
-          publico: fila.publico, propio: true };
+          publico: fila.publico, propio: true,
+          datosGuardados: clonarDatos(datosActuales()) ||
+            clonarDatos(fila.datos) };
       }
       actualizarBotonesGuardar();
       cerrarPanelCuenta();
       mostrarAviso("<b>T.U.N.I.N.G. guardado.</b> «" +
         escapar(fila.nombre) + "» quedó " +
-        (fila.publico ? "público" : "privado") +
-        " en tu cuenta.");
+        (fila.publico
+          ? "público en tu cuenta."
+          : "privado en tu cuenta. Ya puedes publicarlo " +
+            "con «Publicar»."));
     } catch (error) {
       mostrarEstadoPanel("estadoGuardar",
         mensajeError(error, "No se pudo guardar. Inténtalo de nuevo."),
@@ -57686,13 +58078,13 @@ abrirMenuTrajes(null, null, true);
       guardando = false;
       btn.disabled = false;
       btn.textContent = textoConfirmarGuardar();
+      actualizarBotonesGuardar();
     }
   });
   $("btnCancelarGuardar").addEventListener("click", cerrarPanelCuenta);
   $("btnCancelarVincular").addEventListener("click", cerrarPanelCuenta);
   $("btnVincularDesdePanel").addEventListener("click", function () {
-    vincularDiscord(intencionGuardarTrasVincular,
-      intencionPublicarTrasVincular);
+    vincularDiscord(intencionGuardarTrasVincular);
   });
 
   // ---------- Acciones de las listas ----------
@@ -57706,7 +58098,11 @@ abrirMenuTrajes(null, null, true);
     }
     tuningCargado = esMio
       ? { id: fila.id, nombre: fila.nombre,
-          publico: fila.publico, propio: true }
+          publico: fila.publico, propio: true,
+          // Foto de lo que quedó en pantalla al cargar (ya
+          // normalizado): sin tocar nada, Guardar es Borrar.
+          datosGuardados: clonarDatos(datosActuales()) ||
+            clonarDatos(fila.datos) }
       : { id: fila.id, nombre: fila.nombre, propio: false,
           autor: fila.perfil ? fila.perfil.nombre : "" };
     actualizarBotonesGuardar();
@@ -57719,7 +58115,9 @@ abrirMenuTrajes(null, null, true);
       : "";
     mostrarAviso(esMio
       ? "<b>T.U.N.I.N.G. cargado.</b> «" + escapar(fila.nombre) +
-        "» está en pantalla; «Guardar cambios» actualiza tu copia." +
+        "» está en pantalla para editarlo. Si cambias algo, " +
+        "aparece «Guardar cambios»; sin cambios, el botón es " +
+        "«Borrar T.U.N.I.N.G. guardado»." +
         escapar(nota)
       : "<b>Copia cargada.</b> «" + escapar(fila.nombre) + "»" +
         (tuningCargado.autor
@@ -57739,7 +58137,9 @@ abrirMenuTrajes(null, null, true);
     if (!fila) return;
     var accion = boton.dataset.accion;
     var estadoId = esMio ? "estadoMis" : "estadoPublicados";
-    if (accion === "cargar") { cargarFila(fila, esMio); return; }
+    var esPropio = !!esMio ||
+      !!(usuario && fila.usuario_id === usuario.id);
+    if (accion === "cargar") { cargarFila(fila, esPropio); return; }
     if (accion === "borrar") {
       tarjeta.querySelector(".confirmar-borrado").hidden = false;
       return;
@@ -57753,7 +58153,8 @@ abrirMenuTrajes(null, null, true);
     try {
       if (accion === "editar") {
         abrirGuardar("editar-meta", {
-          id: fila.id, nombre: fila.nombre, publico: fila.publico
+          id: fila.id, nombre: fila.nombre, publico: fila.publico,
+          datos: fila.datos
         }, boton);
       } else if (accion === "duplicar") {
         var nombreCopia = (fila.nombre + " (copia)").slice(0, 80);
@@ -57768,6 +58169,11 @@ abrirMenuTrajes(null, null, true);
         mostrarEstadoPanel("estadoMis",
           "Duplicado como «" + nombreCopia + "» (privado).", "exito");
       } else if (accion === "publicar") {
+        if (!fila.publico &&
+            await existeDuplicadoPublicado(fila.datos, fila.id)) {
+          mostrarDuplicadoPublicado(boton);
+          return;
+        }
         var respPub = await cliente.from("tunings")
           .update({ publico: !fila.publico })
           .eq("id", fila.id).eq("usuario_id", usuario.id)
@@ -57776,11 +58182,20 @@ abrirMenuTrajes(null, null, true);
         if (respPub.error) throw respPub.error;
         if (!respPub.data) throw new Error("row-level security");
         Object.assign(fila, respPub.data);
-        if (tuningCargado && tuningCargado.id === fila.id)
+        var indicePub = misTunings.findIndex(function (f) {
+          return f.id === fila.id;
+        });
+        if (indicePub >= 0) misTunings[indicePub] = fila;
+        if (!fila.publico)
+          publicados = publicados.filter(function (f) {
+            return f.id !== fila.id;
+          });
+        if (tuningCargado && tuningCargado.propio &&
+            tuningCargado.id === fila.id)
           tuningCargado.publico = fila.publico;
         actualizarBotonesGuardar();
-        pintarMis();
-        mostrarEstadoPanel("estadoMis",
+        if (esMio) pintarMis(); else pintarPublicados();
+        mostrarEstadoPanel(estadoId,
           fila.publico
             ? "«" + fila.nombre + "» ahora es público."
             : "«" + fila.nombre + "» ahora es privado.", "exito");
@@ -57794,12 +58209,16 @@ abrirMenuTrajes(null, null, true);
         misTunings = misTunings.filter(function (f) {
           return f.id !== fila.id;
         });
-        if (tuningCargado && tuningCargado.id === fila.id) {
+        publicados = publicados.filter(function (f) {
+          return f.id !== fila.id;
+        });
+        if (tuningCargado && tuningCargado.propio &&
+            tuningCargado.id === fila.id) {
           tuningCargado = null;
           actualizarBotonesGuardar();
         }
-        pintarMis();
-        mostrarEstadoPanel("estadoMis",
+        if (esMio) pintarMis(); else pintarPublicados();
+        mostrarEstadoPanel(estadoId,
           "«" + fila.nombre + "» se borró.", "exito");
       } else if (accion === "copiar") {
         var respCopia = await cliente.from("tunings")
@@ -57812,7 +58231,8 @@ abrirMenuTrajes(null, null, true);
         cargarFila(respCopia.data, true);
         mostrarAviso("<b>Guardado como tuyo.</b> «" +
           escapar(fila.nombre) + "» quedó privado en " +
-          "«Mis T.U.N.I.N.G.» y está en pantalla.");
+          "«Mis T.U.N.I.N.G.» y está en pantalla. " +
+          "Ya puedes publicarlo con «Publicar».");
       }
     } catch (error) {
       mostrarEstadoPanel(estadoId, mensajeError(error), "error");
@@ -57851,10 +58271,52 @@ abrirMenuTrajes(null, null, true);
     cargarPublicados();
   });
   $("btnGuardarTuning").addEventListener("click", function () {
-    pedirGuardar(this, false);
+    // Sin cambios sobre un guardado propio, este botón es Borrar.
+    if (tuningCargado && tuningCargado.propio &&
+        !hayCambiosSinGuardar()) {
+      pedirBorrarGuardado(this);
+      return;
+    }
+    pedirGuardar(this);
   });
   $("btnPublicarTuning").addEventListener("click", function () {
-    pedirGuardar(this, true);
+    publicarGuardadoActual(this);
+  });
+  $("btnBorrarTuning").addEventListener("click", function () {
+    pedirBorrarGuardado(this);
+  });
+  $("btnCancelarModalCuenta").addEventListener("click", function () {
+    if (!borrandoGuardado) cerrarModalCuenta(true);
+  });
+  $("btnConfirmarModalCuenta").addEventListener("click", function () {
+    var accion = accionModalCuenta;
+    if (accion) accion();
+    else cerrarModalCuenta(true);
+  });
+  $("modalCuentaFondo").addEventListener("click", function (e) {
+    if (e.target === this && !borrandoGuardado)
+      cerrarModalCuenta(true);
+  });
+  $("modalCuentaFondo").addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !borrandoGuardado) {
+      e.preventDefault();
+      cerrarModalCuenta(true);
+      return;
+    }
+    if (e.key !== "Tab") return;
+    var botones = Array.prototype.filter.call(
+      this.querySelectorAll("button"),
+      function (b) { return !b.hidden && !b.disabled; });
+    if (!botones.length) return;
+    var primero = botones[0];
+    var ultimo = botones[botones.length - 1];
+    if (e.shiftKey && document.activeElement === primero) {
+      e.preventDefault();
+      ultimo.focus({ preventScroll: true });
+    } else if (!e.shiftKey && document.activeElement === ultimo) {
+      e.preventDefault();
+      primero.focus({ preventScroll: true });
+    }
   });
   $("btnGuardarComoNuevo").addEventListener("click", function () {
     var base = tuningCargado ? tuningCargado.nombre : nombreSugerido();
@@ -57910,11 +58372,9 @@ abrirMenuTrajes(null, null, true);
     window.scrollTo(0, 0);
     if (usuario && borrador.intencionGuardar) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
-        "armado; ponle nombre para " +
-        (borrador.intencionPublicar ? "publicarlo." : "guardarlo."));
-      pedirGuardar(borrador.intencionPublicar
-        ? $("btnPublicarTuning") : $("btnGuardarTuning"),
-        !!borrador.intencionPublicar);
+        "armado; ponle nombre para guardarlo en privado. " +
+        "Después podrás publicarlo.");
+      pedirGuardar($("btnGuardarTuning"));
     } else if (usuario) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
         "armado tal como lo dejaste.");
@@ -57973,7 +58433,12 @@ abrirMenuTrajes(null, null, true);
     cliente: function () { return cliente; },
     usuario: function () { return usuario; },
     fijarClienteParaPruebas: function (nuevo) { cliente = nuevo; },
-    fijarSesionParaPruebas: function (nueva) { aplicarSesion(nueva); }
+    fijarSesionParaPruebas: function (nueva) { aplicarSesion(nueva); },
+    clavePublicacion: clavePublicacion,
+    esDuplicadoPublicado: esDuplicadoPublicado,
+    hayCambiosSinGuardar: hayCambiosSinGuardar,
+    tuningCargado: function () { return tuningCargado; },
+    actualizarBotonesGuardar: actualizarBotonesGuardar
   };
 })();
 </script>
