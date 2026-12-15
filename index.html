@@ -1753,6 +1753,67 @@
   .filtro-cuenta-accion button{width:100%;min-height:48px}
   .tarjeta-tuning-creador b{color:var(--texto)}
   .tarjeta-tuning-creador-falta{font-weight:700}
+  /* Etiqueta de personaje: minimalista naranja por defecto
+     (texto y borde naranjas, interior naranja translúcido sobre
+     la tarjeta oscura, sin carita ni marco extra). Primero los
+     iconos de rol de las variantes elegidas, cada uno en su
+     placa de color de rol, y después el nombre corto; el rol
+     no se escribe. Tocarla filtra por ese personaje. */
+  .fila-etiqueta-personaje{display:flex;flex-wrap:wrap}
+  .etiqueta-personaje{display:inline-flex;align-items:center;gap:5px;
+    max-width:100%;min-height:30px;padding:3px 10px 3px 5px;
+    border:1.5px solid var(--aporte-rol);border-radius:999px;
+    background:rgba(245,138,42,.14);color:#ffa14f;
+    font-size:.84rem;font-weight:900;line-height:1.2;
+    overflow-wrap:anywhere}
+  button.etiqueta-personaje{cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.etiqueta-personaje:hover{background:rgba(245,138,42,.24)}
+  button.etiqueta-personaje:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .etiqueta-rol{flex:none;width:19px;height:19px;display:grid;
+    place-items:center;border-radius:5px;background:var(--rol);
+    border:1px solid rgba(0,0,0,.4)}
+  .etiqueta-rol img{width:84%;height:84%;object-fit:contain;
+    display:block}
+  /* Pestañita de variantes al guardar: marcar para qué variantes
+     del personaje es el T.U.N.I.N.G., con la etiqueta de muestra
+     actualizándose al marcar. */
+  .seccion-etiquetas{margin-top:16px;padding:12px;
+    border:1.5px solid var(--borde);border-radius:12px;
+    background:#1d1a16}
+  .etiquetas-titulo{display:block;font-weight:900;font-size:.95rem}
+  .etiquetas-ayuda{margin:5px 0 0;color:var(--suave);
+    font-size:.88rem;font-weight:700;line-height:1.45}
+  .opciones-etiquetas{display:grid;gap:8px;margin-top:11px}
+  button.opcion-etiqueta{display:flex;align-items:center;gap:10px;
+    width:100%;min-height:50px;padding:8px 12px;text-align:left;
+    background:var(--panel2);color:var(--texto);
+    border:1.5px solid var(--borde);border-radius:11px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.opcion-etiqueta .etiqueta-rol{width:26px;height:26px;
+    border-radius:7px}
+  .opcion-etiqueta-texto{flex:1;min-width:0;line-height:1.25}
+  .opcion-etiqueta-texto b{display:block;font-size:.95rem;
+    font-weight:900;overflow-wrap:anywhere}
+  .opcion-etiqueta-texto small{display:block;color:var(--suave);
+    font-size:.82rem;font-weight:800}
+  .opcion-etiqueta-marca{flex:none;width:24px;height:24px;
+    display:grid;place-items:center;border-radius:50%;
+    border:1.5px solid var(--borde);color:transparent;
+    font-size:.85rem;font-weight:900}
+  button.opcion-etiqueta[aria-pressed="true"]{
+    border-color:var(--aporte-rol);
+    background:rgba(245,138,42,.14)}
+  button.opcion-etiqueta[aria-pressed="true"]
+    .opcion-etiqueta-marca{background:var(--aporte-rol);
+    border-color:var(--aporte-rol);color:#241a05}
+  button.opcion-etiqueta:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .etiquetas-previa{display:flex;align-items:center;gap:9px;
+    flex-wrap:wrap;margin-top:12px;color:var(--suave);
+    font-size:.88rem;font-weight:800}
+  .etiquetas-previa .etiqueta-personaje{cursor:default}
   .cuenta-conteo{margin-top:10px;color:var(--suave);
     font-size:.88rem;font-weight:800}
   .cuenta-conteo:empty{display:none}
@@ -2221,6 +2282,14 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </span>
           <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
         </button>
+        <div class="seccion-etiquetas" id="seccionEtiquetas" hidden>
+          <span class="etiquetas-titulo" id="tituloEtiquetas">Etiqueta de personaje</span>
+          <p class="etiquetas-ayuda" id="ayudaEtiquetas"></p>
+          <div class="opciones-etiquetas" id="opcionesEtiquetas"
+            role="group" aria-labelledby="tituloEtiquetas"></div>
+          <div class="etiquetas-previa"><span>Se verá así:</span>
+            <span id="previaEtiqueta"></span></div>
+        </div>
         <div class="cuenta-estado" id="estadoGuardar" role="status"
           aria-live="polite" hidden></div>
         <div class="cuenta-acciones">
@@ -52620,6 +52689,77 @@ function nombreBasePersonaje(p){
   return g ? g.nombre : p.nombre;
 }
 
+// ---------- Etiquetas de personaje ----------
+// Nombre corto por entrada agrupada (42): apellido usual, o
+// nombre de héroe/villano si así aparece en el juego, con las
+// correcciones de Noe. Las entradas separadas cuentan personaje
+// distinto: Midoriya/Midoriya OFA, Shoto/Shoto Fósforo,
+// All Might/All Might Blindado, AFO/AFO Youth y Dabi/Touya.
+const NOMBRE_CORTO_ETIQUETA = {
+  "izuku": "Midoriya", "deku-ofa": "Midoriya OFA",
+  "bakugo": "Bakugo", "ochaco": "Uraraka", "iida": "Iida",
+  "shoto": "Shoto", "shoto-phosphor": "Shoto Fósforo",
+  "tsuyu": "Tsuyu", "kirishima": "Kirishima", "momo": "Momo",
+  "tokoyami": "Tokoyami", "denki": "Denki", "jiro": "Jiro",
+  "shinso": "Shinso", "monoma": "Monoma", "kendo": "Kendo",
+  "ibara": "Ibara", "mirio": "Togata", "tamaki": "Amajiki",
+  "nejire": "Hado", "allmight": "All Might",
+  "armored-allmight": "All Might Blindado", "aizawa": "Aizawa",
+  "mic": "Present Mic", "cementoss": "Cementoss",
+  "endeavor": "Endeavor", "hawks-rapid": "Hawks",
+  "mirko": "Mirko", "star": "Star", "mtlady": "Mount Lady",
+  "shigaraki": "Shigaraki", "afo": "AFO", "afo-youth": "AFO Youth",
+  "dabi": "Dabi", "toya": "Touya", "toga": "Toga",
+  "twice": "Twice", "compress": "Mr. Compress",
+  "kurogiri": "Kurogiri", "nagant": "Nagant", "gentle": "Gentle",
+  "overhaul": "Overhaul"
+};
+function varianteEtiqueta(p){
+  return { id: p.id, estilo: p.estilo || "", nombre: p.nombre,
+    rol: p.rol, nombreRol: NOMBRE_ROL[p.rol] || p.rol,
+    icono: ICONO_ROL[p.rol] || "", claseRol: CLASE_ROL[p.rol] || "" };
+}
+// Etiqueta de un armado guardado/publicado: la elección guardada
+// en datos.etiquetasPersonaje ({personajeId del grupo, sets con
+// los ids de variante marcados}), validada contra la entrada
+// actual. Armados viejos sin elección derivan solo su set
+// armado; si la elección era de otro personaje, también.
+function etiquetaDeDatos(datos){
+  const d = datos && typeof datos === "object" ? datos : {};
+  const p = PERSONAJES.find(x => x.id === d.personajeId) || null;
+  if (!p) return null;
+  const grupo = grupoDe(p);
+  if (!grupo) return null;
+  const cruda = d.etiquetasPersonaje;
+  let sets = [];
+  if (cruda && typeof cruda === "object" &&
+      cruda.personajeId === grupo.id && Array.isArray(cruda.sets)) {
+    const marcados = new Set(cruda.sets.filter(id =>
+      typeof id === "string"));
+    sets = grupo.estilos.filter(x => marcados.has(x.id))
+      .map(x => x.id);
+  }
+  if (!sets.length) sets = [p.id];
+  const variantes = sets.map(id =>
+    varianteEtiqueta(grupo.estilos.find(x => x.id === id)));
+  return { personajeId: grupo.id,
+    nombreCorto: NOMBRE_CORTO_ETIQUETA[grupo.id] || grupo.nombre,
+    nombreGrupo: grupo.nombre, sets,
+    variantes, roles: variantes.map(v => v.rol) };
+}
+// Variantes de la entrada de un set, para la pestañita al
+// guardar: la elegida viene marcada y se pueden marcar las demás.
+function variantesEtiquetaDe(personajeId){
+  const p = PERSONAJES.find(x => x.id === personajeId) || null;
+  if (!p) return null;
+  const grupo = grupoDe(p);
+  if (!grupo) return null;
+  return { personajeId: grupo.id,
+    nombreCorto: NOMBRE_CORTO_ETIQUETA[grupo.id] || grupo.nombre,
+    nombreGrupo: grupo.nombre, actualId: p.id,
+    variantes: grupo.estilos.map(varianteEtiqueta) };
+}
+
 // ---------- Compatibilidad por entrada de personaje ----------
 // Un personaje no puede equipar su propio Tuning en ninguna
 // variante de rol: se bloquean las memorias de todos los sets
@@ -56622,7 +56762,8 @@ window.__armadoTuning = {
         claseRol: CLASE_ROL[mem.rol] || ""
       };
     });
-    if (!p || !t) return { disponible: false, especiales };
+    if (!p || !t) return { disponible: false, especiales,
+      etiqueta: etiquetaDeDatos(d) };
     const rareza = rarezaCodigo(t);
     const proximo = esProximoTraje(t);
     return {
@@ -56636,11 +56777,16 @@ window.__armadoTuning = {
       soloConsolaPC: !!t.soloConsolaPC,
       proximo,
       fecha: proximo ? textoFechaLanzamiento(t) : "",
-      especiales
+      especiales,
+      etiqueta: etiquetaDeDatos(d)
     };
   },
   // Personajes agrupados en orden del juego (42), para el
   // filtro por personaje de guardados y publicados.
+  etiqueta: function (datos) { return etiquetaDeDatos(datos); },
+  variantesEtiqueta: function (personajeId) {
+    return variantesEtiquetaDe(personajeId);
+  },
   personajesFiltro: function () {
     return GRUPOS_PERSONAJE.map(g => ({ id: g.id, nombre: g.nombre }));
   },
@@ -56655,11 +56801,18 @@ window.__armadoTuning = {
     const grupo = grupoDe(p);
     const indiceTraje = grupo
       ? grupo.base.trajes.findIndex(t => t.id === d.trajeId) : -1;
+    const etiqueta = etiquetaDeDatos(d);
     return {
       grupoId: grupo ? grupo.id : p.id,
       indiceGrupo: grupo ? GRUPOS_PERSONAJE.indexOf(grupo) : 9999,
       indiceTraje: indiceTraje < 0 ? 9999 : indiceTraje,
-      rol: p.rol
+      rol: p.rol,
+      // La etiqueta también clasifica: filtrar por su personaje
+      // o por cualquiera de los roles marcados lo encuentra,
+      // además de por su set armado.
+      grupoEtiquetaId: etiqueta ? etiqueta.personajeId : null,
+      rolesEtiqueta: etiqueta ? etiqueta.roles : [],
+      nombreCorto: etiqueta ? etiqueta.nombreCorto : ""
     };
   },
   conteos: function () {
@@ -57175,6 +57328,19 @@ abrirMenuTrajes(null, null, true);
     delete copia.prestadoDe;
     delete copia.prestadoAutor;
     delete copia.prestadoAutorId;
+    return copia;
+  }
+  // Foto para detectar cambios del armado: sin marcas de
+  // prestado y sin la etiqueta de personaje, porque el armado
+  // en pantalla (puente.obtener) no la trae; la elección
+  // guardada vive aparte en tuningCargado.etiquetasGuardadas y
+  // se precarga en la pestañita al guardar cambios. Así, sin
+  // tocar nada, Guardar sigue siendo Borrar / Quitar de
+  // prestados y Re-publicar sigue apagado.
+  function datosParaComparar(datos) {
+    var copia = datosSinMarca(datos);
+    if (copia && typeof copia === "object")
+      delete copia.etiquetasPersonaje;
     return copia;
   }
   function prestadoDePublicado(idPublicado) {
@@ -57916,6 +58082,34 @@ abrirMenuTrajes(null, null, true);
       '" role="img" aria-label="' + escapar(etiqueta) +
       '" title="' + escapar(etiqueta) + '">' + interior + "</span>";
   }
+  // Etiqueta de personaje de la tarjeta: iconos de rol de las
+  // variantes marcadas y nombre corto, naranja minimalista.
+  // Es botón: tocarla aplica el filtro de ese personaje en la
+  // lista donde está, sin cargar el T.U.N.I.N.G.
+  function etiquetaInteriorHTML(etiqueta) {
+    var iconos = etiqueta.variantes.map(function (v) {
+      return '<span class="etiqueta-rol ' + escapar(v.claseRol) +
+        '" aria-hidden="true"><img data-img="' + escapar(v.icono) +
+        '" alt=""></span>';
+    }).join("");
+    return iconos + "<span>" + escapar(etiqueta.nombreCorto) +
+      "</span>";
+  }
+  function etiquetaHTML(etiqueta) {
+    if (!etiqueta || !etiqueta.variantes.length) return "";
+    var roles = etiqueta.variantes.map(function (v) {
+      return v.nombreRol;
+    }).join(", ");
+    return '<div class="fila-etiqueta-personaje">' +
+      '<button type="button" class="etiqueta-personaje" ' +
+      'data-accion="etiqueta" data-personaje="' +
+      escapar(etiqueta.personajeId) + '" aria-label="Etiqueta ' +
+      escapar(etiqueta.nombreCorto) + ", variantes " +
+      escapar(roles) + ". Tocar para filtrar por " +
+      escapar(etiqueta.nombreCorto) + '" title="Filtrar por ' +
+      escapar(etiqueta.nombreCorto) + '">' +
+      etiquetaInteriorHTML(etiqueta) + "</button></div>";
+  }
   function tarjetaHTML(fila, origen) {
     // En «Publicados» lo propio sigue siendo propio: se carga
     // para editarlo, no como copia de otro usuario. El marcador
@@ -57988,6 +58182,7 @@ abrirMenuTrajes(null, null, true);
         "</div>";
     }
     var autor = "";
+    var notaPublicado = "";
     if (origen === "publicados") {
       // El creador va en cada tarjeta publicada, también en la
       // propia, justo debajo de personaje · set · traje.
@@ -58003,17 +58198,27 @@ abrirMenuTrajes(null, null, true);
           ? "<b>" + escapar(creador.nombre) + "</b>"
           : '<span class="tarjeta-tuning-creador-falta">' +
             "Creador no disponible</span>") +
-        "</span></div>" +
-        (!esMio
-          ? '<div class="tarjeta-tuning-meta">' +
-            (yaPrestado
-              ? "En tus T.U.N.I.N.G. prestados"
-              : "Márcalo para guardarlo como prestado") + "</div>"
-          : "");
+        "</span></div>";
+      notaPublicado = !esMio
+        ? '<div class="tarjeta-tuning-meta">' +
+          (yaPrestado
+            ? "En tus T.U.N.I.N.G. prestados"
+            : "Márcalo para guardarlo como prestado") + "</div>"
+        : "";
     } else if (prestado) {
       autor = '<div class="tarjeta-tuning-meta">Prestado de ' +
         "<b>" + escapar(autorPrestado(fila)) + "</b></div>";
     }
+    // Etiqueta de personaje: en Guardados bajo el nombre del
+    // traje (la línea personaje · set · traje); en Publicados
+    // bajo el creador/publicador.
+    var etiqueta = etiquetaHTML(info && info.etiqueta
+      ? info.etiqueta
+      : (puente && puente.etiqueta
+          ? puente.etiqueta(fila.datos) : null));
+    var bloqueEtiqueta = origen === "publicados"
+      ? autor + etiqueta + notaPublicado
+      : etiqueta + autor;
     var acciones = prestado
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
         '<button type="button" class="peligro" data-accion="quitar-prestado">Quitar de prestados</button>'
@@ -58043,7 +58248,7 @@ abrirMenuTrajes(null, null, true);
       "</div>" +
       '<div class="tarjeta-tuning-meta">' +
         escapar(metaArmado(fila.datos)) + "</div>" +
-      autor +
+      bloqueEtiqueta +
       (disponible && info.proximo
         ? '<div class="traje-global-lanzamiento">Próximamente' +
           (info.fecha ? " · " + escapar(info.fecha) : "") + "</div>"
@@ -58101,9 +58306,12 @@ abrirMenuTrajes(null, null, true);
     var nombres = fila.datos && puente
       ? puente.nombres(fila.datos.personajeId, fila.datos.trajeId)
       : null;
+    var etiquetaBusqueda = puente && puente.etiqueta
+      ? puente.etiqueta(fila.datos) : null;
     var bolsa = [fila.nombre,
       nombres ? nombres.personaje : "",
       nombres ? nombres.traje : "",
+      etiquetaBusqueda ? etiquetaBusqueda.nombreCorto : "",
       !esMio && fila.perfil ? fila.perfil.nombre : "",
       fila.datos && fila.datos.prestadoAutor
         ? fila.datos.prestadoAutor : ""
@@ -58157,8 +58365,13 @@ abrirMenuTrajes(null, null, true);
     if (!personajeId && !rol) return true;
     var c = clasificacionFila(fila);
     if (!c) return false;
-    if (personajeId && c.grupoId !== personajeId) return false;
-    if (rol && c.rol !== rol) return false;
+    // Además de su set armado, la etiqueta clasifica: aparece
+    // al filtrar por su personaje y por cualquiera de los
+    // roles de las variantes marcadas.
+    if (personajeId && c.grupoId !== personajeId &&
+        c.grupoEtiquetaId !== personajeId) return false;
+    if (rol && c.rol !== rol &&
+        !(c.rolesEtiqueta || []).includes(rol)) return false;
     return true;
   }
   function poblarFiltrosPersonaje() {
@@ -58399,6 +58612,101 @@ abrirMenuTrajes(null, null, true);
   $("btnPublicoTuning").addEventListener("click", function () {
     fijarPublico(!publicoElegido);
   });
+  // Pestañita de etiqueta de personaje al guardar: si la
+  // entrada tiene más de una variante, se marca para cuáles es
+  // el T.U.N.I.N.G. (la elegida viene marcada; al editar se
+  // precarga la selección guardada). Con una sola variante no
+  // sale pestañita y se etiqueta esa. Cancelar cierra el panel
+  // sin guardar, como siempre.
+  var seleccionEtiquetas = null;
+  function prepararEtiquetas(opciones) {
+    seleccionEtiquetas = null;
+    var seccion = $("seccionEtiquetas");
+    var datos = datosActuales();
+    var info = datos && puente && puente.variantesEtiqueta
+      ? puente.variantesEtiqueta(datos.personajeId) : null;
+    if (!info) { seccion.hidden = true; return; }
+    var marcadas = null;
+    if (opciones && opciones.etiquetas && puente.etiqueta) {
+      var previa = puente.etiqueta({
+        personajeId: datos.personajeId,
+        etiquetasPersonaje: opciones.etiquetas
+      });
+      // Solo precarga si la elección guardada era de esta misma
+      // entrada; si cambió de personaje, manda la elegida.
+      if (previa && opciones.etiquetas.personajeId ===
+          info.personajeId)
+        marcadas = previa.sets.slice();
+    }
+    if (!marcadas || !marcadas.length) marcadas = [info.actualId];
+    seleccionEtiquetas = { info: info, marcadas: marcadas };
+    if (info.variantes.length < 2) { seccion.hidden = true; return; }
+    $("ayudaEtiquetas").textContent =
+      "Marca para qué variantes de " + info.nombreCorto +
+      " es este T.U.N.I.N.G. La etiqueta se verá en tus " +
+      "guardados y, si lo publicas, en Publicados.";
+    pintarOpcionesEtiquetas();
+    seccion.hidden = false;
+  }
+  function etiquetaSeleccionada() {
+    if (!seleccionEtiquetas) return null;
+    var info = seleccionEtiquetas.info;
+    var variantes = info.variantes.filter(function (v) {
+      return seleccionEtiquetas.marcadas.includes(v.id);
+    });
+    return { personajeId: info.personajeId,
+      nombreCorto: info.nombreCorto, variantes: variantes,
+      sets: variantes.map(function (v) { return v.id; }) };
+  }
+  function pintarOpcionesEtiquetas() {
+    if (!seleccionEtiquetas) return;
+    var info = seleccionEtiquetas.info;
+    $("opcionesEtiquetas").innerHTML =
+      info.variantes.map(function (v) {
+        var marcada =
+          seleccionEtiquetas.marcadas.includes(v.id);
+        return '<button type="button" class="opcion-etiqueta" ' +
+          'data-variante-etiqueta="' + escapar(v.id) +
+          '" aria-pressed="' + String(marcada) + '">' +
+          '<span class="etiqueta-rol ' + escapar(v.claseRol) +
+          '" aria-hidden="true"><img data-img="' +
+          escapar(v.icono) + '" alt=""></span>' +
+          '<span class="opcion-etiqueta-texto"><b>' +
+          escapar(v.estilo || info.nombreCorto) + "</b><small>" +
+          escapar(v.nombreRol) +
+          (v.id === info.actualId ? " · variante elegida" : "") +
+          '</small></span>' +
+          '<span class="opcion-etiqueta-marca" ' +
+          'aria-hidden="true">✓</span></button>';
+      }).join("");
+    var etiqueta = etiquetaSeleccionada();
+    $("previaEtiqueta").innerHTML = etiqueta.variantes.length
+      ? '<span class="etiqueta-personaje">' +
+        etiquetaInteriorHTML(etiqueta) + "</span>"
+      : '<span>Marca al menos una variante</span>';
+  }
+  $("opcionesEtiquetas").addEventListener("click", function (e) {
+    var boton = e.target.closest("[data-variante-etiqueta]");
+    if (!boton || !seleccionEtiquetas) return;
+    var id = boton.dataset.varianteEtiqueta;
+    var indice = seleccionEtiquetas.marcadas.indexOf(id);
+    if (indice >= 0) seleccionEtiquetas.marcadas.splice(indice, 1);
+    else seleccionEtiquetas.marcadas.push(id);
+    pintarOpcionesEtiquetas();
+    if (seleccionEtiquetas.marcadas.length)
+      mostrarEstadoPanel("estadoGuardar", "", "");
+    var renovado = $("opcionesEtiquetas")
+      .querySelector('[data-variante-etiqueta="' + id + '"]');
+    if (renovado) renovado.focus({ preventScroll: true });
+  });
+  // Elección lista para guardar en datos.etiquetasPersonaje, o
+  // null si no hay ninguna variante marcada.
+  function datosEtiquetasElegidas() {
+    var etiqueta = etiquetaSeleccionada();
+    if (!etiqueta || !etiqueta.sets.length) return null;
+    return { personajeId: etiqueta.personajeId,
+      sets: etiqueta.sets };
+  }
   function abrirGuardar(modo, opciones, boton) {
     opciones = opciones || {};
     if (!usuario) {
@@ -58452,6 +58760,12 @@ abrirMenuTrajes(null, null, true);
           ? "Cambia el nombre o la visibilidad; el armado guardado no se toca."
           : "Ponle nombre a tu armado. Queda privado en tu " +
             "cuenta; después de guardarlo podrás publicarlo.";
+    if (modo === "editar-meta") {
+      seleccionEtiquetas = null;
+      $("seccionEtiquetas").hidden = true;
+    } else {
+      prepararEtiquetas(opciones);
+    }
     $("btnConfirmarGuardar").textContent = textoConfirmarGuardar();
     abrirPanelCuenta("guardar", boton);
     $("nombreTuning").select();
@@ -58484,7 +58798,8 @@ abrirMenuTrajes(null, null, true);
     if (tuningCargado && tuningCargado.propio) {
       abrirGuardar("cambios", {
         nombre: tuningCargado.nombre,
-        publico: tuningCargado.publico
+        publico: tuningCargado.publico,
+        etiquetas: tuningCargado.etiquetasGuardadas || null
       }, boton);
     } else {
       abrirGuardar("nuevo", {
@@ -58510,6 +58825,22 @@ abrirMenuTrajes(null, null, true);
         ? datosActuales()
         : clonarDatos(tuningCargado.datosGuardados) ||
           datosActuales();
+      if (republicar && datos && puente && puente.etiqueta) {
+        // Re-publicar no pregunta de nuevo: conserva la
+        // etiqueta guardada (normalizada a la entrada actual;
+        // un guardado viejo deriva solo su set armado). Para
+        // cambiarla está «Guardar cambios» con su pestañita.
+        var etiquetaActual = puente.etiqueta({
+          personajeId: datos.personajeId,
+          etiquetasPersonaje:
+            tuningCargado.etiquetasGuardadas || null
+        });
+        if (etiquetaActual)
+          datos.etiquetasPersonaje = {
+            personajeId: etiquetaActual.personajeId,
+            sets: etiquetaActual.sets
+          };
+      }
       // Anti-duplicados otra vez al re-publicar, contra
       // publicados de otros; el propio no se autobloquea. Si
       // es duplicado, no se sobrescribe el publicado anterior.
@@ -58531,10 +58862,14 @@ abrirMenuTrajes(null, null, true);
       sincronizarFilaEnListas(fila);
       tuningCargado.nombre = fila.nombre;
       tuningCargado.publico = true;
-      if (republicar)
+      if (republicar) {
+        tuningCargado.etiquetasGuardadas = fila.datos &&
+          fila.datos.etiquetasPersonaje
+          ? clonarDatos(fila.datos.etiquetasPersonaje) : null;
         tuningCargado.datosGuardados =
-          datosSinMarca(clonarDatos(datosActuales()) ||
+          datosParaComparar(clonarDatos(datosActuales()) ||
             clonarDatos(fila.datos));
+      }
       pintarMis();
       pintarPublicados();
       mostrarAviso(republicar
@@ -58570,6 +58905,18 @@ abrirMenuTrajes(null, null, true);
       $("nombreTuning").focus({ preventScroll: true });
       return;
     }
+    var etiquetasElegidas = modoGuardar === "editar-meta"
+      ? null : datosEtiquetasElegidas();
+    if (modoGuardar !== "editar-meta" && !etiquetasElegidas) {
+      mostrarEstadoPanel("estadoGuardar",
+        "Marca al menos una variante para la etiqueta de " +
+        "personaje.", "error");
+      var primeraOpcion = $("opcionesEtiquetas")
+        .querySelector("[data-variante-etiqueta]");
+      if (primeraOpcion)
+        primeraOpcion.focus({ preventScroll: true });
+      return;
+    }
     guardando = true;
     var btn = $("btnConfirmarGuardar");
     btn.disabled = true;
@@ -58585,6 +58932,8 @@ abrirMenuTrajes(null, null, true);
         !!(tuningCargado && tuningCargado.prestado);
       var datosCandidato = modoGuardar === "editar-meta"
         ? datosEditarMeta : datosActuales();
+      if (datosCandidato && etiquetasElegidas)
+        datosCandidato.etiquetasPersonaje = etiquetasElegidas;
       var idCandidato = modoGuardar === "editar-meta"
         ? idEditarMeta
         : (tuningCargado && tuningCargado.propio
@@ -58619,7 +58968,7 @@ abrirMenuTrajes(null, null, true);
         var respCambios = await cliente.from("tunings")
           .update({ nombre: nombre,
             publico: eraPrestado ? false : publicoElegido,
-            datos: puente.obtener() })
+            datos: datosCandidato })
           .eq("id", tuningCargado.id).eq("usuario_id", usuario.id)
           .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
           .maybeSingle();
@@ -58629,7 +58978,7 @@ abrirMenuTrajes(null, null, true);
       } else {
         var respNuevo = await cliente.from("tunings")
           .insert({ usuario_id: usuario.id, nombre: nombre,
-            publico: false, datos: puente.obtener() })
+            publico: false, datos: datosCandidato })
           .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
           .single();
         if (respNuevo.error) throw respNuevo.error;
@@ -58648,7 +58997,10 @@ abrirMenuTrajes(null, null, true);
         tuningCargado = { id: fila.id, nombre: fila.nombre,
           publico: fila.publico, propio: true, prestado: false,
           prestadoDe: null, autor: "",
-          datosGuardados: datosSinMarca(
+          etiquetasGuardadas: fila.datos &&
+            fila.datos.etiquetasPersonaje
+            ? clonarDatos(fila.datos.etiquetasPersonaje) : null,
+          datosGuardados: datosParaComparar(
             clonarDatos(datosActuales()) ||
             clonarDatos(fila.datos)) };
       }
@@ -58701,14 +59053,22 @@ abrirMenuTrajes(null, null, true);
           propio: true, prestado: prestado,
           prestadoDe: prestado ? fila.datos.prestadoDe : null,
           autor: prestado ? autorPrestado(fila) : "",
+          // Etiqueta del original: la copia prestada la conserva
+          // y al guardar cambios se precarga en la pestañita.
+          etiquetasGuardadas: fila.datos &&
+            fila.datos.etiquetasPersonaje
+            ? clonarDatos(fila.datos.etiquetasPersonaje) : null,
           // Foto de lo que quedó en pantalla al cargar (ya
           // normalizado y sin la marca de prestado): sin tocar
           // nada, Guardar es Borrar / Quitar de prestados.
-          datosGuardados: datosSinMarca(
+          datosGuardados: datosParaComparar(
             clonarDatos(datosActuales()) ||
             clonarDatos(fila.datos)) }
       : { id: fila.id, nombre: fila.nombre, propio: false,
           copiaPublicada: true,
+          etiquetasGuardadas: fila.datos &&
+            fila.datos.etiquetasPersonaje
+            ? clonarDatos(fila.datos.etiquetasPersonaje) : null,
           autor: fila.perfil ? fila.perfil.nombre : "" };
     actualizarBotonesGuardar();
     cerrarPanelCuenta();
@@ -58876,6 +59236,16 @@ abrirMenuTrajes(null, null, true);
     var esPropio = !!esMioLista ||
       !!(usuario && fila.usuario_id === usuario.id);
     var prestado = !!(esMioLista && esPrestado(fila));
+    if (accion === "etiqueta") {
+      // Aplica el filtro de ese personaje en esta lista, sin
+      // cargar el T.U.N.I.N.G. ni tocar la sesión.
+      $(esMioLista
+        ? "filtroPersonajeMis" : "filtroPersonajePublicados")
+        .value = boton.dataset.personaje || "";
+      if (esMioLista) pintarMis();
+      else pintarPublicados();
+      return;
+    }
     if (accion === "marcador") {
       alternarMarcador(fila, boton);
       return;
@@ -59089,7 +59459,9 @@ abrirMenuTrajes(null, null, true);
     }
     var base = tuningCargado ? tuningCargado.nombre : nombreSugerido();
     abrirGuardar("nuevo", {
-      nombre: (base + " (copia)").slice(0, 80), publico: false
+      nombre: (base + " (copia)").slice(0, 80), publico: false,
+      etiquetas: tuningCargado
+        ? tuningCargado.etiquetasGuardadas || null : null
     }, this);
   });
   $("btnGuardarActualDesdeMis").addEventListener("click", function () {
@@ -59215,7 +59587,9 @@ abrirMenuTrajes(null, null, true);
     cargarPublicados: cargarPublicados,
     misTunings: function () { return misTunings; },
     publicados: function () { return publicados; },
-    pestanaMis: function () { return pestanaMis; }
+    pestanaMis: function () { return pestanaMis; },
+    etiquetaHTML: etiquetaHTML,
+    datosEtiquetasElegidas: datosEtiquetasElegidas
   };
 })();
 </script>
