@@ -1,0 +1,11 @@
+.git
+.git/**
+.wrangler
+.wrangler/**
+node_modules
+node_modules/**
+.env
+.env.*
+wrangler.jsonc
+README.md
+**/.DS_Store
