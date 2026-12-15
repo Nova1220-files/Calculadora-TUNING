@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:,">
+<!-- Icono provisional: logo de la comunidad de Discord de Noe
+     (huellas blancas sobre fondo negro), tal cual, sin
+     recolorear ni recortar. -->
+<link rel="icon" type="image/jpeg" href="assets/icono-comunidad.jpg">
+<link rel="apple-touch-icon" href="assets/icono-comunidad.jpg">
+<meta name="theme-color" content="#000000">
 <title>Calculadora de T.U.N.I.N.G. · Ultra Rumble</title>
 <style>
   :root{
@@ -2110,9 +2115,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <span class="estado-compartir" id="estadoCompartir" role="status" aria-live="polite"></span>
         <span class="estado-guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
         <div class="acciones-guardar">
-          <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog" aria-describedby="estadoGuardado" disabled title="Completa todas las ranuras para guardar: faltan 10 ranuras normales y 2 especiales (van 0/10 normales y 0/2 especiales).">Guardar T.U.N.I.N.G.</button>
+          <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-describedby="estadoGuardado" disabled title="Completa todas las ranuras para guardar: faltan 10 ranuras normales y 2 especiales (van 0/10 normales y 0/2 especiales).">Guardar T.U.N.I.N.G.</button>
           <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" aria-describedby="estadoGuardado" disabled hidden>Publicar</button>
-          <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" aria-describedby="estadoGuardado" disabled hidden>Guardar como nuevo</button>
+          <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-describedby="estadoGuardado" disabled hidden>Guardar como nuevo</button>
           <button id="btnBorrarTuning" type="button" class="btn-borrar-tuning" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span>Borrar T.U.N.I.N.G. guardado</span></button>
         </div>
         <button class="btn-compartir" data-compartir="tuning" type="button">Compartir T.U.N.I.N.G.</button>
@@ -2382,19 +2387,14 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <div class="lista-tunings" id="listaPublicados"></div>
     </div>
 
+    <!-- Guardar ya no pide nombre: se guarda directo con nombre
+         automático personaje · traje. Este panel solo sale si
+         hay variantes de personaje que etiquetar, o para
+         editar la visibilidad de un guardado. -->
     <div id="vistaGuardar" hidden>
-      <p id="textoGuardar">Ponle nombre a tu armado.</p>
+      <p id="textoGuardar">Elige la etiqueta de personaje para
+        guardar tu T.U.N.I.N.G.</p>
       <form id="formGuardarTuning" novalidate>
-        <label for="nombreTuning">Nombre del T.U.N.I.N.G.</label>
-        <input id="nombreTuning" name="nombre" type="text"
-          maxlength="80" autocomplete="off"
-          aria-describedby="ayudaNombreTuning estadoGuardar"
-          aria-invalid="false"
-          placeholder="Ej.: Tanque para ranked">
-        <div class="reporte-meta">
-          <span id="ayudaNombreTuning">Entre 1 y 80 caracteres.</span>
-          <span class="reporte-contador" id="contadorNombreTuning">0 / 80</span>
-        </div>
         <button id="btnPublicoTuning" type="button"
           class="interruptor opcion-publico" aria-pressed="false">
           <span class="opcion-publico-texto">
@@ -57587,63 +57587,59 @@ abrirMenuTrajes(null, null, true);
     if (window.__pasarACalculadora) window.__pasarACalculadora();
     else document.documentElement.classList.remove("con-previa");
   }
-  function textoNombre(valor) {
-    return typeof valor === "string" && valor.trim()
-      ? valor.trim() : "";
+  // Nombre visible de Discord, no el @ (username): manda el
+  // nombre global/visible de la sesión sobre perfil.nombre,
+  // que puede traer guardado el @ de antes. Prioridad:
+  // custom_claims.global_name, global_name y display_name de
+  // user_metadata, luego los equivalentes de
+  // identities[].identity_data; de respaldo full_name/name y
+  // al final preferred_username/user_name (también con sus
+  // equivalentes en identities). perfil.nombre solo entra si
+  // la sesión no trae ningún nombre. Sin sesión devuelve "".
+  function nombreLimpio(valor) {
+    return typeof valor === "string" ? valor.trim() : "";
   }
-  // Nombre visible/global de Discord desde la sesión. Supabase
-  // lo guarda en user_metadata.custom_claims.global_name; puede
-  // venir directo (global_name/display_name) o en
-  // identities[].identity_data. full_name/name en Discord
-  // suelen ser el username (@), así que solo son respaldo.
-  function nombreVisibleSesion() {
-    var meta = (usuario && usuario.user_metadata) || {};
-    var reclamos = meta.custom_claims || {};
-    var visible = textoNombre(reclamos.global_name) ||
-      textoNombre(meta.global_name) ||
-      textoNombre(meta.display_name);
-    if (visible) return visible;
-    var identidades = usuario && Array.isArray(usuario.identities)
+  function nombreSesion() {
+    if (!usuario) return "";
+    var meta = usuario.user_metadata || {};
+    var identidades = Array.isArray(usuario.identities)
       ? usuario.identities : [];
-    for (var i = 0; i < identidades.length; i++) {
-      var datos = (identidades[i] &&
-        identidades[i].identity_data) || {};
-      var reclamosId = datos.custom_claims || {};
-      visible = textoNombre(reclamosId.global_name) ||
-        textoNombre(datos.global_name) ||
-        textoNombre(datos.display_name);
-      if (visible) return visible;
+    var datosIdentidad = identidades.map(function (identidad) {
+      return identidad && identidad.identity_data &&
+        typeof identidad.identity_data === "object"
+        ? identidad.identity_data : {};
+    });
+    function globalDe(fuente) {
+      var reclamos = fuente && fuente.custom_claims &&
+        typeof fuente.custom_claims === "object"
+        ? fuente.custom_claims : {};
+      return reclamos.global_name;
     }
-    return "";
-  }
-  function nombreRespaldoSesion() {
-    var meta = (usuario && usuario.user_metadata) || {};
-    var respaldo = textoNombre(meta.full_name) ||
-      textoNombre(meta.name) ||
-      textoNombre(meta.preferred_username) ||
-      textoNombre(meta.user_name);
-    if (respaldo) return respaldo;
-    var identidades = usuario && Array.isArray(usuario.identities)
-      ? usuario.identities : [];
-    for (var i = 0; i < identidades.length; i++) {
-      var datos = (identidades[i] &&
-        identidades[i].identity_data) || {};
-      respaldo = textoNombre(datos.full_name) ||
-        textoNombre(datos.name) ||
-        textoNombre(datos.preferred_username) ||
-        textoNombre(datos.user_name);
-      if (respaldo) return respaldo;
+    var candidatos = [
+      globalDe(meta), meta.global_name, meta.display_name
+    ];
+    datosIdentidad.forEach(function (datos) {
+      candidatos.push(globalDe(datos), datos.global_name,
+        datos.display_name);
+    });
+    candidatos.push(meta.full_name, meta.name);
+    datosIdentidad.forEach(function (datos) {
+      candidatos.push(datos.full_name, datos.name);
+    });
+    candidatos.push(meta.preferred_username, meta.user_name);
+    datosIdentidad.forEach(function (datos) {
+      candidatos.push(datos.preferred_username, datos.user_name);
+    });
+    for (var i = 0; i < candidatos.length; i++) {
+      var nombre = nombreLimpio(candidatos[i]);
+      if (nombre) return nombre;
     }
     return "";
   }
   function nombreUsuario() {
-    // La sesión gana sobre un perfil.nombre viejo (username)
-    // cuando trae nombre visible/global; sin global, el perfil
-    // (ya corregido por SQL si se ejecutó) y luego el username
-    // de respaldo.
-    return nombreVisibleSesion() ||
-      textoNombre(perfil && perfil.nombre) ||
-      nombreRespaldoSesion() || "Usuario de Discord";
+    return nombreSesion() ||
+      nombreLimpio(perfil && perfil.nombre) ||
+      "Usuario de Discord";
   }
   function avatarUsuario() {
     if (perfil && perfil.avatar_url) return perfil.avatar_url;
@@ -57696,28 +57692,24 @@ abrirMenuTrajes(null, null, true);
       (!usuario || fila.usuario_id === usuario.id));
   }
   // Creador de un publicado: si es propio manda el nombre
-  // visible/global de la sesión (aunque perfiles.nombre aún
-  // traiga el username viejo); si es ajeno, perfiles.nombre
-  // (tras la corrección SQL ya es el global). Sin nombre ajeno
-  // no se inventa ninguno: la tarjeta lo dice discreto y el
-  // filtro por creador simplemente no lo encuentra.
+  // visible de la sesión (nombreSesion) sobre el
+  // perfiles.nombre guardado, que puede ser el @; si es ajeno,
+  // solo perfiles.nombre tal como vino con la lista. Sin
+  // nombre no se inventa ninguno: la tarjeta lo dice discreto
+  // y el filtro por creador simplemente no lo encuentra. El
+  // buscador general, el filtro por creador, la copia cargada
+  // y el prestado nuevo usan este mismo nombre.
   function creadorPublicado(fila) {
     var p = fila && fila.perfil ? fila.perfil : null;
     var esPropio = !!(usuario && fila &&
       fila.usuario_id === usuario.id);
-    var nombre = esPropio ? nombreVisibleSesion() : "";
-    if (!nombre) nombre = textoNombre(p && p.nombre);
+    var nombre = esPropio
+      ? nombreSesion() || nombreLimpio(p && p.nombre) ||
+        nombreLimpio(perfil && perfil.nombre)
+      : nombreLimpio(p && p.nombre);
     var avatar = p && typeof p.avatar_url === "string"
       ? p.avatar_url : "";
-    if (esPropio) {
-      var meta = usuario.user_metadata || {};
-      if (!nombre)
-        nombre = textoNombre(perfil && perfil.nombre) ||
-          nombreRespaldoSesion();
-      if (!avatar)
-        avatar = (perfil && perfil.avatar_url) || meta.avatar_url ||
-          meta.picture || "";
-    }
+    if (esPropio && !avatar) avatar = avatarUsuario();
     return { nombre: nombre, avatar: avatar };
   }
   function autorPrestado(fila) {
@@ -58291,9 +58283,20 @@ abrirMenuTrajes(null, null, true);
       btn.disabled = ocupado || !completo;
       if (completo) btn.removeAttribute("title");
       else btn.title = textoFaltanRanuras(conteo, "guardar");
+      // Guardar solo abre diálogo si hay variantes que
+      // etiquetar; sin variantes guarda directo.
+      if (guardarAbreVariantes()) {
+        btn.setAttribute("aria-haspopup", "dialog");
+        if (btnNuevo)
+          btnNuevo.setAttribute("aria-haspopup", "dialog");
+      } else {
+        btn.removeAttribute("aria-haspopup");
+        if (btnNuevo) btnNuevo.removeAttribute("aria-haspopup");
+      }
     } else {
       btn.removeAttribute("title");
       if (btnEsBorrar) btn.disabled = ocupado;
+      if (esCopiaAjena) btn.removeAttribute("aria-haspopup");
     }
     // Texto de estado visible junto a los botones: qué falta
     // para poder guardar o publicar.
@@ -58337,6 +58340,10 @@ abrirMenuTrajes(null, null, true);
         perfil = respuesta.data;
         actualizarBarraCuenta();
         actualizarPrevia();
+        // El perfil recién llegado no pisa el nombre visible
+        // de la sesión, pero si la sesión no traía nombre, el
+        // autor de mis publicados puede completarse con él.
+        if (vistaApartado === "publicados") pintarPublicados();
       }
     } catch (e) { /* el perfil de la sesión ya se muestra */ }
   }
@@ -58494,7 +58501,7 @@ abrirMenuTrajes(null, null, true);
     document.body.style.overflow = "hidden";
     panelFondo.hidden = false;
     var foco = vista === "guardar"
-      ? $("nombreTuning") : $("btnVincularDesdePanel");
+      ? $("btnConfirmarGuardar") : $("btnVincularDesdePanel");
     if (foco) foco.focus({ preventScroll: true });
   }
   function salirApartadoCuenta(devolverFoco) {
@@ -58774,7 +58781,7 @@ abrirMenuTrajes(null, null, true);
         '<button type="button" class="peligro" data-accion="quitar-prestado">Quitar de prestados</button>'
       : esMio
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
-        '<button type="button" class="secundario" data-accion="editar">Editar nombre/visibilidad</button>' +
+        '<button type="button" class="secundario" data-accion="editar">Editar visibilidad</button>' +
         '<button type="button" class="secundario" data-accion="duplicar"' +
           (conteoFila.completo ? ""
             : ' disabled title="' + escapar(textoFaltanRanuras(
@@ -58883,7 +58890,9 @@ abrirMenuTrajes(null, null, true);
       utilidadesBusqueda.map(function (u) {
         return u.texto;
       }).join(" "),
-      creadorPublicado(fila).nombre,
+      // En Publicados, el autor buscable es el mismo nombre
+      // visible de la tarjeta (propio: sesión; ajeno: perfil).
+      !esMio ? creadorPublicado(fila).nombre : "",
       fila.datos && fila.datos.prestadoAutor
         ? fila.datos.prestadoAutor : ""
     ].join(" ").toLowerCase()
@@ -59234,18 +59243,8 @@ abrirMenuTrajes(null, null, true);
     if (confirmar && !guardando)
       confirmar.textContent = textoConfirmarGuardar();
   }
-  function actualizarContadorNombre() {
-    var largo = $("nombreTuning").value.trim().length;
-    var contador = $("contadorNombreTuning");
-    contador.textContent = largo + " / 80";
-    contador.classList.toggle("fuera", largo > 80);
-    $("nombreTuning").setAttribute("aria-invalid",
-      String(largo > 80));
-    return largo;
-  }
-  $("nombreTuning").addEventListener("input", actualizarContadorNombre);
   $("btnPublicoTuning").addEventListener("click", function () {
-    // Pasar a público desde editar nombre/visibilidad exige el
+    // Pasar a público desde editar visibilidad exige el
     // armado guardado completo; despublicar siempre se puede.
     if (!publicoElegido && modoGuardar === "editar-meta" &&
         !publicoOriginalEditarMeta) {
@@ -59261,9 +59260,11 @@ abrirMenuTrajes(null, null, true);
   // Pestañita de etiqueta de personaje al guardar: si la
   // entrada tiene más de una variante, se marca para cuáles es
   // el T.U.N.I.N.G. (la elegida viene marcada; al editar se
-  // precarga la selección guardada). Con una sola variante no
-  // sale pestañita y se etiqueta esa. Cancelar cierra el panel
-  // sin guardar, como siempre.
+  // precarga la selección guardada) y solo esa elección sale
+  // antes de guardar. Con una sola variante no sale panel: se
+  // etiqueta esa y se guarda directo. Devuelve true si la
+  // pestañita quedó visible. Cancelar cierra el panel sin
+  // guardar, como siempre.
   var seleccionEtiquetas = null;
   function prepararEtiquetas(opciones) {
     seleccionEtiquetas = null;
@@ -59271,7 +59272,7 @@ abrirMenuTrajes(null, null, true);
     var datos = datosActuales();
     var info = datos && puente && puente.variantesEtiqueta
       ? puente.variantesEtiqueta(datos.personajeId) : null;
-    if (!info) { seccion.hidden = true; return; }
+    if (!info) { seccion.hidden = true; return false; }
     var marcadas = null;
     if (opciones && opciones.etiquetas && puente.etiqueta) {
       var previa = puente.etiqueta({
@@ -59286,13 +59287,27 @@ abrirMenuTrajes(null, null, true);
     }
     if (!marcadas || !marcadas.length) marcadas = [info.actualId];
     seleccionEtiquetas = { info: info, marcadas: marcadas };
-    if (info.variantes.length < 2) { seccion.hidden = true; return; }
+    if (info.variantes.length < 2) {
+      seccion.hidden = true;
+      return false;
+    }
     $("ayudaEtiquetas").textContent =
       "Marca para qué variantes de " + info.nombreCorto +
       " es este T.U.N.I.N.G. La etiqueta se verá en tus " +
       "guardados y, si lo publicas, en Publicados.";
     pintarOpcionesEtiquetas();
     seccion.hidden = false;
+    return true;
+  }
+  // ¿Guardar abriría la pestañita de variantes? Para el
+  // aria-haspopup de los botones Guardar: con variantes hay
+  // diálogo; sin variantes se guarda directo.
+  function guardarAbreVariantes() {
+    var datos = datosActuales();
+    if (!datos || !puente || !puente.variantesEtiqueta)
+      return false;
+    var info = puente.variantesEtiqueta(datos.personajeId);
+    return !!(info && info.variantes.length > 1);
   }
   function etiquetaSeleccionada() {
     if (!seleccionEtiquetas) return null;
@@ -59353,11 +59368,42 @@ abrirMenuTrajes(null, null, true);
     return { personajeId: etiqueta.personajeId,
       sets: etiqueta.sets };
   }
+  // Nombre automático del T.U.N.I.N.G.: personaje · traje, sin
+  // pedirlo en ningún modal. Tope de 80 como antes.
+  function nombreAutomatico(datos) {
+    if (!datos || !puente || !puente.nombres) return "";
+    var nombres = puente.nombres(datos.personajeId,
+      datos.trajeId);
+    if (!nombres || !nombres.personaje) return "";
+    var nombre = nombres.traje
+      ? nombres.personaje + " · " + nombres.traje
+      : nombres.personaje;
+    return nombre.slice(0, 80).trim()
+      .replace(/·\s*$/, "").trim();
+  }
+  // Nombre con el que se guarda el armado en pantalla: nuevo,
+  // como nuevo y prestado editado regeneran el automático;
+  // guardar cambios de uno propio conserva su nombre si el
+  // personaje y el traje no cambiaron (un nombre viejo puesto
+  // a mano no se pierde) y lo regenera si cambiaron.
+  function nombreParaGuardar() {
+    var automatico = nombreAutomatico(datosActuales());
+    if (modoGuardar === "cambios" && tuningCargado &&
+        tuningCargado.propio && !tuningCargado.prestado &&
+        tuningCargado.nombre && tuningCargado.datosGuardados) {
+      var datos = datosActuales();
+      var previos = tuningCargado.datosGuardados;
+      if (datos && datos.personajeId === previos.personajeId &&
+          datos.trajeId === previos.trajeId)
+        return tuningCargado.nombre;
+    }
+    return automatico || "T.U.N.I.N.G.";
+  }
   function abrirGuardar(modo, opciones, boton) {
     opciones = opciones || {};
-    // Ninguna ruta abre el formulario de guardado con el armado
-    // incompleto (nuevo, cambios, como nuevo, prestado editado).
-    // Editar nombre/visibilidad no toca el armado y sí abre;
+    // Ninguna ruta guarda con el armado incompleto (nuevo,
+    // cambios, como nuevo, prestado editado). Editar
+    // visibilidad no toca el armado y sí abre su panel;
     // publicar desde ahí se guarda en el envío del formulario.
     if (modo !== "editar-meta") {
       var datosGuardar = datosActuales();
@@ -59390,53 +59436,63 @@ abrirMenuTrajes(null, null, true);
     datosEditarMeta = opciones.datos
       ? clonarDatos(opciones.datos) : null;
     publicoOriginalEditarMeta = !!opciones.publico;
-    $("nombreTuning").value = opciones.nombre || "";
     // Primero guardar en privado, después publicar: un armado
-    // nuevo o un guardado privado con cambios no se publica
-    // desde este formulario. La visibilidad solo se ajusta en
-    // un guardado ya al día (editar-meta) o para despublicar /
-    // conservar público un guardado que ya era público.
+    // nuevo o un guardado privado con cambios no se publica al
+    // guardar. La visibilidad solo se ajusta en un guardado ya
+    // al día (editar-meta) o para despublicar / conservar
+    // público un guardado que ya era público.
     var mostrarOpcionPublico = modo === "editar-meta" ||
       (modo === "cambios" && tuningCargado &&
         tuningCargado.propio && tuningCargado.publico &&
         !tuningCargado.prestado);
     $("btnPublicoTuning").hidden = !mostrarOpcionPublico;
     fijarPublico(mostrarOpcionPublico ? !!opciones.publico : false);
-    actualizarContadorNombre();
     mostrarEstadoPanel("estadoGuardar", "", "");
-    $("textoGuardar").textContent =
-      modo === "cambios" && tuningCargado && tuningCargado.prestado
-        ? "Guarda tus cambios: este T.U.N.I.N.G. pasará a " +
-          "«Mis T.U.N.I.N.G.» como privado y dejará de ser " +
-          "prestado. El publicado original no se toca; ya " +
-          "como tuyo podrás publicarlo."
-        : modo === "cambios"
-        ? (tuningCargado && tuningCargado.publico
-            ? "Actualiza tu T.U.N.I.N.G. publicado con el " +
-              "armado actual. Sigue público salvo que lo pases " +
-              "a privado."
-            : "Actualiza tu T.U.N.I.N.G. guardado con el " +
-              "armado actual. Queda privado; después de guardar " +
-              "los cambios podrás publicarlo.")
-        : modo === "editar-meta"
-          ? "Cambia el nombre o la visibilidad; el armado guardado no se toca."
-          : "Ponle nombre a tu armado. Queda privado en tu " +
-            "cuenta; después de guardarlo podrás publicarlo.";
+    // Sin pedir nombre: el panel solo sale si hay variantes de
+    // personaje que etiquetar, o para editar visibilidad. Si
+    // no, se guarda directo con el nombre automático.
+    var variantesVisibles = false;
     if (modo === "editar-meta") {
       seleccionEtiquetas = null;
       $("seccionEtiquetas").hidden = true;
     } else {
-      prepararEtiquetas(opciones);
+      variantesVisibles = prepararEtiquetas(opciones);
     }
+    if (modo !== "editar-meta" && !variantesVisibles) {
+      ejecutarGuardar(boton);
+      return;
+    }
+    var nombreFinal = modo === "editar-meta"
+      ? "" : nombreParaGuardar();
+    $("textoGuardar").textContent =
+      modo === "cambios" && tuningCargado && tuningCargado.prestado
+        ? "Guarda tus cambios: este T.U.N.I.N.G. pasará a " +
+          "«Mis T.U.N.I.N.G.» como privado, con el nombre «" +
+          nombreFinal + "», y dejará de ser prestado. El " +
+          "publicado original no se toca; ya como tuyo podrás " +
+          "publicarlo."
+        : modo === "cambios"
+        ? (tuningCargado && tuningCargado.publico
+            ? "Actualiza tu T.U.N.I.N.G. publicado «" +
+              nombreFinal + "» con el armado actual. Sigue " +
+              "público salvo que lo pases a privado."
+            : "Actualiza tu T.U.N.I.N.G. guardado «" +
+              nombreFinal + "» con el armado actual. Queda " +
+              "privado; después de guardar los cambios podrás " +
+              "publicarlo.")
+        : modo === "editar-meta"
+          ? "Cambia la visibilidad; el armado guardado no se toca."
+          : "Se guardará como «" + nombreFinal + "», privado " +
+            "en tu cuenta; después de guardarlo podrás " +
+            "publicarlo.";
     $("btnConfirmarGuardar").textContent = textoConfirmarGuardar();
     abrirPanelCuenta("guardar", boton);
-    $("nombreTuning").select();
-  }
-  function nombreSugerido() {
-    var datos = puente ? puente.obtener() : null;
-    if (!datos) return "";
-    var nombres = puente.nombres(datos.personajeId, datos.trajeId);
-    return nombres ? nombres.personaje : "";
+    if (modo === "editar-meta")
+      $("tituloPanelCuenta").textContent = "Editar visibilidad";
+    var primeraVariante = $("opcionesEtiquetas")
+      .querySelector("[data-variante-etiqueta]");
+    if (variantesVisibles && primeraVariante)
+      primeraVariante.focus({ preventScroll: true });
   }
   // Guardar siempre deja el armado en privado (o conserva
   // público uno que ya lo era). Publicar es un paso posterior,
@@ -59464,15 +59520,11 @@ abrirMenuTrajes(null, null, true);
     }
     if (tuningCargado && tuningCargado.propio) {
       abrirGuardar("cambios", {
-        nombre: tuningCargado.nombre,
         publico: tuningCargado.publico,
         etiquetas: tuningCargado.etiquetasGuardadas || null
       }, boton);
     } else {
-      abrirGuardar("nuevo", {
-        nombre: nombreSugerido(),
-        publico: false
-      }, boton);
+      abrirGuardar("nuevo", { publico: false }, boton);
     }
   }
   async function publicarGuardadoActual(boton) {
@@ -59537,6 +59589,19 @@ abrirMenuTrajes(null, null, true);
       var cambiosFila = republicar
         ? { datos: datos, publico: true }
         : { publico: true };
+      if (republicar) {
+        // Sin pedir nombre tampoco al re-publicar: si cambió
+        // el personaje o el traje, el nombre automático se
+        // regenera; si no, se conserva el guardado.
+        var previosRepub = tuningCargado.datosGuardados;
+        if (!previosRepub ||
+            datos.personajeId !== previosRepub.personajeId ||
+            datos.trajeId !== previosRepub.trajeId) {
+          var automaticoRepub = nombreAutomatico(datos);
+          if (automaticoRepub)
+            cambiosFila.nombre = automaticoRepub;
+        }
+      }
       var respuesta = await cliente.from("tunings")
         .update(cambiosFila)
         .eq("id", tuningCargado.id).eq("usuario_id", usuario.id)
@@ -59580,46 +59645,49 @@ abrirMenuTrajes(null, null, true);
       actualizarBotonesGuardar();
     }
   }
-  $("formGuardarTuning").addEventListener("submit", async function (e) {
-    e.preventDefault();
+  // Guardado en sí, con o sin panel: directo cuando no hay
+  // variantes que etiquetar, y desde el panel de variantes o
+  // de visibilidad cuando sí salió. El nombre nunca se pide:
+  // sale de nombreParaGuardar (automático personaje · traje).
+  async function ejecutarGuardar(botonOrigen) {
     if (guardando || !cliente || !usuario) return;
+    var panelAbierto = vistaActual === "guardar" &&
+      !panelFondo.hidden;
+    function errorGuardar(texto) {
+      if (panelAbierto)
+        mostrarEstadoPanel("estadoGuardar", texto, "error");
+      else
+        mostrarAviso("<b>No se pudo guardar.</b> " +
+          escapar(texto));
+    }
     // Última guarda antes de escribir en la base: guardar el
     // armado (nuevo/cambios) exige las 12 ranuras; publicar
     // desde editar-meta exige completo el armado guardado.
     if (modoGuardar !== "editar-meta") {
       var conteoEnvio = conteoRanuras(datosActuales());
       if (!conteoEnvio.completo) {
-        mostrarEstadoPanel("estadoGuardar",
-          textoFaltanRanuras(conteoEnvio, "guardar"), "error");
+        errorGuardar(textoFaltanRanuras(conteoEnvio, "guardar"));
         actualizarBotonesGuardar();
         return;
       }
     } else if (publicoElegido && !publicoOriginalEditarMeta) {
       var conteoEnvioMeta = conteoRanuras(datosEditarMeta);
       if (!conteoEnvioMeta.completo) {
-        mostrarEstadoPanel("estadoGuardar",
-          textoFaltanRanuras(conteoEnvioMeta, "publicar"),
-          "error");
+        errorGuardar(
+          textoFaltanRanuras(conteoEnvioMeta, "publicar"));
         return;
       }
     }
-    var nombre = $("nombreTuning").value.trim();
-    if (nombre.length < 1 || nombre.length > 80) {
-      mostrarEstadoPanel("estadoGuardar",
-        "El nombre debe tener entre 1 y 80 caracteres.", "error");
-      $("nombreTuning").setAttribute("aria-invalid", "true");
-      $("nombreTuning").focus({ preventScroll: true });
-      return;
-    }
+    var nombre = modoGuardar === "editar-meta"
+      ? "" : nombreParaGuardar();
     var etiquetasElegidas = modoGuardar === "editar-meta"
       ? null : datosEtiquetasElegidas();
     if (modoGuardar !== "editar-meta" && !etiquetasElegidas) {
-      mostrarEstadoPanel("estadoGuardar",
-        "Marca al menos una variante para la etiqueta de " +
-        "personaje.", "error");
+      errorGuardar("Marca al menos una variante para la " +
+        "etiqueta de personaje.");
       var primeraOpcion = $("opcionesEtiquetas")
         .querySelector("[data-variante-etiqueta]");
-      if (primeraOpcion)
+      if (panelAbierto && primeraOpcion)
         primeraOpcion.focus({ preventScroll: true });
       return;
     }
@@ -59627,12 +59695,14 @@ abrirMenuTrajes(null, null, true);
     var btn = $("btnConfirmarGuardar");
     btn.disabled = true;
     btn.textContent = "Guardando…";
-    mostrarEstadoPanel("estadoGuardar", "Guardando…", "");
+    if (panelAbierto)
+      mostrarEstadoPanel("estadoGuardar", "Guardando…", "");
+    actualizarBotonesGuardar();
     try {
       // Anti-duplicados solo al publicar: pasar de privado a
       // público, o cambiar aspecto/especiales de uno que sigue
       // público. Guardar en privado siempre se permite, aunque
-      // sea duplicado; renombrar uno público sin tocar su
+      // sea duplicado; uno público sin tocar su
       // aspecto/especiales no se autobloquea.
       var eraPrestado = modoGuardar === "cambios" &&
         !!(tuningCargado && tuningCargado.prestado);
@@ -59657,13 +59727,17 @@ abrirMenuTrajes(null, null, true);
       if (comprobarDuplicado &&
           await existeDuplicadoPublicado(datosCandidato,
             idCandidato)) {
-        mostrarDuplicadoPublicado(btn);
+        if (panelAbierto)
+          mostrarEstadoPanel("estadoGuardar", "", "");
+        mostrarDuplicadoPublicado(
+          panelAbierto ? btn : botonOrigen);
         return;
       }
       var fila = null;
       if (modoGuardar === "editar-meta") {
+        // Solo visibilidad: el nombre guardado no se toca.
         var respMeta = await cliente.from("tunings")
-          .update({ nombre: nombre, publico: publicoElegido })
+          .update({ publico: publicoElegido })
           .eq("id", idEditarMeta).eq("usuario_id", usuario.id)
           .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
           .maybeSingle();
@@ -59692,7 +59766,7 @@ abrirMenuTrajes(null, null, true);
       }
       sincronizarFilaEnListas(fila);
       if (modoGuardar === "editar-meta") {
-        // Solo nombre/visibilidad: si es el cargado, se actualiza
+        // Solo visibilidad: si es el cargado, se actualiza
         // sin marcar como guardados cambios del armado pendientes.
         if (tuningCargado && tuningCargado.propio &&
             tuningCargado.id === fila.id) {
@@ -59711,7 +59785,9 @@ abrirMenuTrajes(null, null, true);
             clonarDatos(fila.datos)) };
       }
       actualizarBotonesGuardar();
-      cerrarPanelCuenta();
+      // Directo (sin panel) no se cierra nada: si se guardó
+      // desde «Mis T.U.N.I.N.G.», el apartado sigue abierto.
+      if (panelAbierto) cerrarPanelCuenta();
       pintarMis();
       pintarPublicados();
       mostrarAviso(eraPrestado
@@ -59726,15 +59802,18 @@ abrirMenuTrajes(null, null, true);
             : "privado en tu cuenta. Ya puedes publicarlo " +
               "con «Publicar»."));
     } catch (error) {
-      mostrarEstadoPanel("estadoGuardar",
-        mensajeError(error, "No se pudo guardar. Inténtalo de nuevo."),
-        "error");
+      errorGuardar(mensajeError(error,
+        "No se pudo guardar. Inténtalo de nuevo."));
     } finally {
       guardando = false;
       btn.disabled = false;
       btn.textContent = textoConfirmarGuardar();
       actualizarBotonesGuardar();
     }
+  }
+  $("formGuardarTuning").addEventListener("submit", function (e) {
+    e.preventDefault();
+    ejecutarGuardar($("btnConfirmarGuardar"));
   });
   $("btnCancelarGuardar").addEventListener("click", cerrarPanelCuenta);
   $("btnCancelarVincular").addEventListener("click", cerrarPanelCuenta);
@@ -59842,9 +59921,9 @@ abrirMenuTrajes(null, null, true);
     try {
       var datos = clonarDatos(fila.datos) || {};
       datos.prestadoDe = fila.id;
-      // Al marcar nuevo prestado se guarda el nombre visible
-      // del autor publicado (propio: sesión; ajeno: perfil).
-      // Los prestados ya guardados conservan su autor tal cual.
+      // El prestado nuevo guarda el nombre visible del autor
+      // publicado; los prestados ya guardados conservan el
+      // suyo (autorPrestado no se toca).
       datos.prestadoAutor = creadorPublicado(fila).nombre ||
         "Usuario de Discord";
       datos.prestadoAutorId = fila.usuario_id;
@@ -59996,7 +60075,7 @@ abrirMenuTrajes(null, null, true);
     if (prestado && accion !== "confirmar-borrado") {
       mostrarEstadoPanel(estadoId,
         "Mientras siga prestado no se puede publicar, " +
-        "duplicar ni editar nombre/visibilidad. Cárgalo, " +
+        "duplicar ni editar visibilidad. Cárgalo, " +
         "haz un cambio y guarda para pasarlo a " +
         "«Mis T.U.N.I.N.G.».", "error");
       return;
@@ -60019,7 +60098,7 @@ abrirMenuTrajes(null, null, true);
     try {
       if (accion === "editar") {
         abrirGuardar("editar-meta", {
-          id: fila.id, nombre: fila.nombre, publico: fila.publico,
+          id: fila.id, publico: fila.publico,
           datos: fila.datos
         }, boton);
       } else if (accion === "duplicar") {
@@ -60203,9 +60282,8 @@ abrirMenuTrajes(null, null, true);
       pedirGuardar(this);
       return;
     }
-    var base = tuningCargado ? tuningCargado.nombre : nombreSugerido();
     abrirGuardar("nuevo", {
-      nombre: (base + " (copia)").slice(0, 80), publico: false,
+      publico: false,
       etiquetas: tuningCargado
         ? tuningCargado.etiquetasGuardadas || null : null
     }, this);
@@ -60258,8 +60336,8 @@ abrirMenuTrajes(null, null, true);
     window.scrollTo(0, 0);
     if (usuario && borrador.intencionGuardar) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
-        "armado; ponle nombre para guardarlo en privado. " +
-        "Después podrás publicarlo.");
+        "armado para guardarlo en privado. Después podrás " +
+        "publicarlo.");
       pedirGuardar($("btnGuardarTuning"));
     } else if (usuario) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
@@ -60320,6 +60398,9 @@ abrirMenuTrajes(null, null, true);
     usuario: function () { return usuario; },
     fijarClienteParaPruebas: function (nuevo) { cliente = nuevo; },
     fijarSesionParaPruebas: function (nueva) { aplicarSesion(nueva); },
+    nombreUsuario: nombreUsuario,
+    creadorPublicado: creadorPublicado,
+    nombreAutomatico: nombreAutomatico,
     clavePublicacion: clavePublicacion,
     esDuplicadoPublicado: esDuplicadoPublicado,
     hayCambiosSinGuardar: hayCambiosSinGuardar,
@@ -60337,9 +60418,7 @@ abrirMenuTrajes(null, null, true);
     publicados: function () { return publicados; },
     pestanaMis: function () { return pestanaMis; },
     etiquetaHTML: etiquetaHTML,
-    datosEtiquetasElegidas: datosEtiquetasElegidas,
-    nombreUsuario: nombreUsuario,
-    creadorPublicado: creadorPublicado
+    datosEtiquetasElegidas: datosEtiquetasElegidas
   };
 })();
 </script>
