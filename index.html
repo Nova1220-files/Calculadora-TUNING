@@ -67,6 +67,12 @@
     font-size:1rem;font-weight:700;line-height:1.55}
   .inicio-acciones{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
   button.btn-elegir-inicio{min-height:56px;padding:13px 28px;font-size:1.05rem}
+  /* Reentrar al armado en curso desde la principal: mismo tamaño
+     que «Elegir personaje», en oscuro con borde amarillo. */
+  button.btn-volver-mi-tuning{min-height:56px;padding:13px 24px;
+    font-size:1.05rem;background:var(--panel2);color:var(--texto);
+    border-color:var(--acento)}
+  button.btn-volver-mi-tuning:hover{color:var(--acento)}
   /* Catálogo completo abierto bajo el botón de personaje: mismo
      tablero de filtros que el menú global de la ficha, en la
      propia página (sin ventana encima). */
@@ -902,6 +908,12 @@
     .inicio-acciones{flex:none}
     button.btn-elegir-inicio{min-height:44px;padding:8px 16px;
       font-size:.96rem}
+    button.btn-volver-mi-tuning{min-height:44px;padding:8px 14px;
+      font-size:.96rem}
+    .inicio-vacio:has(#btnVolverMiTuning:not([hidden]))
+      .inicio-acciones{flex:1 1 100%}
+    .inicio-vacio:has(#btnVolverMiTuning:not([hidden]))
+      .inicio-acciones button{flex:1 1 0;min-width:0}
     #catalogoInicio{flex:1 1 100%;margin-top:2px}
     .selector-panel.menu-trajes-global{max-height:94dvh}
     .selector-panel.menu-trajes-global.en-inicio{border-radius:12px}
@@ -1270,6 +1282,18 @@
     color:var(--suave);font-size:.88rem;font-weight:700}
   .estado-compartir:empty{display:none}
   .acciones .btn-compartir{flex:1 1 230px}
+  /* Guardar y Publicar en su propia fila, encima de Compartir */
+  .acciones-guardar{display:flex;gap:10px;flex-wrap:wrap;
+    flex:1 1 100%}
+  .acciones .acciones-guardar button{flex:1 1 200px;min-width:0}
+  button.btn-publicar-tuning{background:var(--ok);color:#10240f;
+    border-color:rgba(0,0,0,.45)}
+  button.btn-publicar-tuning:hover{background:#9bf0a8}
+  @media(max-width:600px){
+    /* En celular Guardar y Publicar van lado a lado */
+    .acciones .acciones-guardar button{flex:1 1 140px;padding:10px 8px;
+      font-size:.9rem}
+  }
   .acciones #btnLimpiar{flex:0 1 150px}
   .acciones button:disabled{opacity:.55;cursor:wait}
   @media(max-width:520px){
@@ -1391,12 +1415,20 @@
   .barra-cuenta [data-solo-vinculado]{display:none !important}
   html.con-sesion-vinculada .barra-cuenta [data-solo-vinculado]{
     display:inline-flex !important}
-  .cuenta-perfil{align-items:center;gap:6px;flex:none;
-    color:var(--suave);font-weight:900;font-size:.85rem}
-  .cuenta-perfil .cuenta-avatar{display:grid;place-items:center;
-    width:28px;height:28px;border-radius:50%;background:var(--panel2);
-    border:1.5px solid var(--borde);color:var(--suave)}
-  .cuenta-perfil svg{width:16px;height:16px}
+  /* «← Volver al catálogo»: solo armando un T.U.N.I.N.G., junto a
+     las demás opciones superiores; amarillo para que se vea. */
+  button.btn-volver-catalogo{background:var(--acento);color:#241a05;
+    border-color:rgba(0,0,0,.5)}
+  button.btn-volver-catalogo:hover{background:#ffd34d}
+  /* Con sesión, el propio botón superior de Discord muestra el
+     avatar y el nombre de usuario (sin perfil duplicado al lado);
+     como invitado lleva el logo y «Vincular Discord». */
+  .barra-cuenta .cuenta-avatar{display:grid;place-items:center;
+    flex:none;width:26px;height:26px;border-radius:50%;
+    overflow:hidden;background:rgba(255,255,255,.2);color:#fff}
+  .barra-cuenta .cuenta-avatar img{width:100%;height:100%;
+    object-fit:cover;display:block}
+  .barra-cuenta .cuenta-avatar svg{width:16px;height:16px}
   .barra-cuenta button{flex:none;min-height:40px;padding:7px 14px;
     border-radius:999px;font-size:.9rem;white-space:nowrap;
     display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -1518,9 +1550,6 @@
   /* Sesión real con Supabase: perfil con avatar de Discord,
      «Mis T.U.N.I.N.G.» solo vinculado, publicados para todos y
      guardar el armado actual desde los totales. */
-  .cuenta-perfil .cuenta-avatar{overflow:hidden}
-  .cuenta-perfil .cuenta-avatar img{width:100%;height:100%;
-    object-fit:cover;display:block}
   .cuenta-nombre{max-width:180px;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap}
   button.btn-cerrar-sesion{background:var(--panel2);color:var(--texto);
@@ -1534,6 +1563,34 @@
     font-weight:800;line-height:1.45}
   .estado-guardado:empty{display:none}
   .panel-cuenta{max-width:660px}
+  /* «Mis T.U.N.I.N.G.» y «Ver T.U.N.I.N.G. publicados» son un
+     apartado de pantalla completa dentro de la página, no una
+     ventanilla: reemplazan la principal/catálogo o la ficha
+     (la barra superior se queda para navegar), sin fondo modal
+     ni panel flotante, con «← Volver» al apartado anterior.
+     Guardar y vincular sí siguen como panel encima. */
+  html.en-apartado-cuenta #inicioVacio,
+  html.en-apartado-cuenta #calculadora,
+  html.en-apartado-cuenta .barra-movil{display:none !important}
+  html.en-apartado-cuenta main{padding-bottom:10px}
+  .panel-ayuda-fondo.apartado-cuenta{position:static;display:block;
+    max-width:1080px;margin:0 auto;padding:0 14px 40px;
+    background:none}
+  .panel-ayuda-fondo.apartado-cuenta .panel-cuenta{max-width:none;
+    max-height:none;overflow:visible}
+  .panel-ayuda-fondo.apartado-cuenta .panel-ayuda h2,
+  .apartado-cuenta .panel-ayuda-cabecera h2{font-size:1.6rem}
+  .apartado-cuenta .lista-tunings{
+    grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+  button.btn-volver-apartado{flex:none;min-height:42px;
+    padding:8px 16px;border-radius:999px;font-size:.92rem;
+    display:inline-flex;align-items:center;gap:7px}
+  .panel-ayuda-cabecera{flex-wrap:wrap}
+  .panel-ayuda-cabecera h2:focus{outline:none}
+  @media(max-width:760px){
+    .panel-ayuda-fondo.apartado-cuenta{padding:0 6px 32px}
+    .apartado-cuenta .panel-ayuda-cabecera h2{font-size:1.35rem}
+  }
   .panel-cuenta .cuenta-buscador{width:100%;min-height:48px;margin-top:14px;
     background:#1d1a16;color:var(--texto);border:1.5px solid var(--borde);
     border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem;
@@ -1681,9 +1738,11 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 <main>
   <!-- Como invitado, arriba a la izquierda «Reportar error» y a
        la derecha «Ver Tunings publicados» y «Vincular Discord».
-       El perfil y «Mis Tunings» existen pero ocultos: aparecen
-       junto a Vincular cuando haya sesión vinculada (html con la
-       clase con-sesion-vinculada y sin el atributo hidden). -->
+       «Mis Tunings» y «Cerrar sesión» existen pero ocultos:
+       aparecen junto a las demás opciones cuando haya sesión
+       vinculada, y entonces el propio botón de Discord muestra
+       el avatar y el nombre de usuario. «← Volver al catálogo»
+       solo aparece armando un T.U.N.I.N.G. -->
   <div class="barra-cuenta" id="barraCuenta" tabindex="-1"
     aria-label="Accesos de la calculadora">
     <button type="button" class="btn-reportar-error"
@@ -1691,20 +1750,18 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
       Reportar error
     </button>
+    <button id="btnVolverCatalogo" type="button"
+      class="btn-volver-catalogo" hidden>
+      ← Volver al catálogo
+    </button>
     <div class="barra-cuenta-derecha">
-    <span class="cuenta-perfil" data-solo-vinculado hidden>
-      <span class="cuenta-avatar" id="cuentaAvatar" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
-      </span>
-      <span class="cuenta-nombre" id="cuentaNombre">Perfil</span>
-    </span>
     <button id="btnMisTunings" type="button" class="btn-mis-tunings"
-      data-solo-vinculado hidden aria-haspopup="dialog">
+      data-solo-vinculado hidden aria-controls="panelCuenta">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21Z"/></svg>
       Mis T.U.N.I.N.G.
     </button>
     <button id="btnVerPublicados" type="button" class="btn-ver-publicados"
-      aria-haspopup="dialog">
+      aria-controls="panelCuenta">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
       Ver T.U.N.I.N.G. publicados
     </button>
@@ -1731,6 +1788,8 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     <div class="inicio-acciones">
       <button id="btnElegirPersonajeInicio" type="button" class="btn-elegir-inicio"
         aria-haspopup="dialog" aria-expanded="false">Elegir personaje</button>
+      <button id="btnVolverMiTuning" type="button"
+        class="btn-volver-mi-tuning" hidden>Volver a mi T.U.N.I.N.G.</button>
     </div>
     <div class="inicio-roles" aria-hidden="true">
       <span class="inicio-rol rol-agr"><img data-img="assets/roles/agresor.png" alt=""></span>
@@ -1831,8 +1890,11 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <div class="acciones">
         <span class="estado-compartir" id="estadoCompartir" role="status" aria-live="polite"></span>
         <span class="estado-guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
-        <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog">Guardar T.U.N.I.N.G.</button>
-        <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" hidden>Guardar como nuevo</button>
+        <div class="acciones-guardar">
+          <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog">Guardar T.U.N.I.N.G.</button>
+          <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" aria-haspopup="dialog">Publicar</button>
+          <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" hidden>Guardar como nuevo</button>
+        </div>
         <button class="btn-compartir" data-compartir="tuning" type="button">Compartir T.U.N.I.N.G.</button>
         <button class="btn-compartir" data-compartir="estadisticas" type="button">Compartir estadísticas del traje</button>
         <button class="btn-compartir" data-compartir="completo" type="button">Compartir T.U.N.I.N.G. + estadísticas</button>
@@ -1924,9 +1986,11 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   <section class="panel-ayuda panel-cuenta" id="panelCuenta" role="dialog"
     aria-modal="true" aria-labelledby="tituloPanelCuenta">
     <div class="panel-ayuda-cabecera">
+      <button id="btnVolverApartado" type="button"
+        class="btn-volver-apartado" hidden>← Volver</button>
       <div>
         <span class="panel-ayuda-estado" id="estadoPanelCuenta">Cuenta</span>
-        <h2 id="tituloPanelCuenta">Mis T.U.N.I.N.G.</h2>
+        <h2 id="tituloPanelCuenta" tabindex="-1">Mis T.U.N.I.N.G.</h2>
       </div>
       <button id="btnCerrarPanelCuenta" type="button"
         class="btn-cerrar-panel" aria-label="Cerrar panel">×</button>
@@ -52255,6 +52319,10 @@ let menuTrajesAbierto = false;
 // abierto en la entrada (enInicio, sin ventana encima) y como menú
 // encima de la ficha. Solo el segundo bloquea el scroll de la página.
 let catalogoEnInicio = false;
+// Armado en curso pero de vuelta en la principal/catálogo (con
+// «← Volver al catálogo»): personaje, traje y selecciones siguen
+// en memoria y «Volver a mi T.U.N.I.N.G.» reentra a la misma ficha.
+let enCatalogoPrincipal = false;
 function catalogoModalAbierto(){
   return menuTrajesAbierto && !catalogoEnInicio;
 }
@@ -53533,7 +53601,8 @@ function cerrarMenuPersonajes(devolverFoco = true){
     const destino = retornoFocoPersonajes &&
       retornoFocoPersonajes.offsetParent !== null
       ? retornoFocoPersonajes
-      : (personaje ? $("btnPersonaje") : $("btnElegirPersonajeInicio"));
+      : (personaje && !enCatalogoPrincipal
+          ? $("btnPersonaje") : $("btnElegirPersonajeInicio"));
     destino.focus();
   }
 }
@@ -53617,11 +53686,19 @@ function pintarMenuPersonajes(){
     btn.addEventListener("click", () => {
       const grupo = GRUPOS_PERSONAJE.find(g => g.id === btn.dataset.grupo);
       if (!grupo || (personaje && grupo.estilos.includes(personaje))) {
+        // Desde la principal, tocar el personaje ya puesto reentra
+        // a su armado sin perder selecciones.
+        if (grupo && enCatalogoPrincipal) {
+          cerrarMenuPersonajes(false);
+          volverAMiTuning();
+          return;
+        }
         cerrarMenuPersonajes();
         return;
       }
       personaje = grupo.base;
       selectorAbierto = null;
+      enCatalogoPrincipal = false;
       cerrarMenuTrajes(false);
       cerrarMenuSkins(false);
       cerrarMenuPersonajes(false);
@@ -54231,7 +54308,8 @@ function cerrarMenuTrajes(devolverFoco = true){
     const destino = retornoFocoTrajes &&
       retornoFocoTrajes.offsetParent !== null
       ? retornoFocoTrajes
-      : (personaje ? $("btnTrajesGlobal") : $("btnElegirPersonajeInicio"));
+      : (personaje && !enCatalogoPrincipal
+          ? $("btnTrajesGlobal") : $("btnElegirPersonajeInicio"));
     destino.focus();
   }
 }
@@ -54245,9 +54323,15 @@ function elegirTrajeCatalogo(entrada){
   const mismo = personaje === nuevoPersonaje &&
     !!traje && traje.id === entrada.traje.id;
   cerrarMenuTrajes(false);
-  if (mismo) { $("btnTrajesGlobal").focus(); return; }
+  if (mismo) {
+    // El mismo traje desde la principal reentra al armado tal cual.
+    if (enCatalogoPrincipal) { volverAMiTuning(); return; }
+    $("btnTrajesGlobal").focus();
+    return;
+  }
   personaje = nuevoPersonaje;
   selectorAbierto = null;
+  enCatalogoPrincipal = false;
   cambiarTraje(entrada.traje);
   pintar();
   $("btnTrajesGlobal").focus();
@@ -55259,7 +55343,9 @@ function pintarTotales(){
 function actualizarBarraMovil(){
   const barra = $("barraMovil"), panel = $("panelTotales");
   if (!barra || !panel) return;
-  if (!personaje || !traje) { barra.classList.remove("visible"); return; }
+  if (!personaje || !traje || enCatalogoPrincipal) {
+    barra.classList.remove("visible"); return;
+  }
   const panelVisible = panel.getBoundingClientRect().top < window.innerHeight - 70;
   barra.classList.toggle("visible",
     window.scrollY > 320 && !panelVisible && !selectorAbierto &&
@@ -55272,11 +55358,51 @@ $("barraMovil").addEventListener("click", () => {
   $("panelTotales").scrollIntoView({ behavior: reducido ? "auto" : "smooth", block:"start" });
 });
 
+// Botones de ida y vuelta entre la principal y el armado:
+// «← Volver al catálogo» arriba solo armando, y «Volver a mi
+// T.U.N.I.N.G.» en la principal solo con un armado en curso.
+function actualizarBotonesNavegacion(){
+  const hayArmado = !!(personaje && traje);
+  $("btnVolverCatalogo").hidden = !(hayArmado && !enCatalogoPrincipal);
+  $("btnVolverMiTuning").hidden = !(hayArmado && enCatalogoPrincipal);
+}
+// Regresar a la principal sin perder el armado: se cierran
+// selectores y menús, la ficha se oculta (todo sigue en memoria)
+// y el catálogo embebido se reabre limpio, con sus filtros.
+function volverAlCatalogo(){
+  if (!personaje || !traje || enCatalogoPrincipal) return;
+  if (window.__salirApartadoCuenta) window.__salirApartadoCuenta();
+  selectorAbierto = null;
+  $("selector").innerHTML = "";
+  cerrarMenuSkins(false);
+  cerrarMenuPersonajes(false);
+  cerrarMenuTrajes(false);
+  enCatalogoPrincipal = true;
+  document.body.style.overflow = "";
+  pintar();
+  abrirMenuTrajes(null, null, true);
+  window.scrollTo(0, 0);
+  $("btnVolverMiTuning").focus({ preventScroll: true });
+}
+// Reentrar a la misma ficha: el catálogo embebido se cierra y
+// se limpia, y pintar() restaura personaje, traje y selecciones.
+function volverAMiTuning(){
+  if (!personaje || !traje) return;
+  cerrarMenuPersonajes(false);
+  cerrarMenuTrajes(false);
+  enCatalogoPrincipal = false;
+  document.body.style.overflow = "";
+  pintar();
+  window.scrollTo(0, 0);
+  $("btnVolverCatalogo").focus({ preventScroll: true });
+}
+
 function pintar(){
-  const hayPersonaje = !!(personaje && traje);
+  const hayPersonaje = !!(personaje && traje) && !enCatalogoPrincipal;
   $("inicioVacio").hidden = hayPersonaje;
   $("calculadora").hidden = !hayPersonaje;
   $("barraMovil").hidden = !hayPersonaje;
+  actualizarBotonesNavegacion();
   if (!hayPersonaje) {
     selectorAbierto = null;
     $("selector").innerHTML = "";
@@ -56204,6 +56330,8 @@ $("btnElegirPersonajeInicio").addEventListener("click", e =>
 $("btnPersonaje").addEventListener("click", e =>
   abrirMenuPersonajes(e.currentTarget));
 $("btnSkins").addEventListener("click", abrirMenuSkins);
+$("btnVolverCatalogo").addEventListener("click", volverAlCatalogo);
+$("btnVolverMiTuning").addEventListener("click", volverAMiTuning);
 $("btnTrajesGlobal").addEventListener("click", e =>
   abrirMenuTrajes(e.currentTarget, personaje ? grupoDe(personaje) : null));
 // Limpiar vacía ranuras, aliados, cartas y Plus Ultra/Caos, pero
@@ -56337,6 +56465,7 @@ window.__armadoTuning = {
       $("masEfectosCuerpo").hidden = false;
     }
     selectorAbierto = null;
+    enCatalogoPrincipal = false;
     cerrarMenuSkins(false);
     cerrarMenuPersonajes(false);
     cerrarMenuTrajes(false);
@@ -56658,6 +56787,17 @@ abrirMenuTrajes(null, null, true);
   var misTunings = [];
   var publicados = [];
   var intencionGuardarTrasVincular = false;
+  var intencionPublicarTrasVincular = false;
+  // Apartado de pantalla completa abierto («mis» o «publicados»)
+  // o "" si ninguno; guardar/vincular van como panel encima.
+  var vistaApartado = "";
+  var scrollPrevioApartado = 0;
+  var botonApartado = null;
+  // Contenido de invitado del botón superior (logo de Discord +
+  // «Vincular Discord»), para restaurarlo al cerrar sesión; con
+  // sesión ese mismo botón muestra avatar y nombre de usuario.
+  var contenidoVincularInvitado =
+    document.getElementById("btnVincularPrincipal").innerHTML;
   var vinculando = false;
   var guardando = false;
 
@@ -56760,18 +56900,33 @@ abrirMenuTrajes(null, null, true);
       .toggle("con-sesion-vinculada", vinculado);
     document.querySelectorAll("[data-solo-vinculado]")
       .forEach(function (el) { el.hidden = !vinculado; });
-    $("btnVincularPrincipal").hidden = vinculado;
+    // El botón superior de Discord refleja la sesión: vinculado
+    // muestra avatar y nombre (y abre «Mis T.U.N.I.N.G.»); como
+    // invitado, el logo con «Vincular Discord». Sin duplicados.
+    var btnVincular = $("btnVincularPrincipal");
+    btnVincular.hidden = false;
+    btnVincular.classList.toggle("con-sesion", vinculado);
     if (vinculado) {
-      $("cuentaNombre").textContent = nombreUsuario();
-      var avatar = $("cuentaAvatar");
       var url = avatarUsuario();
-      avatar.innerHTML = url
-        ? '<img src="' + escapar(url) + '" alt="" ' +
-          'referrerpolicy="no-referrer">'
-        : '<svg viewBox="0 0 24 24" focusable="false" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" ' +
-          'stroke-linecap="round"><circle cx="12" cy="8" r="4"/>' +
-          '<path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>';
+      btnVincular.innerHTML =
+        '<span class="cuenta-avatar" aria-hidden="true">' +
+        (url
+          ? '<img src="' + escapar(url) + '" alt="" ' +
+            'referrerpolicy="no-referrer">'
+          : '<svg viewBox="0 0 24 24" focusable="false" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.2" ' +
+            'stroke-linecap="round"><circle cx="12" cy="8" r="4"/>' +
+            '<path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>') +
+        '</span><span class="cuenta-nombre">' +
+        escapar(nombreUsuario()) + "</span>";
+      btnVincular.setAttribute("aria-controls", "panelCuenta");
+      btnVincular.setAttribute("aria-label",
+        "Sesión de Discord vinculada como " + nombreUsuario() +
+        ". Abrir Mis T.U.N.I.N.G.");
+    } else {
+      btnVincular.innerHTML = contenidoVincularInvitado;
+      btnVincular.removeAttribute("aria-controls");
+      btnVincular.removeAttribute("aria-label");
     }
   }
   function actualizarBotonesGuardar() {
@@ -56808,6 +56963,8 @@ abrirMenuTrajes(null, null, true);
       if (tuningCargado && tuningCargado.propio) tuningCargado = null;
       misTunings = [];
     }
+    if (!usuario && vistaApartado === "mis")
+      salirApartadoCuenta(false);
     actualizarBarraCuenta();
     actualizarPrevia();
     actualizarBotonesGuardar();
@@ -56829,19 +56986,20 @@ abrirMenuTrajes(null, null, true);
   }
 
   // ---------- Vincular Discord (OAuth con PKCE) ----------
-  function guardarBorrador(intencionGuardar) {
+  function guardarBorrador(intencionGuardar, intencionPublicar) {
     try {
       var datos = puente ? puente.obtener() : null;
       if (datos) {
         sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify({
-          datos: datos, intencionGuardar: !!intencionGuardar
+          datos: datos, intencionGuardar: !!intencionGuardar,
+          intencionPublicar: !!intencionPublicar
         }));
       } else {
         sessionStorage.removeItem(CLAVE_BORRADOR);
       }
     } catch (e) { /* sin borrador, el OAuth sigue igual */ }
   }
-  async function vincularDiscord(intencionGuardar) {
+  async function vincularDiscord(intencionGuardar, intencionPublicar) {
     if (vinculando) return;
     if (usuario) { pasarACalculadora(); return; }
     if (!cliente) {
@@ -56855,7 +57013,7 @@ abrirMenuTrajes(null, null, true);
       return;
     }
     vinculando = true;
-    guardarBorrador(intencionGuardar);
+    guardarBorrador(intencionGuardar, intencionPublicar);
     var botones = [$("btnVincularPrevia"), $("btnVincularPrincipal"),
       $("btnVincularDesdePanel")];
     botones.forEach(function (b) { if (b) b.disabled = true; });
@@ -56903,10 +57061,15 @@ abrirMenuTrajes(null, null, true);
     }
   }
 
-  // ---------- Panel de cuenta (mis / publicados / guardar) ----------
+  // ---------- Apartado de cuenta y panel de guardar ----------
+  // «Mis T.U.N.I.N.G.» y «Ver T.U.N.I.N.G. publicados» reemplazan
+  // la principal o la ficha como apartado de pantalla completa,
+  // con «← Volver» al apartado anterior (se restaura scroll y
+  // foco, y el armado/catálogo quedan tal cual). Guardar y
+  // vincular siguen como panel flotante, también encima del
+  // apartado: al cancelarlos o guardar se regresa a la lista.
   var panelFondo = $("panelCuentaFondo");
   var botonQueAbrioCuenta = null;
-  var desbordePrevioCuenta = "";
   var vistaActual = "";
   var modoGuardar = "nuevo"; // nuevo | cambios | editar-meta
   var idEditarMeta = null;
@@ -56920,9 +57083,10 @@ abrirMenuTrajes(null, null, true);
     el.className = "cuenta-estado" + (tipo ? " " + tipo : "");
     el.hidden = false;
   }
-  function abrirPanelCuenta(vista, boton) {
-    botonQueAbrioCuenta = boton || document.activeElement;
-    vistaActual = vista;
+  function esVistaApartado(vista) {
+    return vista === "mis" || vista === "publicados";
+  }
+  function mostrarVistaCuenta(vista) {
     var titulos = {
       mis: ["Mis T.U.N.I.N.G.", "Tu cuenta"],
       publicados: ["T.U.N.I.N.G. publicados", "Comunidad"],
@@ -56935,31 +57099,94 @@ abrirMenuTrajes(null, null, true);
     $("vistaPublicados").hidden = vista !== "publicados";
     $("vistaGuardar").hidden = vista !== "guardar";
     $("vistaVincular").hidden = vista !== "vincular";
-    if (panelFondo.hidden) {
-      desbordePrevioCuenta = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      panelFondo.hidden = false;
+    // En el apartado manda «← Volver»; la × solo en el panel.
+    $("btnVolverApartado").hidden = !esVistaApartado(vista);
+    $("btnCerrarPanelCuenta").hidden = esVistaApartado(vista);
+    var panel = $("panelCuenta");
+    if (esVistaApartado(vista)) {
+      panel.setAttribute("role", "region");
+      panel.removeAttribute("aria-modal");
+    } else {
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
     }
-    var foco = {
-      mis: $("buscadorMis"),
-      publicados: $("buscadorPublicados"),
-      guardar: $("nombreTuning"),
-      vincular: $("btnVincularDesdePanel")
-    }[vista];
+  }
+  function abrirPanelCuenta(vista, boton) {
+    if (esVistaApartado(vista)) {
+      if (!vistaApartado) {
+        scrollPrevioApartado = window.scrollY;
+        botonApartado = boton || document.activeElement;
+      }
+      vistaApartado = vista;
+      vistaActual = vista;
+      mostrarVistaCuenta(vista);
+      panelFondo.classList.add("apartado-cuenta");
+      document.documentElement.classList.add("en-apartado-cuenta");
+      document.body.style.overflow = "";
+      panelFondo.hidden = false;
+      window.scrollTo(0, 0);
+      $("tituloPanelCuenta").focus({ preventScroll: true });
+      return;
+    }
+    // Guardar / vincular: panel flotante, encima del apartado si
+    // estaba abierto o encima de la ficha/principal si no.
+    botonQueAbrioCuenta = boton || document.activeElement;
+    vistaActual = vista;
+    mostrarVistaCuenta(vista);
+    panelFondo.classList.remove("apartado-cuenta");
+    document.body.style.overflow = "hidden";
+    panelFondo.hidden = false;
+    var foco = vista === "guardar"
+      ? $("nombreTuning") : $("btnVincularDesdePanel");
     if (foco) foco.focus({ preventScroll: true });
   }
-  function cerrarPanelCuenta() {
-    if (panelFondo.hidden) return;
+  function salirApartadoCuenta(devolverFoco) {
+    if (!panelFondo) return;
+    var estabaApartado = !!vistaApartado;
     panelFondo.hidden = true;
-    document.body.style.overflow = desbordePrevioCuenta;
-    if (botonQueAbrioCuenta &&
-        botonQueAbrioCuenta.offsetParent !== null)
-      botonQueAbrioCuenta.focus({ preventScroll: true });
+    panelFondo.classList.remove("apartado-cuenta");
+    document.documentElement.classList.remove("en-apartado-cuenta");
+    document.body.style.overflow = "";
+    vistaApartado = "";
+    vistaActual = "";
+    if (estabaApartado) window.scrollTo(0, scrollPrevioApartado);
+    var destino = botonApartado || botonQueAbrioCuenta;
+    if (devolverFoco && destino && destino.offsetParent !== null)
+      destino.focus({ preventScroll: true });
+    botonApartado = null;
     botonQueAbrioCuenta = null;
   }
+  // Para «← Volver al catálogo» de la barra superior: salir del
+  // apartado antes de mostrar la principal.
+  window.__salirApartadoCuenta = function () {
+    if (vistaApartado) salirApartadoCuenta(false);
+  };
+  function cerrarPanelCuenta() {
+    if (panelFondo.hidden) return;
+    if (!esVistaApartado(vistaActual) && vistaApartado) {
+      // Cancelar/guardar desde el panel regresa a la lista del
+      // apartado, ya actualizada.
+      vistaActual = vistaApartado;
+      mostrarVistaCuenta(vistaActual);
+      panelFondo.classList.add("apartado-cuenta");
+      document.body.style.overflow = "";
+      if (vistaActual === "mis") pintarMis();
+      else pintarPublicados();
+      if (botonQueAbrioCuenta &&
+          botonQueAbrioCuenta.offsetParent !== null)
+        botonQueAbrioCuenta.focus({ preventScroll: true });
+      botonQueAbrioCuenta = null;
+      return;
+    }
+    salirApartadoCuenta(true);
+  }
   $("btnCerrarPanelCuenta").addEventListener("click", cerrarPanelCuenta);
+  $("btnVolverApartado").addEventListener("click", cerrarPanelCuenta);
   panelFondo.addEventListener("click", function (e) {
-    if (e.target === panelFondo) cerrarPanelCuenta();
+    // Solo el panel flotante se cierra tocando fuera; el apartado
+    // es una pantalla más y se sale con «← Volver».
+    if (e.target === panelFondo && !esVistaApartado(vistaActual))
+      cerrarPanelCuenta();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panelFondo.hidden) cerrarPanelCuenta();
@@ -57127,13 +57354,23 @@ abrirMenuTrajes(null, null, true);
   }
 
   // ---------- Guardar / editar ----------
+  function textoConfirmarGuardar() {
+    return modoGuardar === "cambios"
+      ? (publicoElegido ? "Guardar y publicar" : "Guardar cambios")
+      : modoGuardar === "editar-meta" ? "Guardar"
+      : publicoElegido ? "Publicar T.U.N.I.N.G."
+      : "Guardar T.U.N.I.N.G.";
+  }
   function fijarPublico(valor) {
     publicoElegido = !!valor;
     $("btnPublicoTuning").setAttribute("aria-pressed",
       String(publicoElegido));
     $("detallePublicoTuning").textContent = publicoElegido
       ? "Público: cualquiera puede verlo y cargarlo como copia."
-      : "Privado: solo tú lo ves en «Mis T.U.N.I.N.G.».";
+      : "Privado: solo tú lo ves en «Mis T.U.N.I.N.G.»." ;
+    var confirmar = $("btnConfirmarGuardar");
+    if (confirmar && !guardando)
+      confirmar.textContent = textoConfirmarGuardar();
   }
   function actualizarContadorNombre() {
     var largo = $("nombreTuning").value.trim().length;
@@ -57152,13 +57389,20 @@ abrirMenuTrajes(null, null, true);
     opciones = opciones || {};
     if (!usuario) {
       intencionGuardarTrasVincular = true;
-      mostrarEstadoPanel("estadoVincularPanel", "", "");
+      intencionPublicarTrasVincular = !!(opciones && opciones.publico);
+      mostrarEstadoPanel("estadoVincularPanel",
+        intencionPublicarTrasVincular
+          ? "Vincula Discord para publicar tu T.U.N.I.N.G. " +
+            "Tu armado actual se conserva al volver."
+          : "Vincula Discord para guardar tu T.U.N.I.N.G. " +
+            "Tu armado actual se conserva al volver.", "");
       abrirPanelCuenta("vincular", boton);
       return;
     }
     if (modo !== "editar-meta" && !(puente && puente.hayArmado())) {
       mostrarAviso("<b>Primero elige personaje y traje</b> para " +
         "guardar un T.U.N.I.N.G.");
+      if (vistaApartado) window.scrollTo(0, 0);
       return;
     }
     modoGuardar = modo;
@@ -57172,11 +57416,11 @@ abrirMenuTrajes(null, null, true);
         ? "Actualiza tu T.U.N.I.N.G. guardado con el armado actual."
         : modo === "editar-meta"
           ? "Cambia el nombre o la visibilidad; el armado guardado no se toca."
-          : "Ponle nombre a tu armado. Queda en tu cuenta y " +
-            "puedes verlo desde otros dispositivos.";
-    $("btnConfirmarGuardar").textContent =
-      modo === "cambios" ? "Guardar cambios"
-        : modo === "editar-meta" ? "Guardar" : "Guardar T.U.N.I.N.G.";
+          : opciones.publico
+            ? "Ponle nombre a tu armado y publícalo para todos."
+            : "Ponle nombre a tu armado. Queda privado en tu " +
+              "cuenta y puedes verlo desde otros dispositivos.";
+    $("btnConfirmarGuardar").textContent = textoConfirmarGuardar();
     abrirPanelCuenta("guardar", boton);
     $("nombreTuning").select();
   }
@@ -57186,15 +57430,20 @@ abrirMenuTrajes(null, null, true);
     var nombres = puente.nombres(datos.personajeId, datos.trajeId);
     return nombres ? nombres.personaje : "";
   }
-  function pedirGuardar(boton) {
+  // Guardar = privado; Publicar = público. Editando uno propio,
+  // Guardar cambios conserva su visibilidad y Publicar lo pasa
+  // a público. En todos los casos el nombre se edita antes de
+  // confirmar y la visibilidad se puede ajustar en el formulario.
+  function pedirGuardar(boton, publicar) {
     if (tuningCargado && tuningCargado.propio) {
       abrirGuardar("cambios", {
-        nombre: tuningCargado.nombre, publico: tuningCargado.publico
+        nombre: tuningCargado.nombre,
+        publico: publicar ? true : tuningCargado.publico
       }, boton);
     } else {
       abrirGuardar("nuevo", {
         nombre: tuningCargado ? tuningCargado.nombre : nombreSugerido(),
-        publico: false
+        publico: !!publicar
       }, boton);
     }
   }
@@ -57267,14 +57516,14 @@ abrirMenuTrajes(null, null, true);
     } finally {
       guardando = false;
       btn.disabled = false;
-      btn.textContent = modoGuardar === "cambios"
-        ? "Guardar cambios" : "Guardar T.U.N.I.N.G.";
+      btn.textContent = textoConfirmarGuardar();
     }
   });
   $("btnCancelarGuardar").addEventListener("click", cerrarPanelCuenta);
   $("btnCancelarVincular").addEventListener("click", cerrarPanelCuenta);
   $("btnVincularDesdePanel").addEventListener("click", function () {
-    vincularDiscord(intencionGuardarTrasVincular);
+    vincularDiscord(intencionGuardarTrasVincular,
+      intencionPublicarTrasVincular);
   });
 
   // ---------- Acciones de las listas ----------
@@ -57417,7 +57666,10 @@ abrirMenuTrajes(null, null, true);
     else vincularDiscord(false);
   });
   $("btnVincularPrincipal").addEventListener("click", function () {
-    vincularDiscord(false);
+    // Vinculado, el botón lleva avatar y nombre y abre
+    // «Mis T.U.N.I.N.G.»; como invitado, vincula Discord.
+    if (usuario) { abrirPanelCuenta("mis", this); cargarMis(); }
+    else vincularDiscord(false);
   });
   $("btnCerrarSesion").addEventListener("click", cerrarSesion);
   $("btnMisTunings").addEventListener("click", function () {
@@ -57430,7 +57682,10 @@ abrirMenuTrajes(null, null, true);
     cargarPublicados();
   });
   $("btnGuardarTuning").addEventListener("click", function () {
-    pedirGuardar(this);
+    pedirGuardar(this, false);
+  });
+  $("btnPublicarTuning").addEventListener("click", function () {
+    pedirGuardar(this, true);
   });
   $("btnGuardarComoNuevo").addEventListener("click", function () {
     var base = tuningCargado ? tuningCargado.nombre : nombreSugerido();
@@ -57445,7 +57700,10 @@ abrirMenuTrajes(null, null, true);
     tuningCargado = null;
     actualizarBotonesGuardar();
   });
-  $("btnVolverPrevia").addEventListener("click", actualizarPrevia);
+  $("btnVolverPrevia").addEventListener("click", function () {
+    salirApartadoCuenta(false);
+    actualizarPrevia();
+  });
 
   // ---------- Arranque: sesión, retorno OAuth y borrador ----------
   function limpiarParametrosAuth() {
@@ -57483,8 +57741,11 @@ abrirMenuTrajes(null, null, true);
     window.scrollTo(0, 0);
     if (usuario && borrador.intencionGuardar) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
-        "armado; ponle nombre para guardarlo.");
-      pedirGuardar($("btnGuardarTuning"));
+        "armado; ponle nombre para " +
+        (borrador.intencionPublicar ? "publicarlo." : "guardarlo."));
+      pedirGuardar(borrador.intencionPublicar
+        ? $("btnPublicarTuning") : $("btnGuardarTuning"),
+        !!borrador.intencionPublicar);
     } else if (usuario) {
       mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
         "armado tal como lo dejaste.");
