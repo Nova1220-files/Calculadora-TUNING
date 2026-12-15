@@ -150,13 +150,16 @@
     text-overflow:ellipsis;white-space:nowrap;font-weight:800}
   .btn-skins-flecha{flex:none;color:var(--acento);font-weight:900}
   /* Carita chibi del personaje puesto en su botón selector, sobre
-     el color de rol de su set como en el tuning normal */
-  .btn-personaje-foto{flex:none;width:38px;height:38px;overflow:hidden;
+     los roles de su personaje en diagonal como en la selección,
+     con el mismo aire arriba y a los lados */
+  .btn-personaje-foto{position:relative;flex:none;width:38px;height:38px;
+    overflow:hidden;
     display:grid;place-items:center;border-radius:8px;
     background:color-mix(in srgb,var(--rol,var(--panel2)) 74%,#100d0a);
     border:1.5px solid var(--borde);
     color:var(--suave);font-size:.8rem;font-weight:900}
-  .btn-personaje-foto img{width:100%;height:100%;object-fit:contain;display:block}
+  .btn-personaje-foto img{width:100%;height:100%;object-fit:contain;
+    display:block;padding:5% 2% 0}
   @media(max-width:600px){
     .selectores{flex-direction:column;flex-basis:100%}
     .selectores select{flex:none;font-size:.88rem}
@@ -644,41 +647,43 @@
     padding:5% 2% 0}
   /* Personaje con 2 o 3 roles entre sus sets: el fondo tras la
      carita se reparte en secciones diagonales de igual superficie,
+     igual en la selección, en los encabezados agrupados del
+     catálogo global y en el botón «Personaje» de la ficha,
      una por rol en el orden de sus sets, cada una con su color
      plano y su símbolo de marca de agua siguiendo la diagonal
      (el primero arriba a la izquierda, el último abajo a la
      derecha). La sombra de cada sección dibuja la línea de corte
      sobre la siguiente. Con un solo rol la tarjeta queda como
      siempre, sin secciones. */
-  .personaje-foto .roles-fondo{position:absolute;inset:0}
-  .personaje-foto .rol-banda{position:absolute;inset:0;overflow:hidden;
+  .roles-fondo{position:absolute;inset:0}
+  .rol-banda{position:absolute;inset:0;overflow:hidden;
     background:color-mix(in srgb,var(--rol,var(--panel2)) 74%,#100d0a);
     filter:drop-shadow(3px 0 0 rgba(16,13,10,.45))}
-  .personaje-foto .rol-banda:last-child{filter:none}
+  .rol-banda:last-child{filter:none}
   /* Dos roles: corte diagonal del 62% arriba al 38% abajo */
-  .personaje-foto .roles-fondo.dos .rol-banda:nth-child(1){
+  .roles-fondo.dos .rol-banda:nth-child(1){
     clip-path:polygon(0 0,62% 0,38% 100%,0 100%)}
-  .personaje-foto .roles-fondo.dos .rol-banda:nth-child(2){
+  .roles-fondo.dos .rol-banda:nth-child(2){
     clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)}
   /* Tres roles: tres franjas diagonales con el mismo corte */
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(1){
+  .roles-fondo.tres .rol-banda:nth-child(1){
     clip-path:polygon(0 0,45% 0,21% 100%,0 100%)}
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(2){
+  .roles-fondo.tres .rol-banda:nth-child(2){
     clip-path:polygon(45% 0,78% 0,54% 100%,21% 100%)}
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(3){
+  .roles-fondo.tres .rol-banda:nth-child(3){
     clip-path:polygon(78% 0,100% 0,100% 100%,54% 100%)}
-  .personaje-foto .rol-banda .rol-fondo{width:62%;height:92%}
-  .personaje-foto .roles-fondo.dos .rol-banda:nth-child(1) .rol-fondo{
+  .rol-banda .rol-fondo{width:62%;height:92%}
+  .roles-fondo.dos .rol-banda:nth-child(1) .rol-fondo{
     left:23%;top:40%}
-  .personaje-foto .roles-fondo.dos .rol-banda:nth-child(2) .rol-fondo{
+  .roles-fondo.dos .rol-banda:nth-child(2) .rol-fondo{
     left:77%;top:60%}
-  .personaje-foto .roles-fondo.tres .rol-banda .rol-fondo{
+  .roles-fondo.tres .rol-banda .rol-fondo{
     width:44%;height:76%}
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(1) .rol-fondo{
+  .roles-fondo.tres .rol-banda:nth-child(1) .rol-fondo{
     left:15%;top:32%}
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(2) .rol-fondo{
+  .roles-fondo.tres .rol-banda:nth-child(2) .rol-fondo{
     left:50%;top:50%}
-  .personaje-foto .roles-fondo.tres .rol-banda:nth-child(3) .rol-fondo{
+  .roles-fondo.tres .rol-banda:nth-child(3) .rol-fondo{
     left:85%;top:68%}
   .personaje-foto .sin-foto{position:absolute;inset:0;display:grid;
     place-items:center}
@@ -815,7 +820,8 @@
     background:color-mix(in srgb,var(--rol,var(--panel2)) 74%,#100d0a);
     border:1.5px solid rgba(0,0,0,.45);color:var(--sobre-rol,#fff);
     font-size:.85rem;font-weight:900}
-  .grupo-trajes-cara img{width:100%;height:100%;object-fit:contain;display:block}
+  .grupo-trajes-cara img{width:100%;height:100%;object-fit:contain;
+    display:block;padding:5% 2% 0}
   .grupo-trajes-cabecera h3{flex:1 1 180px;margin:0;font-size:1.02rem;
     font-weight:900;letter-spacing:.03em}
   .grupo-trajes-conteo{color:var(--suave);font-size:.84rem;font-weight:800}
@@ -1359,20 +1365,24 @@
   }
 
   /* ---------- Parte superior de la principal ---------- */
-  /* Como invitado solo se ven «Ver Tunings publicados» y
-     «Vincular Discord», arriba a la derecha y sin tarjeta: la
-     principal empieza con «Elegir
-     personaje» y el catálogo. El perfil y «Mis Tunings» quedan
-     ocultos hasta que exista sesión vinculada; entonces aparecen
-     junto a Vincular. Inicio, Reportar y Comunidad van al pie. */
-  .barra-cuenta{display:flex;align-items:center;justify-content:space-between;
-    gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  /* Como invitado se ven «Reportar error» arriba a la izquierda y
+     «Ver Tunings publicados» y «Vincular Discord» a la derecha,
+     sin tarjeta: la principal empieza con «Elegir personaje» y el
+     catálogo. El perfil y «Mis Tunings» quedan ocultos hasta que
+     exista sesión vinculada; entonces aparecen junto a Vincular.
+     Reportar también queda en la previa y al pie, con Inicio y
+     Comunidad. */
+  .barra-cuenta{display:flex;align-items:center;
+    justify-content:space-between;gap:6px;flex-wrap:wrap;
+    margin-bottom:10px}
+  .barra-cuenta-derecha{display:flex;align-items:center;
+    justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-left:auto}
   .barra-cuenta:focus{outline:none}
   .barra-cuenta [data-solo-vinculado]{display:none !important}
   html.con-sesion-vinculada .barra-cuenta [data-solo-vinculado]{
     display:inline-flex !important}
   .cuenta-perfil{align-items:center;gap:6px;flex:none;
-    margin-right:auto;color:var(--suave);font-weight:900;font-size:.85rem}
+    color:var(--suave);font-weight:900;font-size:.85rem}
   .cuenta-perfil .cuenta-avatar{display:grid;place-items:center;
     width:28px;height:28px;border-radius:50%;background:var(--panel2);
     border:1.5px solid var(--borde);color:var(--suave)}
@@ -1381,10 +1391,6 @@
     border-radius:999px;font-size:.9rem;white-space:nowrap;
     display:inline-flex;align-items:center;justify-content:center;gap:7px}
   .barra-cuenta button svg{flex:none;width:18px;height:18px}
-  .barra-cuenta-derecha{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  @media(max-width:760px){.barra-cuenta-derecha{flex:1 1 100%}}
-  .barra-cuenta button.btn-reportar-principal{background:var(--panel2);color:var(--texto);border-color:var(--borde)}
-  .barra-cuenta button.btn-reportar-principal:hover{border-color:var(--aviso);color:var(--aviso)}
   button.btn-mis-tunings{background:var(--panel2);color:var(--texto);
     border-color:var(--borde)}
   button.btn-mis-tunings:hover{border-color:var(--acento);color:var(--acento)}
@@ -1413,6 +1419,7 @@
   footer .btn-pie.btn-unirse-discord:hover{background:#5865f2;color:#fff}
   @media(max-width:760px){
     .barra-cuenta{margin-bottom:8px}
+    .barra-cuenta-derecha{flex:1 1 100%}
     .barra-cuenta button{min-height:38px;padding:6px 11px;font-size:.83rem}
     .aviso-cuenta{padding:10px 12px;font-size:.88rem}
   }
@@ -1421,7 +1428,8 @@
   /* «Unirse a la comunidad de Discord» es un enlace real a la
      invitación, en pestaña nueva. «Reportar error» abre el panel
      de envío a Discord mediante la función pública de Supabase.
-     Grandes en la previa; en la principal, pequeños al pie. */
+     Grandes en la previa; en la principal, pequeños arriba a la
+     izquierda y al pie. */
   .acciones-comunidad{display:flex;gap:10px;flex-wrap:wrap}
   .previa-comunidad{margin-top:20px;padding-top:18px;
     border-top:1.5px solid var(--borde)}
@@ -1524,7 +1532,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <button id="btnVincularPrevia" type="button"
           class="previa-opcion btn-vincular-discord"
           aria-expanded="false" aria-controls="estadoVinculacion">
-          <svg class="opcion-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <svg class="opcion-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           <span class="opcion-texto">
             <span class="opcion-titulo">Vincular Discord</span>
             <span class="opcion-detalle">Guarda tus Tunings en tu cuenta</span>
@@ -1553,7 +1561,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </button>
         <a class="btn-comunidad btn-unirse-discord"
           href="https://discord.gg/6H2dkqFhjx" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           Unirse a la comunidad de Discord
         </a>
       </div>
@@ -1562,19 +1570,19 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 </section>
 
 <main>
-  <!-- Como invitado, arriba «Ver Tunings publicados» y «Vincular
-       Discord». El perfil y
-       «Mis Tunings» existen pero ocultos: aparecen junto a
-       Vincular cuando haya sesión vinculada (html con la clase
-       con-sesion-vinculada y sin el atributo hidden). -->
+  <!-- Como invitado, arriba a la izquierda «Reportar error» y a
+       la derecha «Ver Tunings publicados» y «Vincular Discord».
+       El perfil y «Mis Tunings» existen pero ocultos: aparecen
+       junto a Vincular cuando haya sesión vinculada (html con la
+       clase con-sesion-vinculada y sin el atributo hidden). -->
   <div class="barra-cuenta" id="barraCuenta" tabindex="-1"
-    aria-label="Tu cuenta">
-    <button type="button" class="btn-reportar-error btn-reportar-principal"
+    aria-label="Accesos de la calculadora">
+    <button type="button" class="btn-reportar-error"
       data-accion-comunidad="reportar" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
       Reportar error
     </button>
-    <span class="barra-cuenta-derecha">
+    <div class="barra-cuenta-derecha">
     <span class="cuenta-perfil" data-solo-vinculado hidden>
       <span class="cuenta-avatar" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
@@ -1594,10 +1602,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     </button>
     <button id="btnVincularPrincipal" type="button" class="btn-vincular-discord"
       aria-expanded="false" aria-controls="avisoCuenta">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       Vincular Discord
     </button>
-    </span>
+    </div>
   </div>
   <div class="aviso-cuenta" id="avisoCuenta" hidden>
     <span class="aviso-texto" id="avisoCuentaTexto" role="status"></span>
@@ -1811,7 +1819,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     </button>
     <a class="btn-pie btn-unirse-discord"
       href="https://discord.gg/6H2dkqFhjx" target="_blank" rel="noopener noreferrer">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       Unirse a la comunidad de Discord
     </a>
   </nav>
@@ -53324,17 +53332,9 @@ function pintarMenuPersonajes(){
     // tuning normal), no el retrato: ese va de fondo en la ficha.
     const propia = memoriaPorId(base.memoriaPropia);
     const cara = propia && propia.img;
-    // Roles de sus sets, sin repetir y en el orden de los sets (el
-    // mismo de los chips): con más de uno, el fondo tras la carita
-    // va en secciones diagonales, una por rol con su color y su
-    // símbolo; con uno solo queda el fondo de siempre.
-    const roles = [...new Set(grupo.estilos.map(p => p.rol))];
-    const fondo = roles.length > 1
-      ? `<span class="roles-fondo ${roles.length > 2 ? "tres" : "dos"}">` +
-        roles.map(rol =>
-          `<span class="rol-banda ${CLASE_ROL[rol]}">${fondoRolHTML(rol)}</span>`
-        ).join("") + `</span>`
-      : fondoRolHTML(base.rol);
+    // Fondo de roles en diagonal tras la carita (el mismo de los
+    // encabezados del catálogo y del botón «Personaje»).
+    const fondo = fondoRolesHTML(grupo);
     const foto = cara
       ? `${fondo}<img data-img="${cara}" alt="" decoding="async">`
       : `<span class="sin-foto" aria-hidden="true">${iniciales(grupo.nombre)}</span>`;
@@ -53848,7 +53848,7 @@ function cabeceraGrupoTrajes(grupo){
   const base = grupo.base;
   const propia = memoriaPorId(base.memoriaPropia);
   const cara = propia && propia.img
-    ? `${fondoRolHTML(base.rol)}<img data-img="${propia.img}" alt="" loading="lazy" decoding="async">`
+    ? `${fondoRolesHTML(grupo)}<img data-img="${propia.img}" alt="" loading="lazy" decoding="async">`
     : `<span aria-hidden="true">${iniciales(grupo.nombre)}</span>`;
   const cuantas = conteosGrupoTrajes.get(grupo.id) || 0;
   return `
@@ -54062,6 +54062,23 @@ function fondoRolHTML(rol){
   return ICONO_ROL[rol]
     ? `<img class="rol-fondo" data-img="${ICONO_ROL[rol]}" alt="" aria-hidden="true">`
     : "";
+}
+
+// Fondo tras la carita de un personaje agrupado, el mismo en la
+// selección de personajes, en los encabezados del catálogo global
+// y en el botón «Personaje» de la ficha: los roles de sus sets,
+// sin repetir y en el orden de los sets; con 2 o 3, secciones
+// diagonales de igual superficie, una por rol con su color plano
+// y su símbolo de marca de agua siguiendo la diagonal; con uno
+// solo, el fondo de siempre sin separación.
+function fondoRolesHTML(grupo){
+  const roles = [...new Set(grupo.estilos.map(p => p.rol))];
+  return roles.length > 1
+    ? `<span class="roles-fondo ${roles.length > 2 ? "tres" : "dos"}">` +
+      roles.map(rol =>
+        `<span class="rol-banda ${CLASE_ROL[rol]}">${fondoRolHTML(rol)}</span>`
+      ).join("") + `</span>`
+    : fondoRolHTML(grupo.base.rol);
 }
 
 // Imagen del dato. Solo el especial ★ va en placa octagonal (capa
@@ -55056,13 +55073,16 @@ function pintar(){
   $("nombrePersonaje").textContent = nombreBasePersonaje(personaje);
   $("nombreTraje").textContent = `${traje.nombre} · ${traje.rareza}` +
     (esProximoTraje(traje) ? " · Próximamente" : "");
-  // Botón selector de personaje: su carita chibi, como en la
-  // selección, sobre el color de rol del set puesto, y su nombre
+  // Botón selector de personaje: su carita chibi como en la
+  // selección, sobre los roles de su personaje en diagonal, y su
+  // nombre
   const propia = memoriaPorId(personaje.memoriaPropia);
+  const grupoPersonaje = grupoDe(personaje);
   const fotoBtn = $("btnPersonajeFoto");
-  fotoBtn.className = `btn-personaje-foto ${CLASE_ROL[personaje.rol]}`;
+  fotoBtn.className =
+    `btn-personaje-foto con-cara ${CLASE_ROL[grupoPersonaje.base.rol]}`;
   fotoBtn.innerHTML = propia && propia.img
-    ? `<img data-img="${propia.img}" alt="">`
+    ? `${fondoRolesHTML(grupoPersonaje)}<img data-img="${propia.img}" alt="">`
     : iniciales(personaje.nombre);
   $("btnPersonajeNombre").textContent = nombreBasePersonaje(personaje);
   $("btnPersonaje").setAttribute("aria-label",
@@ -55078,7 +55098,6 @@ function pintar(){
   // Selector de set de dones: un botón por estilo del personaje, en
   // el color de su rol y con su PV/PG; cambiar conserva la skin
   // puesta y los datos de tuning que sigan siendo compatibles.
-  const grupoPersonaje = grupoDe(personaje);
   $("setDones").innerHTML =
     `<span class="set-dones-etiqueta" id="etiquetaSetDones">Set de dones</span>` +
     `<div class="set-dones-opciones" role="group" aria-labelledby="etiquetaSetDones">` +
@@ -55935,9 +55954,9 @@ abrirMenuTrajes(null, null, true);
 // sesión ni guardado. Entrar como invitado no guarda nada: al
 // recargar o abrir de nuevo se vuelve a la previa, y «Inicio» al
 // pie regresa a ella en la misma sesión. Como invitado arriba se
-// ven «Ver Tunings publicados» y «Vincular Discord»; «Mis
-// Tunings» y el perfil quedan ocultos hasta que exista sesión
-// vinculada.
+// ven «Reportar error» a la izquierda y «Ver Tunings publicados»
+// y «Vincular Discord» a la derecha; «Mis Tunings» y el perfil
+// quedan ocultos hasta que exista sesión vinculada.
 (function () {
   function pasarACalculadora() {
     document.documentElement.classList.remove("con-previa");
