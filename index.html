@@ -1812,9 +1812,10 @@
      fila que la naranja de personaje y las moradas de stats, con
      wrap. Se unen las de ambos especiales sin duplicar; la que
      se repite en los dos va primero, destacada en verde lima con
-     dos chevrones verdes hacia arriba al ladito (enfoque
-     principal). Tocarla filtra esa lista por utilidad sin cargar
-     el T.U.N.I.N.G. */
+     dos chevrones verdes gruesos hacia arriba montados sobre su
+     borde lateral izquierdo, sobresaliendo hacia la izquierda
+     (enfoque principal). Tocarla filtra esa lista por utilidad
+     sin cargar el T.U.N.I.N.G. */
   .etiqueta-utilidad{display:inline-flex;align-items:center;gap:5px;
     max-width:100%;min-height:30px;padding:3px 10px;
     border:1.5px solid var(--aporte-especial);border-radius:999px;
@@ -1829,14 +1830,23 @@
   /* Utilidad repetida en ambos especiales: una sola, destacada en
      verde lima (distinto del celeste normal) y siempre antes que
      las demás de utilidad. El icono son solo dos chevrones
-     verdes hacia arriba en SVG, sin fondo ni sombra. */
-  .etiqueta-utilidad-repetida{
+     verdes gruesos hacia arriba en SVG (nunca un símbolo de
+     texto), sin fondo ni sombra, montados sobre el borde
+     lateral izquierdo de la etiqueta y sobresaliendo hacia la
+     izquierda, centrados en vertical y sin tapar el texto: no
+     van arriba ni dentro junto a él. El margen izquierdo de la
+     etiqueta reserva el espacio que sobresale, para que no se
+     recorte en la tarjeta ni se encime con la etiqueta anterior
+     aunque caiga al inicio de un renglón. */
+  .etiqueta-utilidad-repetida{position:relative;overflow:visible;
+    margin-left:10px;
     border-color:#84cc16;background:rgba(132,204,22,.18);
     color:#d9f99d}
   button.etiqueta-utilidad-repetida:hover{
     background:rgba(132,204,22,.32)}
-  .chevrons-repetida{flex:none;width:15px;height:15px;
-    display:block}
+  .chevrons-repetida{position:absolute;left:-11px;top:50%;z-index:1;
+    width:17px;height:15px;display:block;pointer-events:none;
+    transform:translateY(-50%)}
   .etiqueta-rol{flex:none;width:19px;height:19px;display:grid;
     place-items:center;border-radius:5px;background:var(--rol);
     border:1px solid rgba(0,0,0,.4)}
@@ -58727,18 +58737,21 @@ abrirMenuTrajes(null, null, true);
     // Etiquetas de utilidad del especial, celestes, en la misma
     // fila con wrap: unión de ambos especiales sin duplicar. La
     // repetida en los dos va primero, destacada en verde lima
-    // con dos chevrones verdes hacia arriba al ladito. Tocarla
+    // con dos chevrones verdes gruesos hacia arriba montados
+    // sobre su borde lateral izquierdo, sobresaliendo hacia la
+    // izquierda (SVG absoluto, nunca un símbolo de texto, ni
+    // arriba ni dentro junto al texto). Tocarla
     // filtra esta lista por utilidad sin cargar el T.U.N.I.N.G.
     (utilidades || []).forEach(function (utilidad) {
       if (!utilidad || !utilidad.id) return;
       var repetida = !!utilidad.repetida;
       var chevrones = repetida
-        ? '<svg class="chevrons-repetida" viewBox="0 0 24 24" ' +
+        ? '<svg class="chevrons-repetida" viewBox="0 0 24 18" ' +
           'aria-hidden="true" focusable="false" fill="none" ' +
-          'stroke="#a3e635" stroke-width="3.4" ' +
+          'stroke="#a3e635" stroke-width="3.8" ' +
           'stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M4 13.5 12 6l8 7.5"/>' +
-          '<path d="M4 20.5 12 13l8 7.5"/></svg>'
+          '<path d="M4.5 8 12 2.5 19.5 8"/>' +
+          '<path d="M4.5 15 12 9.5 19.5 15"/></svg>'
         : "";
       botones += '<button type="button" class="etiqueta-utilidad' +
         (repetida ? " etiqueta-utilidad-repetida" : "") + '" ' +
