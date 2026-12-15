@@ -2286,7 +2286,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="">Todas</option>
             <option value="dps">⚔️ DPS</option>
             <option value="mitigacion">🛡️ Mitigación</option>
-            <option value="velocidad">⚡ Velocidad</option>
+            <option value="agilidad">⚡ Agilidad</option>
             <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
@@ -2363,7 +2363,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="">Todas</option>
             <option value="dps">⚔️ DPS</option>
             <option value="mitigacion">🛡️ Mitigación</option>
-            <option value="velocidad">⚡ Velocidad</option>
+            <option value="agilidad">⚡ Agilidad</option>
             <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
@@ -52924,13 +52924,13 @@ function etiquetaDeDatos(datos){
 //   desde las filas de totales ni replicando efectos generales:
 //   DPS = atkAlfa/Beta/Gamma/Melee/HP/GP (+ velAtaque si algún
 //   día un normal la da); Mitigación =
-//   defAlfa/Beta/Gamma/Melee/HP/GP + hpMax + gpMax; Velocidad =
+//   defAlfa/Beta/Gamma/Melee/HP/GP + hpMax + gpMax; Agilidad =
 //   velCorrer/Dash/Pared/Caido + saltoVert/Frente/Pared;
 //   -Cooldown = recAlfa/Beta/Gamma/Especial + recPU. hpCaido
 //   (PV derribado) vale 0 y queda excluido. recPU cuenta una
 //   vez por efecto, sin la acumulación cuadrática de totales.
 // - Orden: puntaje mayor primero; en empate exacto manda la
-//   prioridad DPS > Mitigación > Velocidad > -Cooldown (el
+//   prioridad DPS > Mitigación > Agilidad > -Cooldown (el
 //   orden de ETIQUETAS_STATS). Los alias son los nombres
 //   anteriores, solo para que el buscador siga encontrándolas.
 const ETIQUETAS_STATS = [
@@ -52938,8 +52938,8 @@ const ETIQUETAS_STATS = [
     alias: "Agresivo" },
   { id: "mitigacion",     nombre: "Mitigación", emoji: "🛡️",
     alias: "Defensivo" },
-  { id: "velocidad",      nombre: "Velocidad",  emoji: "⚡",
-    alias: "Rápido" },
+  { id: "agilidad",       nombre: "Agilidad",   emoji: "⚡",
+    alias: "Rápido Velocidad" },
   { id: "menos-cooldown", nombre: "-Cooldown",  emoji: "⏱️",
     alias: "Cooldown menos cooldown" }
 ];
@@ -52958,10 +52958,10 @@ const CATEGORIA_STATS_POR_EFECTO = {
   defGamma: "mitigacion", defMelee: "mitigacion",
   defHP: "mitigacion", defGP: "mitigacion",
   hpMax: "mitigacion", gpMax: "mitigacion",
-  velCorrer: "velocidad", velDash: "velocidad",
-  velPared: "velocidad", velCaido: "velocidad",
-  saltoVert: "velocidad", saltoFrente: "velocidad",
-  saltoPared: "velocidad",
+  velCorrer: "agilidad", velDash: "agilidad",
+  velPared: "agilidad", velCaido: "agilidad",
+  saltoVert: "agilidad", saltoFrente: "agilidad",
+  saltoPared: "agilidad",
   recAlfa: "menos-cooldown", recBeta: "menos-cooldown",
   recGamma: "menos-cooldown", recEspecial: "menos-cooldown",
   recPU: "menos-cooldown"
@@ -52987,7 +52987,7 @@ function etiquetasStatsDeDatos(datos){
     return factorFixer(Number.isFinite(nivel)
       ? Math.min(Math.max(nivel, 1), 11) : 1);
   });
-  const puntos = { dps: 0, mitigacion: 0, velocidad: 0,
+  const puntos = { dps: 0, mitigacion: 0, agilidad: 0,
     "menos-cooldown": 0 };
   const contadas = new Set();
   normales.slice(0, 10).forEach((entrada, i) => {
@@ -53033,8 +53033,10 @@ function etiquetasStatsDeDatos(datos){
 // utilidad, por enfoque principal; si se repite más de una, las
 // repetidas conservan el orden del especial 1. Sin especial
 // elegida o con un id que ya no resuelve en el catálogo no se
-// inventa etiqueta. Velocidad y -Cooldown se repiten a propósito
-// con las etiquetas moradas de stats.
+// inventa etiqueta. Solo -Cooldown se repite con las etiquetas
+// moradas de stats; la ⚡ de stats se llama Agilidad y la de
+// utilidad Velocidad, con ids distintos (agilidad/velocidad)
+// para que filtro y click no se confundan.
 const ETIQUETAS_UTILIDAD = [
   { id: "support",       nombre: "Support",       emoji: "💚" },
   { id: "velocidad",     nombre: "Velocidad",     emoji: "⚡" },
@@ -58990,7 +58992,8 @@ abrirMenuTrajes(null, null, true);
       // El buscador general también encuentra por el nombre de
       // las etiquetas de stats y de utilidad (con o sin su emoji
       // y sin acentos) y por los alias: los nombres anteriores
-      // de stats (Agresivo, Defensivo, Rápido, Cooldown) y
+      // de stats (Agresivo, Defensivo, Rápido/Velocidad para
+      // Agilidad, Cooldown) y
       // formas como «menos cooldown» o «carga pu pc».
       statsBusqueda.map(function (e) {
         return e.texto + " " + (e.alias || "");
