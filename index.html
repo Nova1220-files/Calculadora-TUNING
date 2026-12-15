@@ -1791,7 +1791,7 @@
   button.etiqueta-personaje:hover{background:rgba(245,138,42,.24)}
   button.etiqueta-personaje:focus-visible{
     outline:2px solid var(--acento);outline-offset:2px}
-  /* Etiqueta de stats: una sola, automática, minimalista morada
+  /* Etiquetas de stats: hasta dos, automáticas, minimalistas moradas
      (texto y borde morados, interior morado translúcido), en la
      misma fila que la de personaje y con wrap. Tocarla filtra
      esa lista por stats sin cargar el T.U.N.I.N.G. */
@@ -1809,10 +1809,12 @@
   /* Etiquetas de utilidad del T.U.N.I.N.G. especial: minimalistas
      celestes (texto y borde celestes, interior celeste
      translúcido, el celeste del Tuning especial), en la misma
-     fila que la naranja de personaje y la morada de stats, con
-     wrap. Una si ambas especiales comparten categoría, dos si
-     son distintas. Tocarla filtra esa lista por utilidad sin
-     cargar el T.U.N.I.N.G. */
+     fila que la naranja de personaje y las moradas de stats, con
+     wrap. Se unen las de ambos especiales sin duplicar; la que
+     se repite en los dos va primero, destacada en verde lima con
+     dos chevrones verdes hacia arriba al ladito (enfoque
+     principal). Tocarla filtra esa lista por utilidad sin cargar
+     el T.U.N.I.N.G. */
   .etiqueta-utilidad{display:inline-flex;align-items:center;gap:5px;
     max-width:100%;min-height:30px;padding:3px 10px;
     border:1.5px solid var(--aporte-especial);border-radius:999px;
@@ -1824,6 +1826,17 @@
   button.etiqueta-utilidad:hover{background:rgba(94,200,255,.26)}
   button.etiqueta-utilidad:focus-visible{
     outline:2px solid var(--acento);outline-offset:2px}
+  /* Utilidad repetida en ambos especiales: una sola, destacada en
+     verde lima (distinto del celeste normal) y siempre antes que
+     las demás de utilidad. El icono son solo dos chevrones
+     verdes hacia arriba en SVG, sin fondo ni sombra. */
+  .etiqueta-utilidad-repetida{
+    border-color:#84cc16;background:rgba(132,204,22,.18);
+    color:#d9f99d}
+  button.etiqueta-utilidad-repetida:hover{
+    background:rgba(132,204,22,.32)}
+  .chevrons-repetida{flex:none;width:15px;height:15px;
+    display:block}
   .etiqueta-rol{flex:none;width:19px;height:19px;display:grid;
     place-items:center;border-radius:5px;background:var(--rol);
     border:1px solid rgba(0,0,0,.4)}
@@ -2271,10 +2284,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           <label for="filtroStatsMis">Stats</label>
           <select id="filtroStatsMis">
             <option value="">Todas</option>
-            <option value="agresivo">⚔️ Agresivo</option>
-            <option value="defensivo">🛡️ Defensivo</option>
-            <option value="rapido">⚡ Rápido</option>
-            <option value="cooldown">⏱️ Cooldown</option>
+            <option value="dps">⚔️ DPS</option>
+            <option value="mitigacion">🛡️ Mitigación</option>
+            <option value="velocidad">⚡ Velocidad</option>
+            <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -2282,16 +2295,24 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           <select id="filtroUtilidadMis">
             <option value="">Todas</option>
             <option value="support">💚 Support</option>
-            <option value="agil">💨 Ágil</option>
-            <option value="aguante">🪨 Aguante</option>
-            <option value="asesino">🗡️ Asesino</option>
+            <option value="velocidad">⚡ Velocidad</option>
+            <option value="movilidad">💨 Movilidad</option>
+            <option value="tanque">🪨 Tanque</option>
+            <option value="armadura">🧥 Armadura</option>
+            <option value="kills">🗡️ Kills</option>
             <option value="nicho">🎯 Nicho</option>
             <option value="estratega">♟️ Estratega</option>
-            <option value="berserker">💢 Berserker</option>
-            <option value="ciclador">🌀 Ciclador</option>
-            <option value="intendente">🎒 Intendente</option>
-            <option value="rastreadores">👁️ Rastreadores</option>
-            <option value="mas-stats">📈 + Stats</option>
+            <option value="dano">💥 Daño</option>
+            <option value="menos-cooldown">⏱️ -Cooldown</option>
+            <option value="recursos">🎒 Recursos</option>
+            <option value="rastreador">👁️ Rastreador</option>
+            <option value="melee">👊 Melee</option>
+            <option value="carga-pu-pc">🔋 Carga PU/PC</option>
+            <option value="recuperacion">❤️‍🩹 Recuperación</option>
+            <option value="tirador">🔭 Tirador</option>
+            <option value="plus-ultra">🌟 Plus Ultra</option>
+            <option value="supervivencia">🏕️ Supervivencia</option>
+            <option value="fixer">🧩 Fixer</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -2340,10 +2361,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           <label for="filtroStatsPublicados">Stats</label>
           <select id="filtroStatsPublicados">
             <option value="">Todas</option>
-            <option value="agresivo">⚔️ Agresivo</option>
-            <option value="defensivo">🛡️ Defensivo</option>
-            <option value="rapido">⚡ Rápido</option>
-            <option value="cooldown">⏱️ Cooldown</option>
+            <option value="dps">⚔️ DPS</option>
+            <option value="mitigacion">🛡️ Mitigación</option>
+            <option value="velocidad">⚡ Velocidad</option>
+            <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -2351,16 +2372,24 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           <select id="filtroUtilidadPublicados">
             <option value="">Todas</option>
             <option value="support">💚 Support</option>
-            <option value="agil">💨 Ágil</option>
-            <option value="aguante">🪨 Aguante</option>
-            <option value="asesino">🗡️ Asesino</option>
+            <option value="velocidad">⚡ Velocidad</option>
+            <option value="movilidad">💨 Movilidad</option>
+            <option value="tanque">🪨 Tanque</option>
+            <option value="armadura">🧥 Armadura</option>
+            <option value="kills">🗡️ Kills</option>
             <option value="nicho">🎯 Nicho</option>
             <option value="estratega">♟️ Estratega</option>
-            <option value="berserker">💢 Berserker</option>
-            <option value="ciclador">🌀 Ciclador</option>
-            <option value="intendente">🎒 Intendente</option>
-            <option value="rastreadores">👁️ Rastreadores</option>
-            <option value="mas-stats">📈 + Stats</option>
+            <option value="dano">💥 Daño</option>
+            <option value="menos-cooldown">⏱️ -Cooldown</option>
+            <option value="recursos">🎒 Recursos</option>
+            <option value="rastreador">👁️ Rastreador</option>
+            <option value="melee">👊 Melee</option>
+            <option value="carga-pu-pc">🔋 Carga PU/PC</option>
+            <option value="recuperacion">❤️‍🩹 Recuperación</option>
+            <option value="tirador">🔭 Tirador</option>
+            <option value="plus-ultra">🌟 Plus Ultra</option>
+            <option value="supervivencia">🏕️ Supervivencia</option>
+            <option value="fixer">🧩 Fixer</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -52868,11 +52897,13 @@ function etiquetaDeDatos(datos){
     nombreGrupo: grupo.nombre, sets,
     variantes, roles: variantes.map(v => v.rol) };
 }
-// ---------- Etiqueta de stats (automática, morada) ----------
-// Una sola por T.U.N.I.N.G. guardado/publicado, derivada al
+// ---------- Etiquetas de stats (automáticas, moradas) ----------
+// Hasta dos por T.U.N.I.N.G. guardado/publicado, derivadas al
 // pintar desde datos.normales/especiales: sin SQL ni campo
-// guardado, así los armados viejos y prestados también la
-// tienen. FÓRMULA EXACTA:
+// guardado, así los armados viejos y prestados también las
+// tienen. Se muestran los dos puntajes positivos más altos, de
+// mayor a menor; si solo hay uno positivo sale ese, y sin
+// ninguno no sale etiqueta. FÓRMULA EXACTA:
 // - Solo cuentan los efectos de T.U.N.I.N.G. normal más el
 //   impulso de Fixer. Fuera: Tuning especial (salvo Fixer como
 //   multiplicador), bono de rol/aliados, cartas, PU/PC y la
@@ -52891,21 +52922,26 @@ function etiquetaDeDatos(datos){
 //   de ×1.1 a ×2.1; con 4/5 o menos no multiplica nada.
 // - Se suma por categoría una vez por efecto normal, nunca
 //   desde las filas de totales ni replicando efectos generales:
-//   Agresivo = atkAlfa/Beta/Gamma/Melee/HP/GP (+ velAtaque si
-//   algún día un normal la da); Defensivo =
-//   defAlfa/Beta/Gamma/Melee/HP/GP + hpMax + gpMax; Rápido =
+//   DPS = atkAlfa/Beta/Gamma/Melee/HP/GP (+ velAtaque si algún
+//   día un normal la da); Mitigación =
+//   defAlfa/Beta/Gamma/Melee/HP/GP + hpMax + gpMax; Velocidad =
 //   velCorrer/Dash/Pared/Caido + saltoVert/Frente/Pared;
-//   Cooldown = recAlfa/Beta/Gamma/Especial + recPU. hpCaido
+//   -Cooldown = recAlfa/Beta/Gamma/Especial + recPU. hpCaido
 //   (PV derribado) vale 0 y queda excluido. recPU cuenta una
 //   vez por efecto, sin la acumulación cuadrática de totales.
-// - Gana el mayor puntaje; en empate exacto manda la prioridad
-//   Agresivo > Defensivo > Rápido > Cooldown. Sin efectos
-//   puntuables (vacío o solo PV derribado) no hay etiqueta.
+// - Orden: puntaje mayor primero; en empate exacto manda la
+//   prioridad DPS > Mitigación > Velocidad > -Cooldown (el
+//   orden de ETIQUETAS_STATS). Los alias son los nombres
+//   anteriores, solo para que el buscador siga encontrándolas.
 const ETIQUETAS_STATS = [
-  { id: "agresivo",  nombre: "Agresivo",  emoji: "⚔️" },
-  { id: "defensivo", nombre: "Defensivo", emoji: "🛡️" },
-  { id: "rapido",    nombre: "Rápido",    emoji: "⚡" },
-  { id: "cooldown",  nombre: "Cooldown",  emoji: "⏱️" }
+  { id: "dps",            nombre: "DPS",        emoji: "⚔️",
+    alias: "Agresivo" },
+  { id: "mitigacion",     nombre: "Mitigación", emoji: "🛡️",
+    alias: "Defensivo" },
+  { id: "velocidad",      nombre: "Velocidad",  emoji: "⚡",
+    alias: "Rápido" },
+  { id: "menos-cooldown", nombre: "-Cooldown",  emoji: "⏱️",
+    alias: "Cooldown menos cooldown" }
 ];
 const PUNTOS_PATRON_STATS = {
   ataque:    [0.4, 0.6, 0.8, 1],
@@ -52915,21 +52951,23 @@ const PUNTOS_PATRON_STATS = {
   vida:      [0.25, 0.5, 0.75, 1]
 };
 const CATEGORIA_STATS_POR_EFECTO = {
-  atkAlfa: "agresivo", atkBeta: "agresivo", atkGamma: "agresivo",
-  atkMelee: "agresivo", atkHP: "agresivo", atkGP: "agresivo",
-  velAtaque: "agresivo",
-  defAlfa: "defensivo", defBeta: "defensivo",
-  defGamma: "defensivo", defMelee: "defensivo",
-  defHP: "defensivo", defGP: "defensivo",
-  hpMax: "defensivo", gpMax: "defensivo",
-  velCorrer: "rapido", velDash: "rapido", velPared: "rapido",
-  velCaido: "rapido", saltoVert: "rapido", saltoFrente: "rapido",
-  saltoPared: "rapido",
-  recAlfa: "cooldown", recBeta: "cooldown", recGamma: "cooldown",
-  recEspecial: "cooldown", recPU: "cooldown"
+  atkAlfa: "dps", atkBeta: "dps", atkGamma: "dps",
+  atkMelee: "dps", atkHP: "dps", atkGP: "dps",
+  velAtaque: "dps",
+  defAlfa: "mitigacion", defBeta: "mitigacion",
+  defGamma: "mitigacion", defMelee: "mitigacion",
+  defHP: "mitigacion", defGP: "mitigacion",
+  hpMax: "mitigacion", gpMax: "mitigacion",
+  velCorrer: "velocidad", velDash: "velocidad",
+  velPared: "velocidad", velCaido: "velocidad",
+  saltoVert: "velocidad", saltoFrente: "velocidad",
+  saltoPared: "velocidad",
+  recAlfa: "menos-cooldown", recBeta: "menos-cooldown",
+  recGamma: "menos-cooldown", recEspecial: "menos-cooldown",
+  recPU: "menos-cooldown"
   // hpCaido no aparece a propósito: PV derribado vale 0.
 };
-function etiquetaStatsDeDatos(datos){
+function etiquetasStatsDeDatos(datos){
   const d = datos && typeof datos === "object" ? datos : {};
   const normales = Array.isArray(d.normales) ? d.normales : [];
   const especiales = Array.isArray(d.especiales) ? d.especiales : [];
@@ -52949,8 +52987,8 @@ function etiquetaStatsDeDatos(datos){
     return factorFixer(Number.isFinite(nivel)
       ? Math.min(Math.max(nivel, 1), 11) : 1);
   });
-  const puntos = { agresivo: 0, defensivo: 0, rapido: 0,
-    cooldown: 0 };
+  const puntos = { dps: 0, mitigacion: 0, velocidad: 0,
+    "menos-cooldown": 0 };
   const contadas = new Set();
   normales.slice(0, 10).forEach((entrada, i) => {
     const id = idDe(entrada);
@@ -52969,108 +53007,158 @@ function etiquetaStatsDeDatos(datos){
       puntos[categoria] += tabla[nivel - 1] * factor;
     });
   });
-  // Mayor puntaje; el orden de ETIQUETAS_STATS es la prioridad
-  // de desempate y solo un puntaje estrictamente mayor desplaza.
-  let ganadora = null;
-  ETIQUETAS_STATS.forEach(etiqueta => {
-    if (puntos[etiqueta.id] > 0 &&
-        (!ganadora || puntos[etiqueta.id] > puntos[ganadora.id]))
-      ganadora = etiqueta;
-  });
-  if (!ganadora) return null;
-  return { id: ganadora.id, nombre: ganadora.nombre,
-    emoji: ganadora.emoji,
-    texto: ganadora.emoji + " " + ganadora.nombre, puntos };
+  // Los dos puntajes positivos más altos, de mayor a menor; el
+  // orden de ETIQUETAS_STATS desempata (sort estable en JS).
+  return ETIQUETAS_STATS
+    .filter(etiqueta => puntos[etiqueta.id] > 0)
+    .sort((a, b) => puntos[b.id] - puntos[a.id])
+    .slice(0, 2)
+    .map(etiqueta => ({ id: etiqueta.id, nombre: etiqueta.nombre,
+      emoji: etiqueta.emoji, alias: etiqueta.alias,
+      texto: etiqueta.emoji + " " + etiqueta.nombre,
+      puntaje: puntos[etiqueta.id], puntos }));
 }
 
 // ---------- Etiquetas de utilidad del T.U.N.I.N.G. especial ----------
 // Celestes, derivadas al pintar desde datos.especiales: sin SQL
 // ni campo guardado, así los armados viejos y prestados también
-// las tienen. Cada especial elegida aporta la utilidad de su
-// memoria/set; si ambas comparten categoría sale una sola vez y
-// si son distintas salen las dos, en orden especial 1 y
-// especial 2. Sin especial elegida o con un id que ya no
-// resuelve en el catálogo no se inventa etiqueta. Clasificación
-// de Noe: las 68 memorias, una categoría por memoria
-// (6+4+7+7+8+9+16+5+2+3+1 = 68).
+// las tienen. Clasificación de Noe de los 68 sets: cada especial
+// lleva 1-3 etiquetas (casi siempre dos; tres solo Bakugo
+// Dinámico, All Might Dinámico y Tokoyami; varias de una sola).
+// La tarjeta une las del especial 1 y luego las del especial 2,
+// deduplicadas y en el orden de asignación de cada especial. Si
+// una etiqueta se repite entre los dos especiales no se duplica:
+// sale una sola vez, destacada (verde lima con dos chevrones
+// verdes hacia arriba) y siempre antes que las demás de
+// utilidad, por enfoque principal; si se repite más de una, las
+// repetidas conservan el orden del especial 1. Sin especial
+// elegida o con un id que ya no resuelve en el catálogo no se
+// inventa etiqueta. Velocidad y -Cooldown se repiten a propósito
+// con las etiquetas moradas de stats.
 const ETIQUETAS_UTILIDAD = [
-  { id: "support",      nombre: "Support",      emoji: "💚" },
-  { id: "agil",         nombre: "Ágil",         emoji: "💨" },
-  { id: "aguante",      nombre: "Aguante",      emoji: "🪨" },
-  { id: "asesino",      nombre: "Asesino",      emoji: "🗡️" },
-  { id: "nicho",        nombre: "Nicho",        emoji: "🎯" },
-  { id: "estratega",    nombre: "Estratega",    emoji: "♟️" },
-  { id: "berserker",    nombre: "Berserker",    emoji: "💢" },
-  { id: "ciclador",     nombre: "Ciclador",     emoji: "🌀" },
-  { id: "intendente",   nombre: "Intendente",   emoji: "🎒" },
-  { id: "rastreadores", nombre: "Rastreadores", emoji: "👁️" },
-  { id: "mas-stats",    nombre: "+ Stats",      emoji: "📈" }
+  { id: "support",       nombre: "Support",       emoji: "💚" },
+  { id: "velocidad",     nombre: "Velocidad",     emoji: "⚡" },
+  { id: "movilidad",     nombre: "Movilidad",     emoji: "💨" },
+  { id: "tanque",        nombre: "Tanque",        emoji: "🪨" },
+  { id: "armadura",      nombre: "Armadura",      emoji: "🧥" },
+  { id: "kills",         nombre: "Kills",         emoji: "🗡️" },
+  { id: "nicho",         nombre: "Nicho",         emoji: "🎯" },
+  { id: "estratega",     nombre: "Estratega",     emoji: "♟️" },
+  { id: "dano",          nombre: "Daño",          emoji: "💥" },
+  { id: "menos-cooldown", nombre: "-Cooldown",    emoji: "⏱️",
+    alias: "Cooldown menos cooldown" },
+  { id: "recursos",      nombre: "Recursos",      emoji: "🎒" },
+  { id: "rastreador",    nombre: "Rastreador",    emoji: "👁️" },
+  { id: "melee",         nombre: "Melee",         emoji: "👊" },
+  { id: "carga-pu-pc",   nombre: "Carga PU/PC",   emoji: "🔋",
+    alias: "Carga PU PC" },
+  { id: "recuperacion",  nombre: "Recuperación",  emoji: "❤️‍🩹" },
+  { id: "tirador",       nombre: "Tirador",       emoji: "🔭" },
+  { id: "plus-ultra",    nombre: "Plus Ultra",    emoji: "🌟" },
+  { id: "supervivencia", nombre: "Supervivencia", emoji: "🏕️" },
+  { id: "fixer",         nombre: "Fixer",         emoji: "🧩" }
 ];
-const UTILIDAD_POR_MEMORIA = {
-  // 💚 Support (6)
-  "izuku": "support", "nejire-fairy": "support",
-  "armored-allmight": "support", "twice-parade": "support",
-  "kurogiri": "support", "overhaul": "support",
-  // 🎒 Intendente (4)
-  "izuku-fullbullet": "intendente", "momo-cannon": "intendente",
-  "ibara": "intendente", "compress": "intendente",
-  // 💨 Ágil (7)
-  "deku-ofa": "agil", "ochaco": "agil", "ochaco-zero": "agil",
-  "iida": "agil", "nejire": "agil", "mirko": "agil",
-  "gentle": "agil",
-  // 🪨 Aguante (7)
-  "deku-ofa-rising": "aguante", "kirishima-red": "aguante",
-  "kendo": "aguante", "allmight-gatling": "aguante",
-  "cementoss": "aguante", "mtlady": "aguante",
-  "shigaraki-thousand": "aguante",
-  // 🗡️ Asesino (8)
-  "bakugo": "asesino", "bakugo-mg": "asesino",
-  "bakugo-cluster": "asesino", "afo": "asesino",
-  "toga": "asesino", "toga-sting": "asesino", "twice": "asesino",
-  "nagant": "asesino",
-  // 🎯 Nicho (9)
-  "shoto": "nicho", "shoto-ice": "nicho", "momo": "nicho",
-  "tokoyami": "nicho", "denki": "nicho", "tsuyu": "nicho",
-  "mirio": "nicho", "allmight": "nicho",
-  "overhaul-blight": "nicho",
-  // ♟️ Estratega (16)
-  "shoto-phosphor": "estratega", "tsuyu-hopper": "estratega",
-  "kirishima": "estratega", "denki-lightning": "estratega",
-  "denki-spark": "estratega", "shinso": "estratega",
-  "mirio-sheer": "estratega", "tamaki": "estratega",
-  "aizawa": "estratega", "aizawa-flow": "estratega",
-  "mic": "estratega", "endeavor-flash": "estratega",
-  "hawks": "estratega", "star": "estratega",
-  "dabi-torch": "estratega", "toya": "estratega",
-  // 💢 Berserker (5)
-  "kendo-twin": "berserker", "mic-dj": "berserker",
-  "endeavor": "berserker", "shigaraki": "berserker",
-  "shigaraki-cat": "berserker",
-  // 🌀 Ciclador (2)
-  "afo-youth": "ciclador", "dabi": "ciclador",
-  // 👁️ Rastreadores (3)
-  "jiro": "rastreadores", "hawks-rapid": "rastreadores",
-  "afo-factor": "rastreadores",
-  // 📈 + Stats (1)
-  "monoma": "mas-stats"
+const UTILIDADES_POR_MEMORIA = {
+  "izuku": ["support", "recursos"],
+  "izuku-fullbullet": ["support", "recursos"],
+  "deku-ofa": ["melee", "velocidad"],
+  "deku-ofa-rising": ["tanque", "armadura"],
+  "bakugo": ["kills", "carga-pu-pc"],
+  "bakugo-mg": ["kills", "carga-pu-pc", "movilidad"],
+  "bakugo-cluster": ["kills", "recursos"],
+  "ochaco": ["velocidad", "movilidad"],
+  "ochaco-zero": ["movilidad"],
+  "iida": ["movilidad"],
+  "shoto": ["nicho"],
+  "shoto-ice": ["nicho"],
+  "shoto-phosphor": ["melee", "estratega"],
+  "tsuyu": ["nicho"],
+  "tsuyu-hopper": ["melee", "estratega"],
+  "kirishima": ["kills", "armadura"],
+  "kirishima-red": ["tanque", "supervivencia"],
+  "momo": ["nicho"],
+  "momo-cannon": ["recursos"],
+  "tokoyami": ["nicho", "armadura", "recuperacion"],
+  "denki": ["nicho"],
+  "denki-lightning": ["estratega", "dano"],
+  "denki-spark": ["estratega", "dano"],
+  "jiro": ["rastreador", "tirador"],
+  "shinso": ["melee", "estratega"],
+  "monoma": ["fixer"],
+  "kendo": ["melee", "tanque"],
+  "kendo-twin": ["melee", "dano"],
+  "ibara": ["recursos"],
+  "mirio": ["nicho"],
+  "mirio-sheer": ["supervivencia", "estratega"],
+  "tamaki": ["recursos", "estratega"],
+  "nejire": ["movilidad"],
+  "nejire-fairy": ["support", "recursos"],
+  "allmight": ["carga-pu-pc"],
+  "allmight-gatling": ["recuperacion", "armadura", "plus-ultra"],
+  "armored-allmight": ["support", "recursos"],
+  "aizawa": ["recuperacion", "recursos"],
+  "aizawa-flow": ["recuperacion", "recursos"],
+  "mic": ["estratega", "plus-ultra"],
+  "mic-dj": ["dano", "estratega"],
+  "cementoss": ["recuperacion"],
+  "endeavor": ["dano", "plus-ultra"],
+  "endeavor-flash": ["plus-ultra", "estratega"],
+  "hawks-rapid": ["melee", "rastreador"],
+  "hawks": ["recursos", "carga-pu-pc"],
+  "mirko": ["movilidad"],
+  "star": ["supervivencia", "estratega"],
+  "mtlady": ["tanque"],
+  "shigaraki": ["dano"],
+  "shigaraki-cat": ["dano", "melee"],
+  "shigaraki-thousand": ["dano", "recuperacion"],
+  "afo": ["menos-cooldown", "kills"],
+  "afo-factor": ["kills", "rastreador"],
+  "afo-youth": ["menos-cooldown", "dano"],
+  "dabi": ["menos-cooldown"],
+  "dabi-torch": ["supervivencia"],
+  "toya": ["velocidad", "recuperacion"],
+  "toga": ["kills", "recuperacion"],
+  "toga-sting": ["kills", "recuperacion"],
+  "twice": ["recursos", "kills"],
+  "twice-parade": ["recursos", "recuperacion"],
+  "compress": ["recursos"],
+  "kurogiri": ["recursos", "support"],
+  "nagant": ["kills", "tirador"],
+  "gentle": ["movilidad"],
+  "overhaul": ["support"],
+  "overhaul-blight": ["plus-ultra", "nicho"]
 };
 function etiquetasUtilidadDeDatos(datos){
   const d = datos && typeof datos === "object" ? datos : {};
   const especiales = Array.isArray(d.especiales) ? d.especiales : [];
-  const vistas = new Set();
-  const etiquetas = [];
-  [0, 1].forEach(i => {
+  const porEspecial = [0, 1].map(i => {
     const entrada = especiales[i];
     const id = entrada && typeof entrada.memoria === "string" &&
       entrada.memoria ? entrada.memoria : null;
-    if (!id || !memoriaPorId(id)) return;
-    const utilidadId = UTILIDAD_POR_MEMORIA[id];
-    if (!utilidadId || vistas.has(utilidadId)) return;
-    vistas.add(utilidadId);
-    const etiqueta = ETIQUETAS_UTILIDAD
-      .find(x => x.id === utilidadId);
+    if (!id || !memoriaPorId(id)) return [];
+    const ids = UTILIDADES_POR_MEMORIA[id];
+    return Array.isArray(ids) ? ids.slice() : [];
+  });
+  // Repetidas: están en los dos especiales. Van primero, en el
+  // orden en que aparecen en la asignación del especial 1.
+  const enSegundo = new Set(porEspecial[1]);
+  const repetidas = porEspecial[0].filter(id => enSegundo.has(id));
+  const repetidaSet = new Set(repetidas);
+  const orden = [];
+  const vistas = new Set();
+  repetidas.concat(porEspecial[0], porEspecial[1])
+    .forEach(id => {
+      if (vistas.has(id)) return;
+      vistas.add(id);
+      orden.push(id);
+    });
+  const etiquetas = [];
+  orden.forEach(id => {
+    const etiqueta = ETIQUETAS_UTILIDAD.find(x => x.id === id);
     if (etiqueta) etiquetas.push({ id: etiqueta.id,
       nombre: etiqueta.nombre, emoji: etiqueta.emoji,
+      alias: etiqueta.alias || "",
+      repetida: repetidaSet.has(etiqueta.id),
       texto: etiqueta.emoji + " " + etiqueta.nombre });
   });
   return etiquetas;
@@ -57093,7 +57181,7 @@ window.__armadoTuning = {
     });
     if (!p || !t) return { disponible: false, especiales,
       etiqueta: etiquetaDeDatos(d),
-      etiquetaStats: etiquetaStatsDeDatos(d),
+      etiquetasStats: etiquetasStatsDeDatos(d),
       etiquetasUtilidad: etiquetasUtilidadDeDatos(d) };
     const rareza = rarezaCodigo(t);
     const proximo = esProximoTraje(t);
@@ -57110,21 +57198,21 @@ window.__armadoTuning = {
       fecha: proximo ? textoFechaLanzamiento(t) : "",
       especiales,
       etiqueta: etiquetaDeDatos(d),
-      etiquetaStats: etiquetaStatsDeDatos(d),
+      etiquetasStats: etiquetasStatsDeDatos(d),
       etiquetasUtilidad: etiquetasUtilidadDeDatos(d)
     };
   },
   // Personajes agrupados en orden del juego (42), para el
   // filtro por personaje de guardados y publicados.
   etiqueta: function (datos) { return etiquetaDeDatos(datos); },
-  // Etiqueta de stats derivada al pintar (ver fórmula junto a
-  // etiquetaStatsDeDatos): null si no hay efectos puntuables.
-  etiquetaStats: function (datos) {
-    return etiquetaStatsDeDatos(datos);
+  // Etiquetas de stats derivadas al pintar (ver fórmula junto a
+  // etiquetasStatsDeDatos): 0, 1 o 2, de mayor a menor puntaje.
+  etiquetasStats: function (datos) {
+    return etiquetasStatsDeDatos(datos);
   },
   // Etiquetas de utilidad del especial derivadas al pintar (ver
-  // clasificación junto a ETIQUETAS_UTILIDAD): 0, 1 o 2 según las
-  // especiales elegidas en datos.especiales.
+  // clasificación junto a ETIQUETAS_UTILIDAD): unión de ambos
+  // especiales sin duplicar, repetidas primero y destacadas.
   etiquetasUtilidad: function (datos) {
     return etiquetasUtilidadDeDatos(datos);
   },
@@ -57146,7 +57234,7 @@ window.__armadoTuning = {
     const indiceTraje = grupo
       ? grupo.base.trajes.findIndex(t => t.id === d.trajeId) : -1;
     const etiqueta = etiquetaDeDatos(d);
-    const etiquetaStats = etiquetaStatsDeDatos(d);
+    const etiquetasStats = etiquetasStatsDeDatos(d);
     return {
       grupoId: grupo ? grupo.id : p.id,
       indiceGrupo: grupo ? GRUPOS_PERSONAJE.indexOf(grupo) : 9999,
@@ -57158,8 +57246,8 @@ window.__armadoTuning = {
       grupoEtiquetaId: etiqueta ? etiqueta.personajeId : null,
       rolesEtiqueta: etiqueta ? etiqueta.roles : [],
       nombreCorto: etiqueta ? etiqueta.nombreCorto : "",
-      statsId: etiquetaStats ? etiquetaStats.id : "",
-      nombreStats: etiquetaStats ? etiquetaStats.nombre : ""
+      statsIds: etiquetasStats.map(e => e.id),
+      nombresStats: etiquetasStats.map(e => e.nombre)
     };
   },
   conteos: function () {
@@ -58620,33 +58708,49 @@ abrirMenuTrajes(null, null, true);
         escapar(etiqueta.nombreCorto) + '">' +
         etiquetaInteriorHTML(etiqueta) + "</button>";
     }
-    // Etiqueta de stats morada, junto a la de personaje en la
-    // misma fila con wrap: tocarla filtra esta lista por stats
-    // sin cargar el T.U.N.I.N.G.
-    if (stats && stats.id) {
+    // Etiquetas de stats moradas (hasta dos, de mayor a menor
+    // puntaje), junto a la de personaje en la misma fila con
+    // wrap: tocar una filtra esta lista por stats sin cargar el
+    // T.U.N.I.N.G.
+    (stats || []).forEach(function (unaStats) {
+      if (!unaStats || !unaStats.id) return;
       botones += '<button type="button" class="etiqueta-stats" ' +
         'data-accion="etiqueta-stats" data-stats="' +
-        escapar(stats.id) + '" aria-label="Stats ' +
-        escapar(stats.texto) + ". Tocar para filtrar por stats " +
-        escapar(stats.nombre) + '" title="Filtrar por stats ' +
-        escapar(stats.nombre) + '">' +
-        escapar(stats.texto) + "</button>";
-    }
+        escapar(unaStats.id) + '" aria-label="Stats ' +
+        escapar(unaStats.texto) + ". Tocar para filtrar por stats " +
+        escapar(unaStats.nombre) + '" title="Filtrar por stats ' +
+        escapar(unaStats.nombre) + '">' +
+        escapar(unaStats.texto) + "</button>";
+    });
     // Etiquetas de utilidad del especial, celestes, en la misma
-    // fila con wrap: una si ambas especiales comparten
-    // categoría, dos si son distintas (especial 1 y especial 2).
-    // Tocarla filtra esta lista por utilidad sin cargar el
-    // T.U.N.I.N.G.
+    // fila con wrap: unión de ambos especiales sin duplicar. La
+    // repetida en los dos va primero, destacada en verde lima
+    // con dos chevrones verdes hacia arriba al ladito. Tocarla
+    // filtra esta lista por utilidad sin cargar el T.U.N.I.N.G.
     (utilidades || []).forEach(function (utilidad) {
       if (!utilidad || !utilidad.id) return;
-      botones += '<button type="button" class="etiqueta-utilidad" ' +
+      var repetida = !!utilidad.repetida;
+      var chevrones = repetida
+        ? '<svg class="chevrons-repetida" viewBox="0 0 24 24" ' +
+          'aria-hidden="true" focusable="false" fill="none" ' +
+          'stroke="#a3e635" stroke-width="3.4" ' +
+          'stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M4 13.5 12 6l8 7.5"/>' +
+          '<path d="M4 20.5 12 13l8 7.5"/></svg>'
+        : "";
+      botones += '<button type="button" class="etiqueta-utilidad' +
+        (repetida ? " etiqueta-utilidad-repetida" : "") + '" ' +
         'data-accion="etiqueta-utilidad" data-utilidad="' +
         escapar(utilidad.id) + '" aria-label="Utilidad ' +
         escapar(utilidad.texto) +
+        (repetida
+          ? ", repetida en ambos especiales, enfoque principal"
+          : "") +
         ". Tocar para filtrar por utilidad " +
         escapar(utilidad.nombre) + '" title="Filtrar por utilidad ' +
-        escapar(utilidad.nombre) + '">' +
-        escapar(utilidad.texto) + "</button>";
+        escapar(utilidad.nombre) +
+        (repetida ? " (enfoque principal)" : "") + '">' +
+        escapar(utilidad.texto) + chevrones + "</button>";
     });
     if (!botones) return "";
     return '<div class="fila-etiqueta-personaje">' + botones +
@@ -58762,10 +58866,10 @@ abrirMenuTrajes(null, null, true);
         ? info.etiqueta
         : (puente && puente.etiqueta
             ? puente.etiqueta(fila.datos) : null),
-      info && info.etiquetaStats
-        ? info.etiquetaStats
-        : (puente && puente.etiquetaStats
-            ? puente.etiquetaStats(fila.datos) : null),
+      info && info.etiquetasStats
+        ? info.etiquetasStats
+        : (puente && puente.etiquetasStats
+            ? puente.etiquetasStats(fila.datos) : []),
       info && info.etiquetasUtilidad
         ? info.etiquetasUtilidad
         : (puente && puente.etiquetasUtilidad
@@ -58873,8 +58977,8 @@ abrirMenuTrajes(null, null, true);
       : null;
     var etiquetaBusqueda = puente && puente.etiqueta
       ? puente.etiqueta(fila.datos) : null;
-    var statsBusqueda = puente && puente.etiquetaStats
-      ? puente.etiquetaStats(fila.datos) : null;
+    var statsBusqueda = puente && puente.etiquetasStats
+      ? puente.etiquetasStats(fila.datos) : [];
     var utilidadesBusqueda = puente && puente.etiquetasUtilidad
       ? puente.etiquetasUtilidad(fila.datos) : [];
     // Texto libre parcial, sin acentos ni mayúsculas: nombre del
@@ -58884,11 +58988,15 @@ abrirMenuTrajes(null, null, true);
       nombres ? nombres.traje : "",
       etiquetaBusqueda ? etiquetaBusqueda.nombreCorto : "",
       // El buscador general también encuentra por el nombre de
-      // la etiqueta de stats y de las de utilidad (con o sin su
-      // emoji; «+ Stats» también como «stats»).
-      statsBusqueda ? statsBusqueda.texto : "",
+      // las etiquetas de stats y de utilidad (con o sin su emoji
+      // y sin acentos) y por los alias: los nombres anteriores
+      // de stats (Agresivo, Defensivo, Rápido, Cooldown) y
+      // formas como «menos cooldown» o «carga pu pc».
+      statsBusqueda.map(function (e) {
+        return e.texto + " " + (e.alias || "");
+      }).join(" "),
       utilidadesBusqueda.map(function (u) {
-        return u.texto;
+        return u.texto + " " + (u.alias || "");
       }).join(" "),
       // En Publicados, el autor buscable es el mismo nombre
       // visible de la tarjeta (propio: sesión; ajeno: perfil).
@@ -58975,11 +59083,12 @@ abrirMenuTrajes(null, null, true);
       statsId, utilidadId) {
     if (!coincideBusqueda(fila, texto, esMio)) return false;
     // Utilidad se combina con personaje, rol, stats, creador y
-    // pestañas: solo pasa si alguna de sus especiales elegidas
-    // es de esa categoría (sin especial, o con id que ya no
-    // resuelve, no pasa ningún filtro de utilidad concreto). Se
-    // deriva de datos.especiales, sin depender de que el
-    // personaje/traje del armado siga en el catálogo.
+    // pestañas: solo pasa si alguna de sus etiquetas de
+    // utilidad (unión de ambos especiales) es la elegida (sin
+    // especial, o con id que ya no resuelve, no pasa ningún
+    // filtro de utilidad concreto). Se deriva de
+    // datos.especiales, sin depender de que el personaje/traje
+    // del armado siga en el catálogo.
     if (utilidadId) {
       var utilidades = puente && puente.etiquetasUtilidad
         ? puente.etiquetasUtilidad(fila.datos) : [];
@@ -58991,9 +59100,11 @@ abrirMenuTrajes(null, null, true);
     var c = clasificacionFila(fila);
     if (!c) return false;
     // Stats se combina con personaje, rol, creador y pestañas:
-    // solo pasa si su etiqueta derivada es la elegida (sin
-    // etiqueta no pasa ningún filtro de stats concreto).
-    if (statsId && c.statsId !== statsId) return false;
+    // solo pasa si alguna de sus (hasta dos) etiquetas derivadas
+    // es la elegida (sin etiquetas no pasa ningún filtro de
+    // stats concreto).
+    if (statsId && !(c.statsIds || []).includes(statsId))
+      return false;
     // Además de su set armado, la etiqueta clasifica: aparece
     // al filtrar por su personaje y por cualquiera de los
     // roles de las variantes marcadas.
