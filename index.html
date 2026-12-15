@@ -58199,9 +58199,11 @@ abrirMenuTrajes(null, null, true);
     }, esAlerta ? 3800 : 2800));
   }
   function mostrarDuplicadoPublicado(boton) {
+    // Texto exacto pedido por Noe, también cuando el
+    // duplicado es un publicado propio.
     mostrarAvisoTemporal("No se pudo publicar",
-      "Este mismo set de T.U.N.I.N.G. ya ha sido " +
-        "publicado por otro usuario.", true);
+      "Este mismo set de T.U.N.I.N.G. ya ha sido publicado por otro usuario.",
+      true);
   }
   function pedirBorrarGuardado(boton) {
     if (!tuningCargado || !tuningCargado.propio || !usuario) return;
@@ -60023,11 +60025,29 @@ abrirMenuTrajes(null, null, true);
             sets: etiquetaActual.sets
           };
       }
-      // Anti-duplicados al publicar y otra vez al re-publicar,
-      // contra publicados propios y de otros, excluyendo este
-      // mismo registro. Si es duplicado, no se sobrescribe el
-      // publicado anterior ni se toca ningún existente.
-      if (await existeDuplicadoPublicado(datos, tuningCargado.id)) {
+      // Anti-duplicados al publicar, y al re-publicar solo si
+      // cambió la identidad (traje, ambos especiales o
+      // etiquetas de rol marcadas): contra publicados propios
+      // y de otros, excluyendo este mismo registro. Re-publicar
+      // con la misma identidad no se autobloquea por un
+      // duplicado que ya existía, igual que «Guardar cambios»
+      // y «Editar etiqueta»; los publicados existentes no se
+      // borran ni se modifican por esta regla. Si es duplicado
+      // nuevo, no se sobrescribe el publicado anterior.
+      var comprobarDuplicadoPublicar = true;
+      if (republicar && tuningCargado.datosGuardados) {
+        var previosIdentidad =
+          clonarDatos(tuningCargado.datosGuardados);
+        if (tuningCargado.etiquetasGuardadas)
+          previosIdentidad.etiquetasPersonaje =
+            clonarDatos(tuningCargado.etiquetasGuardadas);
+        comprobarDuplicadoPublicar =
+          clavePublicacion(datos) !==
+            clavePublicacion(previosIdentidad);
+      }
+      if (comprobarDuplicadoPublicar &&
+          await existeDuplicadoPublicado(datos,
+            tuningCargado.id)) {
         mostrarDuplicadoPublicado(boton);
         return;
       }
