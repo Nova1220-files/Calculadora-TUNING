@@ -1398,14 +1398,14 @@
   }
 
   /* ---------- Parte superior de la principal ---------- */
-  /* Como invitado se ven «Reportar error» arriba a la izquierda y
-     «Ver Tunings publicados» y «Vincular Discord» a la derecha,
+  /* Arriba solo «Ver T.U.N.I.N.G. publicados» y «Vincular
+     Discord» a la derecha (y «← Colección de Trajes» armando),
      sin tarjeta: la principal empieza con «Elegir personaje» y el
      catálogo. El perfil, «Mis T.U.N.I.N.G.» y cerrar sesión
      quedan ocultos hasta que exista sesión vinculada; entonces
      aparecen y «Vincular Discord» se oculta.
-     Reportar también queda en la previa y al pie, con Inicio y
-     Comunidad. */
+     «Reportar error» queda solo en la previa y al pie, con
+     Inicio y Comunidad; arriba ya no va duplicado. */
   .barra-cuenta{display:flex;align-items:center;
     justify-content:space-between;gap:6px;flex-wrap:wrap;
     margin-bottom:10px}
@@ -1470,8 +1470,8 @@
   /* «Unirse a la comunidad de Discord» es un enlace real a la
      invitación, en pestaña nueva. «Reportar error» abre el panel
      de envío a Discord mediante la función pública de Supabase.
-     Grandes en la previa; en la principal, pequeños arriba a la
-     izquierda y al pie. */
+     Grandes en la previa; en la principal solo al pie, con
+     Inicio y Comunidad. */
   .acciones-comunidad{display:flex;gap:10px;flex-wrap:wrap}
   .previa-comunidad{margin-top:20px;padding-top:18px;
     border-top:1.5px solid var(--borde)}
@@ -1774,8 +1774,8 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 </section>
 
 <main>
-  <!-- Como invitado, arriba a la izquierda «Reportar error» y a
-       la derecha «Ver Tunings publicados» y «Vincular Discord».
+  <!-- Arriba a la derecha «Ver T.U.N.I.N.G. publicados» y
+       «Vincular Discord»; «Reportar error» solo al pie.
        «Mis Tunings» y «Cerrar sesión» existen pero ocultos:
        aparecen junto a las demás opciones cuando haya sesión
        vinculada, y entonces el propio botón de Discord muestra
@@ -1783,11 +1783,6 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
        solo aparece armando un T.U.N.I.N.G. -->
   <div class="barra-cuenta" id="barraCuenta" tabindex="-1"
     aria-label="Accesos de la calculadora">
-    <button type="button" class="btn-reportar-error"
-      data-accion-comunidad="reportar" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
-      Reportar error
-    </button>
     <button id="btnVolverCatalogo" type="button"
       class="btn-volver-catalogo" hidden>
       ← Colección de Trajes
@@ -1894,14 +1889,6 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <span class="item" data-leyenda="especial"><span class="muestra muestra-especial" aria-hidden="true"></span>T.U.N.I.N.G. especial</span>
       <span class="item atenuado" data-leyenda="cartas"><span class="muestra muestra-cartas" aria-hidden="true"></span>Cartas</span>
       <span class="item atenuado" data-leyenda="pu"><span class="muestra muestra-pu" aria-hidden="true"></span>Plus Ultra/Caos</span>
-    </div>
-    <div class="fila-interruptor">
-      <button id="btnRevisionEspeciales" type="button" class="interruptor"
-        aria-pressed="true">
-        <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
-        Revisión: especiales sin requisito
-      </button>
-      <span class="interruptor-nota" id="notaRevisionEspeciales" role="status"></span>
     </div>
     <div class="fila-interruptor">
       <button id="btnEspecialActivo" type="button" class="interruptor"
@@ -2134,7 +2121,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   14 de diciembre de 2026 contra su
   <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">colección de trajes</a>;
   cuando la base no publica una fecha, no se muestra ninguna.
-  La ★ de cada columna se activa con sus 5 ranuras llenas; con «Revisión: especiales sin requisito» encendida (modo temporal en Totales) cuenta activa sin completar su columna, y al apagarla vuelve la regla normal. El PV derribado parte de una base de 400 para todos los personajes. Fixer (Neito Monoma)
+  La ★ de cada columna se activa solo con sus 5 ranuras normales llenas (5/5). El PV derribado parte de una base de 400 para todos los personajes. Fixer (Neito Monoma)
   potencia solo la bonificación de los T.U.N.I.N.G. normales de su columna:
   ×1.1 en Nv. 1 hasta ×2.1 en Nv. 11.
   Bono pasivo de rol del equipo con 1/2/3 del rol en partida:
@@ -2201,6 +2188,10 @@ const ESTADISTICAS = {
   velDash:    { nombre: "Velocidad de dash", tipo: "mult" },
   velPared:   { nombre: "Velocidad en pared", tipo: "mult" },
   velCaido:   { nombre: "Velocidad arrastrándote (caído)", tipo: "mult" },
+  // Sin T.U.N.I.N.G. normal que la dé: solo Aceleración (azul
+  // ×1.2) y la tarjeta Dinámica (rosa ×1.10 por tarjeta). El bono
+  // de rol Dinámico (naranja) es solo de movimiento, nunca ataque.
+  velAtaque:  { nombre: "Velocidad de ataque", tipo: "mult" },
   saltoVert:  { nombre: "Altura salto vertical", tipo: "suma", unidad: "" },
   saltoFrente:{ nombre: "Altura salto hacia adelante", tipo: "suma", unidad: "" },
   saltoPared: { nombre: "Altura salto en pared", tipo: "suma", unidad: "" },
@@ -52397,16 +52388,12 @@ let ordenSelector = "personajes";
 // null = sin rol: no aporta bono. Por defecto sin rol, para no asumir
 // una composición; tocar el rol ya marcado lo desmarca.
 let companeros = [null, null];
-// MODO TEMPORAL DE REVISIÓN (revertir al terminar de revisar las
-// especiales: poner ambos en false y quitar el interruptor
-// «Revisión: especiales sin requisito» de Totales; la regla normal
-// sigue intacta debajo). Con la revisión encendida, cualquier
-// especial elegida cuenta activa aunque su columna tenga 0-4
-// normales; apagada, solo activa con sus 5 normales llenas.
-let revisionEspeciales = true;
-// Interruptor «Ver Tuning especial activo»: encendido por defecto
-// mientras dure la revisión (antes apagado); las especiales activas
-// que sí afectan las barras suman su aporte en azul en los totales.
+// Regla normal de las especiales: una ★ solo cuenta activa con
+// sus 5 ranuras normales llenas (5/5); con 0-4 queda inactiva y
+// no suma azul, Fixer ni efectos de PU/PC.
+// Interruptor «Ver T.U.N.I.N.G. especial activo»: encendido por
+// defecto; las especiales activas que sí afectan las barras suman
+// su aporte en azul en los totales mientras su efecto esté activo.
 let verEspecialActivo = true;
 // PV derribado: base universal de 400 para todos los personajes
 // (guía comunitaria ultrarumble.com/guide/damage-health).
@@ -52545,6 +52532,8 @@ const CATALOGO_TRAJES = GRUPOS_PERSONAJE.flatMap((grupo, indiceGrupo) =>
 // movimiento general: suma en correr, dash, pared/trepar y gateo
 // tumbado, no solo al correr, y sin alturas de salto (igual que
 // Aceleración/Velocidad vengadora azules y la tarjeta Dinámica).
+// Nunca da velocidad de ataque: esa solo la dan Aceleración
+// (azul) y la tarjeta Dinámica (rosa).
 const ROLES_EQUIPO = ["Agresor", "Tanque", "Dinamico", "Tecnico", "Protector"];
 const BONO_ROL = {
   Agresor:  { valores:[0, 5, 8, 10],   signo:"+", texto:"ataque",
@@ -52582,11 +52571,13 @@ const CARTA_ROL = {
   Tanque:   { factor:0.80, categoria:null,
               stats:["defHP","defGP"],
               efecto:"Defensa: daño recibido ×0.80 (−20%)" },
-  // Velocidad de movimiento general: mismas cuatro filas que el
-  // bono de rol Dinámico y el azul de Aceleración, sin saltos.
-  Dinamico: { factor:1.10, categoria:"Velocidad de movimiento en general",
-              stats:["velCorrer","velDash","velPared","velCaido"],
-              efecto:"Velocidad de movimiento ×1.10 (+10%), velocidad de ataque +10% y correr por paredes (sin barra)" },
+  // Velocidad de movimiento general (mismas cuatro filas que el
+  // bono de rol Dinámico y el azul de Aceleración, sin saltos) y
+  // velocidad de ataque, ambas ×1.10 por tarjeta; dos tarjetas
+  // se multiplican (×1.21). Correr por paredes no tiene barra.
+  Dinamico: { factor:1.10, categoria:"Velocidad de movimiento y de ataque en general",
+              stats:["velCorrer","velDash","velPared","velCaido","velAtaque"],
+              efecto:"Velocidad de movimiento y de ataque ×1.10 (+10% cada una) y correr por paredes (sin barra)" },
   Tecnico:  { factor:1.50, categoria:"Recarga en general",
               stats:["recAlfa","recBeta","recGamma","recEspecial"],
               efecto:"Recarga de dones α/β/γ y acción especial ×1.50 (+50%); no carga PU/PC" },
@@ -52610,8 +52601,8 @@ function cartasActivas(){
 // breve y empuje de enemigos cercanos. Sin buff de defensa ni de
 // movilidad (guía de condiciones). Plus Caos es idéntico.
 // Interacciones Endeavor solo si la especial está equipada Y
-// activa (columna completa, o por revisión temporal sin
-// requisito); equipada pero inactiva solo se nota.
+// activa (columna completa 5/5); equipada pero inactiva solo
+// se nota.
 // «Mejora de potencia PU» (memoria endeavor): ataque ×1.5 en vez
 // de ×1.2 y duración total según nivel (sustituye los 15 s).
 // «Quema completa» (memoria endeavor-flash): no sube el daño;
@@ -52641,11 +52632,11 @@ function infoPU(){
                    extraTuningNormal;
   const notas = [];
   if (mejoraActiva)
-    notas.push(`«Mejora de potencia PU» activa (Nv. ${mejora.nivel})${mejora.porRevision ? " por revisión temporal sin requisito" : ""}: ataque de ${nombre} ×1.5 en vez de ×1.2 y duración de ${formatearNumero(valorMejora)} s en vez de 15 s.`);
+    notas.push(`«Mejora de potencia PU» activa (Nv. ${mejora.nivel}): ataque de ${nombre} ×1.5 en vez de ×1.2 y duración de ${formatearNumero(valorMejora)} s en vez de 15 s.`);
   else if (mejora)
     notas.push(`«Mejora de potencia PU» equipada pero inactiva (faltan ${5 - mejora.llenas} ranuras en su columna): no se aplica.`);
   if (quemaActiva)
-    notas.push(`«Quema completa» activa (Nv. ${quema.nivel})${quema.porRevision ? " por revisión temporal sin requisito" : ""}: +${formatearNumero(extraQuema)} s de duración de ${nombre}; no sube el daño.`);
+    notas.push(`«Quema completa» activa (Nv. ${quema.nivel}): +${formatearNumero(extraQuema)} s de duración de ${nombre}; no sube el daño.`);
   else if (quema)
     notas.push(`«Quema completa» equipada pero inactiva (faltan ${5 - quema.llenas} ranuras en su columna): no se aplica.`);
   if (mejoraActiva && quemaActiva)
@@ -52761,9 +52752,8 @@ function memoriaPorId(id){ return MEMORIAS.find(m => m.id === id); }
 // misma columna, según el nivel de la ranura especial:
 // Nv. 1 ×1.1, 2 ×1.2, … 10 ×2.0, 11 ×2.1 (es.ultrarumble.com/character/104).
 // Ejemplo del builder: +2.5% con ×1.4 pasa a +3.5%.
-// Solo actúa con la especial activa: las 5 ranuras de su columna
-// llenas, o por revisión temporal sin requisito sobre las normales
-// presentes de su columna.
+// Solo actúa con la especial activa: las 5 ranuras normales de
+// su columna llenas (5/5).
 function factorFixer(nivelEspecial){
   return (10 + nivelEspecial) / 10;
 }
@@ -52773,7 +52763,7 @@ function fixerDeColumna(columna){
   if (!e || e.memoria !== "monoma") return null;
   const llenas = estado.slice(columna * 5, columna * 5 + 5)
     .filter(x => x.memoria).length;
-  return (revisionEspeciales || llenas === 5) ? factorFixer(e.nivel) : null;
+  return llenas === 5 ? factorFixer(e.nivel) : null;
 }
 // Aplica Fixer a un valor ya calculado por nivel de ranura normal:
 // suma (PV/PG/saltos) se multiplica entera; porcentaje solo su
@@ -52817,14 +52807,18 @@ const CATEGORIAS_AZUL = {
               stats:["atkHP","atkGP"] },
   defensa:  { etiqueta:"Daño recibido en general",
               stats:["defHP","defGP"] },
-  recarga:  { etiqueta:"Recarga de dones en general",
-              stats:["recAlfa","recBeta","recGamma"] },
+  // Liberación factorial (×2) y Técnico vengador (×1.5): recarga
+  // de dones α/β/γ y de la acción especial; ninguno carga PU/PC,
+  // así que recPU nunca entra aquí.
+  recarga:  { etiqueta:"Recarga de dones y acción especial",
+              stats:["recAlfa","recBeta","recGamma","recEspecial"] },
   // Velocidad de movimiento general (Aceleración y Velocidad
   // vengadora, ×1.2): alcanza todas las filas de movilidad con
   // barra —correr, dash, pared/trepar y gateo tumbado—, no solo
   // correr. Las alturas de salto no entran: no hay evidencia de
-  // que el buff las suba. Velocidad de ataque, beber y vuelo no
-  // tienen barra y quedan en la ficha de cada especial.
+  // que el buff las suba. La velocidad de ataque va aparte, solo
+  // en Aceleración (su segundo aporte azul ×1.2 sobre velAtaque);
+  // Velocidad vengadora no la da. Beber y vuelo no tienen barra.
   velocidad:{ etiqueta:"Velocidad de movimiento en general",
               stats:["velCorrer","velDash","velPared","velCaido"] }
 };
@@ -52838,8 +52832,10 @@ const DETALLE_ESPECIAL = {
     lineas:["Reactivación (cooldown): {v} s",
             "Duración del efecto: 30 s",
             "Velocidad de movimiento y de ataque ×1.2 (+20%)",
-            "El movimiento general alcanza correr, dash, pared/trepar y gateo tumbado; la velocidad de ataque no tiene barra"],
+            "El movimiento general alcanza correr, dash, pared/trepar y gateo tumbado; la velocidad de ataque suma en su propia barra"],
     azul:[{ categoria:"velocidad", factor:1.2,
+            condicion:"30 s al acertar un ataque cuerpo a cuerpo" },
+          { stats:["velAtaque"], factor:1.2,
             condicion:"30 s al acertar un ataque cuerpo a cuerpo" }] },
   "deku-ofa-rising": { valores:[240,220,200,180,160,120,100,80,60,40,20],
     lineas:["Reactivación (cooldown): {v} s",
@@ -53018,12 +53014,12 @@ const DETALLE_ESPECIAL = {
   "afo-youth": { valores:[120,110,100,90,80,60,55,50,45,40,35],
     lineas:["Reactivación (cooldown): {v} s",
             "Duración del efecto: 10 s al romperse la guardia enemiga",
-            "Velocidad de recarga de dones ×2 (+100%)"],
+            "Velocidad de recarga de dones y acción especial ×2 (+100%); no carga PU/PC"],
     azul:[{ categoria:"recarga", factor:2,
             condicion:"10 s al romperse la guardia enemiga" }] },
   "dabi": { valores:[5,5.5,6,6.5,7,14,15,16,17,18,20],
     lineas:["Duración del efecto al romperse tu guardia: {v} s",
-            "Velocidad de recarga de dones ×1.5 (+50%)"],
+            "Velocidad de recarga de dones y acción especial ×1.5 (+50%); no carga PU/PC"],
     azul:[{ categoria:"recarga", factor:1.5,
             condicion:"temporal, al romperse tu guardia" }] },
   "dabi-torch": { valores:[1,2,3,4,5,9,10,11,12,13,14],
@@ -53084,18 +53080,15 @@ function detalleEspecial(mem, nivel){
            lineas: d.lineas.map(l => textoValorEspecial(l, valor)),
            azul: d.azul || [] };
 }
-// Especiales equipadas por columna, con su nivel y si están activas
-// (elegida + sus 5 ranuras llenas; con la revisión temporal
-// encendida, elegida basta y porRevision marca que aún no cumple
-// el requisito normal, para avisarlo en los textos).
+// Especiales equipadas por columna, con su nivel y si están
+// activas (elegida + sus 5 ranuras normales llenas, 5/5).
 function especialesEquipadas(){
   return estadoEspecial.map((e, i) => {
     const llenas = estado.slice(i * 5, i * 5 + 5)
       .filter(x => x.memoria).length;
     const mem = e.memoria ? memoriaPorId(e.memoria) : null;
     return { mem, nivel: e.nivel, llenas,
-             activa: !!mem && (revisionEspeciales || llenas === 5),
-             porRevision: !!mem && revisionEspeciales && llenas < 5,
+             activa: !!mem && llenas === 5,
              detalle: detalleEspecial(mem, e.nivel) };
   });
 }
@@ -54454,7 +54447,7 @@ function descripcionDato(mem, nivel, esEspecial, factor = 1){
   if (esEspecial) {
     if (!mem.especial) return "★ Habilidad especial sin registrar";
     const extraFixer = mem.id === "monoma"
-      ? ` Potencia <b>×${factorFixer(nivel).toFixed(1)}</b> la bonificación de los T.U.N.I.N.G. normales de su columna al estar activa${revisionEspeciales ? " (revisión temporal: sin requisito)" : " (5/5)"}.`
+      ? ` Potencia <b>×${factorFixer(nivel).toFixed(1)}</b> la bonificación de los T.U.N.I.N.G. normales de su columna al estar activa (5/5).`
       : "";
     return `★ <b>${mem.especial}</b>${mem.especialDesc ? ` — ${mem.especialDesc}` : ""}${extraFixer}`;
   }
@@ -54545,8 +54538,7 @@ function tarjetaEspecial(i){
   const inicio = i === 0 ? 0 : 5;
   const llenas = estado.slice(inicio, inicio + 5).filter(x => x.memoria).length;
   const mem = e.memoria ? memoriaPorId(e.memoria) : null;
-  const activa = !!mem && (revisionEspeciales || llenas === 5);
-  const porRevision = !!mem && revisionEspeciales && llenas < 5;
+  const activa = !!mem && llenas === 5;
   const pips = [0,1,2,3,4].map(n =>
     `<i class="${n < llenas ? "on" : ""}"></i>`).join("");
   const aria = `Elegir dato de personaje, especial ${i + 1}, ${descripcionRanura(esp)}` +
@@ -54558,7 +54550,7 @@ function tarjetaEspecial(i){
       <span class="espaciador"></span>
       <span class="pips" title="${llenas} de 5 ranuras llenas">${pips}</span>
       ${mem ? (activa
-        ? `<span class="activa"${porRevision ? ' title="Activa por revisión temporal sin requisito"' : ""}>Activa${porRevision ? " · revisión" : ""}</span>`
+        ? '<span class="activa">Activa</span>' 
         : '<span class="inactiva">Inactiva</span>') : ""}
       <select class="nivel" data-nivel-especial="${i}" aria-label="Nivel, especial ${i + 1}">${opcionesNivel(topeEspecial(i), e.nivel)}</select>
     </div>
@@ -54838,8 +54830,8 @@ const GRUPOS_TOTALES = [
     claves:["atkAlfa","atkBeta","atkGamma","atkMelee","atkHP","atkGP"] },
   { titulo:"Defensa", clase:"grupo-defensa", vacio:"Sin reducción de daño recibido por T.U.N.I.N.G.",
     claves:["defAlfa","defBeta","defGamma","defMelee","defHP","defGP"] },
-  { titulo:"Movilidad y salto", clase:"grupo-movilidad", vacio:"Sin aumento de movilidad por T.U.N.I.N.G.",
-    claves:["velCorrer","velDash","velPared","velCaido","saltoVert","saltoFrente","saltoPared"] },
+  { titulo:"Movilidad, salto y velocidad de ataque", clase:"grupo-movilidad", vacio:"Sin aumento de movilidad ni de velocidad de ataque por T.U.N.I.N.G.",
+    claves:["velCorrer","velDash","velPared","velCaido","velAtaque","saltoVert","saltoFrente","saltoPared"] },
   { titulo:"Recarga y carga PU/PC", clase:"grupo-recarga", vacio:"Sin aumento de recarga por T.U.N.I.N.G.",
     claves:["recAlfa","recBeta","recGamma","recEspecial","recPU"] }
 ];
@@ -54886,7 +54878,7 @@ const ESCALA_BARRA = {
   // Las cuatro velocidades comparten escala: el buff general de
   // Aceleración/Velocidad vengadora (+20% azul) cae en todas y
   // con escala 20 dash/pared/gateo saturaban la barra.
-  velCorrer:55, velDash:55, velPared:55, velCaido:55,
+  velCorrer:55, velDash:55, velPared:55, velCaido:55, velAtaque:55,
   recAlfa:55, recBeta:55, recGamma:55, recEspecial:20, recPU:120
 };
 function formatoTotal(clave, v){
@@ -55186,20 +55178,13 @@ function pintarTotales(){
   document.querySelectorAll("#leyendaColores .item").forEach(item => {
     item.classList.toggle("atenuado", !presencia[item.dataset.leyenda]);
   });
-  // Interruptores de revisión temporal y del azul, con sus notas
-  $("btnRevisionEspeciales").setAttribute("aria-pressed",
-                                          String(revisionEspeciales));
-  $("notaRevisionEspeciales").textContent = revisionEspeciales
-    ? "Temporal: las especiales elegidas cuentan activas aunque su columna no esté completa (azul, Fixer y PU incluidos). Apágalo para volver a la regla normal de 5/5."
-    : "Apagada: regla normal, cada especial solo activa con sus 5 normales llenas.";
+  // Interruptor del azul, con su nota. La ★ solo activa con 5/5.
   const btnEspecial = $("btnEspecialActivo");
   btnEspecial.setAttribute("aria-pressed", String(verEspecialActivo));
   const conAzul = especiales.filter(x => x.activa && x.detalle &&
                                          x.detalle.azul.length);
   $("notaEspecialActivo").textContent = !especiales.some(x => x.mem)
-    ? (revisionEspeciales
-        ? "Elige un T.U.N.I.N.G. especial: con la revisión encendida suma en azul sin completar su columna; solo las que afectan las estadísticas."
-        : "Elige un T.U.N.I.N.G. especial y completa su columna: solo las que afectan las estadísticas suman en azul.")
+    ? "Elige un T.U.N.I.N.G. especial y completa su columna (5/5): solo las que afectan las estadísticas suman en azul."
     : !conAzul.length
       ? "Ninguna especial activa afecta las barras ahora: solo muestran su ficha de características, sin número azul."
       : verEspecialActivo
@@ -55325,9 +55310,7 @@ function pintarTotales(){
             : (x.mem.id === "endeavor" || x.mem.id === "endeavor-flash")
               ? "Su efecto sobre PU/PC suma en dorado al activar Plus Ultra/Caos en «Más efectos», sin número azul."
               : "No afecta ninguna estadística de las barras: solo ficha de características, sin número azul.";
-      const nota = x.porRevision
-        ? `Activa por revisión temporal sin requisito (${x.llenas}/5 en su columna). ${notaBase}`
-        : notaBase;
+      const nota = notaBase;
       cuerpo = `
         <div class="nombre">${x.mem.iconoEspecial ? `<span class="icono-especial-total" aria-hidden="true"><img data-img="${x.mem.iconoEspecial}" alt=""></span>` : `<span class="iniciales-especial" aria-hidden="true">${iniciales(x.mem.nombre)}</span>`}${x.mem.nombre}</div>
         <div class="habilidad">★ ${x.mem.especial || "Habilidad especial"}${x.mem.id === "monoma" ? ` ×${factorFixer(x.nivel).toFixed(1)}` : ""}</div>
@@ -56009,7 +55992,7 @@ async function generarImagenArmado(modo){
     const esp = especiales[col];
     const extraEsp = esp.mem
       ? (esp.activa
-          ? (esp.porRevision ? `Activa · revisión · ${esp.llenas}/5` : "Activa")
+          ? "Activa"
           : `Inactiva · ${esp.llenas}/5`) : `${esp.llenas}/5`;
     ranuraCanvas(x, yColumnas, colAncho, altoEspecial,
                  traje.especiales[col], estadoEspecial[col], true, extraEsp);
@@ -56058,8 +56041,8 @@ async function generarImagenArmado(modo){
     lx += 36 + ctx.measureText(texto).width + 16;
   });
   ctx.font = fuente(900, 22);
-  ctx.fillStyle = revisionEspeciales ? "#ffd83d" : "#c9bda6";
-  ctx.fillText(`Revisión: especiales sin requisito: ${revisionEspeciales ? "sí (temporal)" : "no"}`,
+  ctx.fillStyle = "#c9bda6";
+  ctx.fillText("★ activa solo con sus 5 normales llenas (5/5)",
                M + 24, y + 72);
   ctx.textAlign = "right";
   ctx.fillStyle = verEspecialActivo ? "#5ec8ff" : "#c9bda6";
@@ -56226,7 +56209,7 @@ async function generarImagenArmado(modo){
     ctx.fillText(`★ COLUMNA ${i === 0 ? "IZQUIERDA" : "DERECHA"}`,
                  x + 24, y + 42);
     const estadoTexto = !esp.mem ? "Sin elegir"
-      : esp.activa ? (esp.porRevision ? "Activa · revisión" : "Activa")
+      : esp.activa ? "Activa"
       : "Inactiva";
     ctx.font = fuente(900, 26); ctx.textAlign = "right";
     ctx.fillStyle = esp.activa ? "#7fe08f" : "#ffb4a3";
@@ -56263,9 +56246,7 @@ async function generarImagenArmado(modo){
       ctx.fillStyle = azulesEsp.length ? "#5ec8ff" : "#c9bda6";
       textoEnvuelto(!esp.activa
                       ? "Inactiva: no suma en los totales."
-                      : (esp.porRevision
-                          ? `Activa por revisión temporal sin requisito (${esp.llenas}/5). `
-                          : "") + (azulesEsp.length
+                      : (azulesEsp.length
                         ? (verEspecialActivo ? "En azul: " : "Con el interruptor encendido sumaría en azul: ") +
                           azulesEsp.join(" · ")
                         : (esp.mem.id === "endeavor" || esp.mem.id === "endeavor-flash")
@@ -56386,17 +56367,13 @@ $("btnLimpiarEfectos").addEventListener("click", () => {
   companeros = [null, null]; cartas = [null, null];
   puActivo = false; pintar();
 });
-$("btnLimpiar").addEventListener("click", () => { selectorAbierto = null; cerrarMenuSkins(false); cerrarMenuPersonajes(false); cerrarMenuTrajes(false); companeros = [null, null]; cartas = [null, null]; puActivo = false; revisionEspeciales = true; verEspecialActivo = true; reiniciarEstado(); pintar(); });
+$("btnLimpiar").addEventListener("click", () => { selectorAbierto = null; cerrarMenuSkins(false); cerrarMenuPersonajes(false); cerrarMenuTrajes(false); companeros = [null, null]; cartas = [null, null]; puActivo = false; verEspecialActivo = true; reiniciarEstado(); pintar(); });
 document.querySelectorAll("[data-compartir]").forEach(boton => {
   boton.addEventListener("click", () =>
     compartirImagen(boton.dataset.compartir, boton));
 });
 $("btnEspecialActivo").addEventListener("click", () => {
   verEspecialActivo = !verEspecialActivo;
-  pintar();
-});
-$("btnRevisionEspeciales").addEventListener("click", () => {
-  revisionEspeciales = !revisionEspeciales;
   pintar();
 });
 document.addEventListener("keydown", e => {
@@ -56427,8 +56404,7 @@ window.__armadoTuning = {
       companeros: companeros.slice(),
       cartas: cartas.map(c => c ? { rol: c.rol, nivel: c.nivel } : null),
       puActivo: !!puActivo,
-      verEspecialActivo: !!verEspecialActivo,
-      revisionEspeciales: !!revisionEspeciales
+      verEspecialActivo: !!verEspecialActivo
     };
   },
   nombres: function (personajeId, trajeId) {
@@ -56535,11 +56511,9 @@ window.__armadoTuning = {
           ? Math.min(Math.max(nivel, 1), DURACION_CARTA.length) : 1 };
     });
     puActivo = datos.puActivo === true;
-    verEspecialActivo = datos.verEspecialActivo === true;
-    // Armados anteriores sin el campo: queda el defecto temporal
-    // encendido; los guardados con la revisión apagada la respetan.
-    revisionEspeciales = typeof datos.revisionEspeciales === "boolean"
-      ? datos.revisionEspeciales : true;
+    verEspecialActivo = datos.verEspecialActivo !== false;
+    // Armados viejos pueden traer revisionEspeciales (modo temporal
+    // ya retirado): se ignora, las especiales exigen 5/5 igual.
     if (companeros.some(Boolean) || cartas.some(Boolean) || puActivo) {
       masEfectosAbierto = true;
       $("btnMasEfectos").setAttribute("aria-expanded", "true");
@@ -56565,9 +56539,9 @@ abrirMenuTrajes(null, null, true);
 // Pantalla previa separada y accesos de la principal. Entrar
 // como invitado no guarda nada: al recargar o abrir de nuevo se
 // vuelve a la previa, y «Inicio» al pie regresa a ella en la
-// misma sesión. Como invitado arriba se ven «Reportar error» a
-// la izquierda y «Ver T.U.N.I.N.G. publicados» y «Vincular
-// Discord» a la derecha; «Mis T.U.N.I.N.G.», el perfil y cerrar
+// misma sesión. Arriba se ven «Ver T.U.N.I.N.G. publicados» y
+// «Vincular Discord» a la derecha («Reportar error» solo en la
+// previa y al pie); «Mis T.U.N.I.N.G.», el perfil y cerrar
 // sesión aparecen solo con sesión vinculada (script de cuenta
 // al final).
 (function () {
