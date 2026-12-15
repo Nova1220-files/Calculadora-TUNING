@@ -1759,7 +1759,7 @@
      iconos de rol de las variantes elegidas, cada uno en su
      placa de color de rol, y después el nombre corto; el rol
      no se escribe. Tocarla filtra por ese personaje. */
-  .fila-etiqueta-personaje{display:flex;flex-wrap:wrap}
+  .fila-etiqueta-personaje{display:flex;flex-wrap:wrap;gap:6px}
   .etiqueta-personaje{display:inline-flex;align-items:center;gap:5px;
     max-width:100%;min-height:30px;padding:3px 10px 3px 5px;
     border:1.5px solid var(--aporte-rol);border-radius:999px;
@@ -1770,6 +1770,21 @@
     -webkit-tap-highlight-color:transparent}
   button.etiqueta-personaje:hover{background:rgba(245,138,42,.24)}
   button.etiqueta-personaje:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  /* Etiqueta de stats: una sola, automática, minimalista morada
+     (texto y borde morados, interior morado translúcido), en la
+     misma fila que la de personaje y con wrap. Tocarla filtra
+     esa lista por stats sin cargar el T.U.N.I.N.G. */
+  .etiqueta-stats{display:inline-flex;align-items:center;gap:5px;
+    max-width:100%;min-height:30px;padding:3px 10px;
+    border:1.5px solid var(--aporte-fixer);border-radius:999px;
+    background:rgba(168,85,247,.16);color:#d8b4fe;
+    font-size:.84rem;font-weight:900;line-height:1.2;
+    overflow-wrap:anywhere}
+  button.etiqueta-stats{cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.etiqueta-stats:hover{background:rgba(168,85,247,.28)}
+  button.etiqueta-stats:focus-visible{
     outline:2px solid var(--acento);outline-offset:2px}
   .etiqueta-rol{flex:none;width:19px;height:19px;display:grid;
     place-items:center;border-radius:5px;background:var(--rol);
@@ -2190,7 +2205,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           data-conteo-pestana="prestados">0</span></button>
       </div>
       <input class="cuenta-buscador" id="buscadorMis" type="search"
-        placeholder="Buscar por nombre, personaje, traje o autor"
+        placeholder="Buscar por nombre, personaje, traje, stats o autor"
         aria-label="Buscar en mis T.U.N.I.N.G. guardados">
       <div class="filtros-cuenta">
         <div class="filtro-cuenta">
@@ -2210,6 +2225,16 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="Protector">Protector</option>
           </select>
         </div>
+        <div class="filtro-cuenta">
+          <label for="filtroStatsMis">Stats</label>
+          <select id="filtroStatsMis">
+            <option value="">Todas</option>
+            <option value="agresivo">⚔️ Agresivo</option>
+            <option value="defensivo">🛡️ Defensivo</option>
+            <option value="rapido">⚡ Rápido</option>
+            <option value="cooldown">⏱️ Cooldown</option>
+          </select>
+        </div>
       </div>
       <div class="cuenta-conteo" id="conteoMis"></div>
       <div class="cuenta-estado" id="estadoMis" role="status"
@@ -2224,7 +2249,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         ajeno para guardarlo en tus T.U.N.I.N.G. prestados y
         editarlo desde ahí.</p>
       <input class="cuenta-buscador" id="buscadorPublicados" type="search"
-        placeholder="Buscar por nombre, personaje o traje"
+        placeholder="Buscar por nombre, personaje, traje o stats"
         aria-label="Buscar T.U.N.I.N.G. publicados">
       <div class="filtros-cuenta">
         <div class="filtro-cuenta">
@@ -2242,6 +2267,16 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="Dinamico">Dinámico</option>
             <option value="Tecnico">Técnico</option>
             <option value="Protector">Protector</option>
+          </select>
+        </div>
+        <div class="filtro-cuenta">
+          <label for="filtroStatsPublicados">Stats</label>
+          <select id="filtroStatsPublicados">
+            <option value="">Todas</option>
+            <option value="agresivo">⚔️ Agresivo</option>
+            <option value="defensivo">🛡️ Defensivo</option>
+            <option value="rapido">⚡ Rápido</option>
+            <option value="cooldown">⏱️ Cooldown</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -52747,6 +52782,121 @@ function etiquetaDeDatos(datos){
     nombreGrupo: grupo.nombre, sets,
     variantes, roles: variantes.map(v => v.rol) };
 }
+// ---------- Etiqueta de stats (automática, morada) ----------
+// Una sola por T.U.N.I.N.G. guardado/publicado, derivada al
+// pintar desde datos.normales/especiales: sin SQL ni campo
+// guardado, así los armados viejos y prestados también la
+// tienen. FÓRMULA EXACTA:
+// - Solo cuentan los efectos de T.U.N.I.N.G. normal más el
+//   impulso de Fixer. Fuera: Tuning especial (salvo Fixer como
+//   multiplicador), bono de rol/aliados, cartas, PU/PC y la
+//   base del personaje/traje.
+// - Por cada efecto normal único (una memoria repetida en datos
+//   inválidos cuenta una sola vez; nivel clamp 1..4):
+//   puntos = magnitud de la bonificación / magnitud máxima del
+//   patrón en Lv4. Ataque/defensa/recarga: 1/1.5/2/2.5% entre
+//   2.5% = .4/.6/.8/1. Velocidad: 1/2/3/4% entre 4% =
+//   .25/.5/.75/1. Salto: 5/10/15/20 entre 20 = .25/.5/.75/1.
+//   Vida PV/PG: 1/2/3/4 entre 4 = .25/.5/.75/1. Las tablas de
+//   abajo son esos cocientes exactos por patrón y nivel.
+// - Si Fixer (Monoma) está en la especial de una columna y sus
+//   5 normales están llenas, los puntos de esa columna se
+//   multiplican por factorFixer(nivel especial clamp 1..11),
+//   de ×1.1 a ×2.1; con 4/5 o menos no multiplica nada.
+// - Se suma por categoría una vez por efecto normal, nunca
+//   desde las filas de totales ni replicando efectos generales:
+//   Agresivo = atkAlfa/Beta/Gamma/Melee/HP/GP (+ velAtaque si
+//   algún día un normal la da); Defensivo =
+//   defAlfa/Beta/Gamma/Melee/HP/GP + hpMax + gpMax; Rápido =
+//   velCorrer/Dash/Pared/Caido + saltoVert/Frente/Pared;
+//   Cooldown = recAlfa/Beta/Gamma/Especial + recPU. hpCaido
+//   (PV derribado) vale 0 y queda excluido. recPU cuenta una
+//   vez por efecto, sin la acumulación cuadrática de totales.
+// - Gana el mayor puntaje; en empate exacto manda la prioridad
+//   Agresivo > Defensivo > Rápido > Cooldown. Sin efectos
+//   puntuables (vacío o solo PV derribado) no hay etiqueta.
+const ETIQUETAS_STATS = [
+  { id: "agresivo",  nombre: "Agresivo",  emoji: "⚔️" },
+  { id: "defensivo", nombre: "Defensivo", emoji: "🛡️" },
+  { id: "rapido",    nombre: "Rápido",    emoji: "⚡" },
+  { id: "cooldown",  nombre: "Cooldown",  emoji: "⏱️" }
+];
+const PUNTOS_PATRON_STATS = {
+  ataque:    [0.4, 0.6, 0.8, 1],
+  defensa:   [0.4, 0.6, 0.8, 1],
+  velocidad: [0.25, 0.5, 0.75, 1],
+  salto:     [0.25, 0.5, 0.75, 1],
+  vida:      [0.25, 0.5, 0.75, 1]
+};
+const CATEGORIA_STATS_POR_EFECTO = {
+  atkAlfa: "agresivo", atkBeta: "agresivo", atkGamma: "agresivo",
+  atkMelee: "agresivo", atkHP: "agresivo", atkGP: "agresivo",
+  velAtaque: "agresivo",
+  defAlfa: "defensivo", defBeta: "defensivo",
+  defGamma: "defensivo", defMelee: "defensivo",
+  defHP: "defensivo", defGP: "defensivo",
+  hpMax: "defensivo", gpMax: "defensivo",
+  velCorrer: "rapido", velDash: "rapido", velPared: "rapido",
+  velCaido: "rapido", saltoVert: "rapido", saltoFrente: "rapido",
+  saltoPared: "rapido",
+  recAlfa: "cooldown", recBeta: "cooldown", recGamma: "cooldown",
+  recEspecial: "cooldown", recPU: "cooldown"
+  // hpCaido no aparece a propósito: PV derribado vale 0.
+};
+function etiquetaStatsDeDatos(datos){
+  const d = datos && typeof datos === "object" ? datos : {};
+  const normales = Array.isArray(d.normales) ? d.normales : [];
+  const especiales = Array.isArray(d.especiales) ? d.especiales : [];
+  const idDe = entrada => entrada &&
+    typeof entrada.memoria === "string" && entrada.memoria
+    ? entrada.memoria : null;
+  // Impulso Fixer por columna (0 izquierda, 1 derecha): solo
+  // con Monoma en la especial de esa columna y sus 5 normales
+  // llenas; si no, factor 1 (no multiplica).
+  const factorColumna = [0, 1].map(columna => {
+    const especial = especiales[columna];
+    if (!especial || especial.memoria !== "monoma") return 1;
+    const llenas = normales.slice(columna * 5, columna * 5 + 5)
+      .filter(entrada => idDe(entrada)).length;
+    if (llenas !== 5) return 1;
+    const nivel = Math.round(+especial.nivel);
+    return factorFixer(Number.isFinite(nivel)
+      ? Math.min(Math.max(nivel, 1), 11) : 1);
+  });
+  const puntos = { agresivo: 0, defensivo: 0, rapido: 0,
+    cooldown: 0 };
+  const contadas = new Set();
+  normales.slice(0, 10).forEach((entrada, i) => {
+    const id = idDe(entrada);
+    if (!id || contadas.has(id)) return;
+    contadas.add(id);
+    const mem = memoriaPorId(id);
+    if (!mem || !Array.isArray(mem.efectos)) return;
+    const nivelCrudo = Math.round(+entrada.nivel);
+    const nivel = Number.isFinite(nivelCrudo)
+      ? Math.min(Math.max(nivelCrudo, 1), 4) : 1;
+    const factor = factorColumna[i < 5 ? 0 : 1];
+    mem.efectos.forEach(([stat, patron]) => {
+      const categoria = CATEGORIA_STATS_POR_EFECTO[stat];
+      const tabla = PUNTOS_PATRON_STATS[patron];
+      if (!categoria || !tabla) return;
+      puntos[categoria] += tabla[nivel - 1] * factor;
+    });
+  });
+  // Mayor puntaje; el orden de ETIQUETAS_STATS es la prioridad
+  // de desempate y solo un puntaje estrictamente mayor desplaza.
+  let ganadora = null;
+  ETIQUETAS_STATS.forEach(etiqueta => {
+    if (puntos[etiqueta.id] > 0 &&
+        (!ganadora || puntos[etiqueta.id] > puntos[ganadora.id]))
+      ganadora = etiqueta;
+  });
+  if (!ganadora) return null;
+  return { id: ganadora.id, nombre: ganadora.nombre,
+    emoji: ganadora.emoji,
+    texto: ganadora.emoji + " " + ganadora.nombre, puntos };
+}
+
 // Variantes de la entrada de un set, para la pestañita al
 // guardar: la elegida viene marcada y se pueden marcar las demás.
 function variantesEtiquetaDe(personajeId){
@@ -56763,7 +56913,8 @@ window.__armadoTuning = {
       };
     });
     if (!p || !t) return { disponible: false, especiales,
-      etiqueta: etiquetaDeDatos(d) };
+      etiqueta: etiquetaDeDatos(d),
+      etiquetaStats: etiquetaStatsDeDatos(d) };
     const rareza = rarezaCodigo(t);
     const proximo = esProximoTraje(t);
     return {
@@ -56778,12 +56929,18 @@ window.__armadoTuning = {
       proximo,
       fecha: proximo ? textoFechaLanzamiento(t) : "",
       especiales,
-      etiqueta: etiquetaDeDatos(d)
+      etiqueta: etiquetaDeDatos(d),
+      etiquetaStats: etiquetaStatsDeDatos(d)
     };
   },
   // Personajes agrupados en orden del juego (42), para el
   // filtro por personaje de guardados y publicados.
   etiqueta: function (datos) { return etiquetaDeDatos(datos); },
+  // Etiqueta de stats derivada al pintar (ver fórmula junto a
+  // etiquetaStatsDeDatos): null si no hay efectos puntuables.
+  etiquetaStats: function (datos) {
+    return etiquetaStatsDeDatos(datos);
+  },
   variantesEtiqueta: function (personajeId) {
     return variantesEtiquetaDe(personajeId);
   },
@@ -56802,6 +56959,7 @@ window.__armadoTuning = {
     const indiceTraje = grupo
       ? grupo.base.trajes.findIndex(t => t.id === d.trajeId) : -1;
     const etiqueta = etiquetaDeDatos(d);
+    const etiquetaStats = etiquetaStatsDeDatos(d);
     return {
       grupoId: grupo ? grupo.id : p.id,
       indiceGrupo: grupo ? GRUPOS_PERSONAJE.indexOf(grupo) : 9999,
@@ -56812,7 +56970,9 @@ window.__armadoTuning = {
       // además de por su set armado.
       grupoEtiquetaId: etiqueta ? etiqueta.personajeId : null,
       rolesEtiqueta: etiqueta ? etiqueta.roles : [],
-      nombreCorto: etiqueta ? etiqueta.nombreCorto : ""
+      nombreCorto: etiqueta ? etiqueta.nombreCorto : "",
+      statsId: etiquetaStats ? etiquetaStats.id : "",
+      nombreStats: etiquetaStats ? etiquetaStats.nombre : ""
     };
   },
   conteos: function () {
@@ -58095,20 +58255,36 @@ abrirMenuTrajes(null, null, true);
     return iconos + "<span>" + escapar(etiqueta.nombreCorto) +
       "</span>";
   }
-  function etiquetaHTML(etiqueta) {
-    if (!etiqueta || !etiqueta.variantes.length) return "";
-    var roles = etiqueta.variantes.map(function (v) {
-      return v.nombreRol;
-    }).join(", ");
-    return '<div class="fila-etiqueta-personaje">' +
-      '<button type="button" class="etiqueta-personaje" ' +
-      'data-accion="etiqueta" data-personaje="' +
-      escapar(etiqueta.personajeId) + '" aria-label="Etiqueta ' +
-      escapar(etiqueta.nombreCorto) + ", variantes " +
-      escapar(roles) + ". Tocar para filtrar por " +
-      escapar(etiqueta.nombreCorto) + '" title="Filtrar por ' +
-      escapar(etiqueta.nombreCorto) + '">' +
-      etiquetaInteriorHTML(etiqueta) + "</button></div>";
+  function etiquetaHTML(etiqueta, stats) {
+    var botones = "";
+    if (etiqueta && etiqueta.variantes.length) {
+      var roles = etiqueta.variantes.map(function (v) {
+        return v.nombreRol;
+      }).join(", ");
+      botones += '<button type="button" class="etiqueta-personaje" ' +
+        'data-accion="etiqueta" data-personaje="' +
+        escapar(etiqueta.personajeId) + '" aria-label="Etiqueta ' +
+        escapar(etiqueta.nombreCorto) + ", variantes " +
+        escapar(roles) + ". Tocar para filtrar por " +
+        escapar(etiqueta.nombreCorto) + '" title="Filtrar por ' +
+        escapar(etiqueta.nombreCorto) + '">' +
+        etiquetaInteriorHTML(etiqueta) + "</button>";
+    }
+    // Etiqueta de stats morada, junto a la de personaje en la
+    // misma fila con wrap: tocarla filtra esta lista por stats
+    // sin cargar el T.U.N.I.N.G.
+    if (stats && stats.id) {
+      botones += '<button type="button" class="etiqueta-stats" ' +
+        'data-accion="etiqueta-stats" data-stats="' +
+        escapar(stats.id) + '" aria-label="Stats ' +
+        escapar(stats.texto) + ". Tocar para filtrar por stats " +
+        escapar(stats.nombre) + '" title="Filtrar por stats ' +
+        escapar(stats.nombre) + '">' +
+        escapar(stats.texto) + "</button>";
+    }
+    if (!botones) return "";
+    return '<div class="fila-etiqueta-personaje">' + botones +
+      "</div>";
   }
   function tarjetaHTML(fila, origen) {
     // En «Publicados» lo propio sigue siendo propio: se carga
@@ -58209,13 +58385,20 @@ abrirMenuTrajes(null, null, true);
       autor = '<div class="tarjeta-tuning-meta">Prestado de ' +
         "<b>" + escapar(autorPrestado(fila)) + "</b></div>";
     }
-    // Etiqueta de personaje: en Guardados bajo el nombre del
-    // traje (la línea personaje · set · traje); en Publicados
-    // bajo el creador/publicador.
-    var etiqueta = etiquetaHTML(info && info.etiqueta
-      ? info.etiqueta
-      : (puente && puente.etiqueta
-          ? puente.etiqueta(fila.datos) : null));
+    // Etiquetas de personaje (naranja) y de stats (morada) en
+    // la misma fila: en Guardados bajo el nombre del traje (la
+    // línea personaje · set · traje); en Publicados bajo el
+    // creador/publicador. La de stats se deriva al pintar de
+    // datos.normales/especiales, sin campo guardado.
+    var etiqueta = etiquetaHTML(
+      info && info.etiqueta
+        ? info.etiqueta
+        : (puente && puente.etiqueta
+            ? puente.etiqueta(fila.datos) : null),
+      info && info.etiquetaStats
+        ? info.etiquetaStats
+        : (puente && puente.etiquetaStats
+            ? puente.etiquetaStats(fila.datos) : null));
     var bloqueEtiqueta = origen === "publicados"
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
@@ -58308,10 +58491,15 @@ abrirMenuTrajes(null, null, true);
       : null;
     var etiquetaBusqueda = puente && puente.etiqueta
       ? puente.etiqueta(fila.datos) : null;
+    var statsBusqueda = puente && puente.etiquetaStats
+      ? puente.etiquetaStats(fila.datos) : null;
     var bolsa = [fila.nombre,
       nombres ? nombres.personaje : "",
       nombres ? nombres.traje : "",
       etiquetaBusqueda ? etiquetaBusqueda.nombreCorto : "",
+      // El buscador general también encuentra por el nombre de
+      // la etiqueta de stats (con o sin su emoji).
+      statsBusqueda ? statsBusqueda.texto : "",
       !esMio && fila.perfil ? fila.perfil.nombre : "",
       fila.datos && fila.datos.prestadoAutor
         ? fila.datos.prestadoAutor : ""
@@ -58360,11 +58548,16 @@ abrirMenuTrajes(null, null, true);
       return String(a.id || "").localeCompare(String(b.id || ""));
     });
   }
-  function pasaFiltros(fila, texto, esMio, personajeId, rol) {
+  function pasaFiltros(fila, texto, esMio, personajeId, rol,
+      statsId) {
     if (!coincideBusqueda(fila, texto, esMio)) return false;
-    if (!personajeId && !rol) return true;
+    if (!personajeId && !rol && !statsId) return true;
     var c = clasificacionFila(fila);
     if (!c) return false;
+    // Stats se combina con personaje, rol, creador y pestañas:
+    // solo pasa si su etiqueta derivada es la elegida (sin
+    // etiqueta no pasa ningún filtro de stats concreto).
+    if (statsId && c.statsId !== statsId) return false;
     // Además de su set armado, la etiqueta clasifica: aparece
     // al filtrar por su personaje y por cualquiera de los
     // roles de las variantes marcadas.
@@ -58433,8 +58626,9 @@ abrirMenuTrajes(null, null, true);
     var texto = textoBusqueda("buscadorMis");
     var personajeId = $("filtroPersonajeMis").value;
     var rol = $("filtroRolMis").value;
+    var statsId = $("filtroStatsMis").value;
     var filas = ordenarComoColeccion(base.filter(function (f) {
-      return pasaFiltros(f, texto, true, personajeId, rol);
+      return pasaFiltros(f, texto, true, personajeId, rol, statsId);
     }));
     var etiqueta = pestanaMis === "prestados"
       ? "T.U.N.I.N.G. prestados"
@@ -58468,8 +58662,10 @@ abrirMenuTrajes(null, null, true);
     var textoCreador = textoBusqueda("buscadorCreadorPublicados");
     var personajeId = $("filtroPersonajePublicados").value;
     var rol = $("filtroRolPublicados").value;
+    var statsId = $("filtroStatsPublicados").value;
     var filas = ordenarComoColeccion(publicados.filter(function (f) {
-      return pasaFiltros(f, texto, false, personajeId, rol) &&
+      return pasaFiltros(f, texto, false, personajeId, rol,
+          statsId) &&
         coincideCreador(f, textoCreador);
     }));
     $("conteoPublicados").textContent = publicados.length
@@ -58489,6 +58685,7 @@ abrirMenuTrajes(null, null, true);
     $("buscadorCreadorPublicados").value = "";
     $("filtroPersonajePublicados").value = "";
     $("filtroRolPublicados").value = "";
+    $("filtroStatsPublicados").value = "";
     pintarPublicados();
   }
   function sincronizarFilaEnListas(fila) {
@@ -59236,6 +59433,16 @@ abrirMenuTrajes(null, null, true);
     var esPropio = !!esMioLista ||
       !!(usuario && fila.usuario_id === usuario.id);
     var prestado = !!(esMioLista && esPrestado(fila));
+    if (accion === "etiqueta-stats") {
+      // Aplica el filtro Stats de esta lista, sin cargar el
+      // T.U.N.I.N.G. ni tocar la sesión.
+      $(esMioLista
+        ? "filtroStatsMis" : "filtroStatsPublicados")
+        .value = boton.dataset.stats || "";
+      if (esMioLista) pintarMis();
+      else pintarPublicados();
+      return;
+    }
     if (accion === "etiqueta") {
       // Aplica el filtro de ese personaje en esta lista, sin
       // cargar el T.U.N.I.N.G. ni tocar la sesión.
@@ -59372,11 +59579,12 @@ abrirMenuTrajes(null, null, true);
         pintarMis();
       });
     });
-  ["filtroPersonajeMis", "filtroRolMis"]
+  ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis"]
     .forEach(function (id) {
       $(id).addEventListener("change", pintarMis);
     });
-  ["filtroPersonajePublicados", "filtroRolPublicados"]
+  ["filtroPersonajePublicados", "filtroRolPublicados",
+   "filtroStatsPublicados"]
     .forEach(function (id) {
       $(id).addEventListener("change", pintarPublicados);
     });
