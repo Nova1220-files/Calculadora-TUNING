@@ -1790,7 +1790,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     </button>
     <button id="btnVolverCatalogo" type="button"
       class="btn-volver-catalogo" hidden>
-      ← Volver al catálogo
+      ← Colección de Trajes
     </button>
     <div class="barra-cuenta-derecha">
     <button id="btnMisTunings" type="button" class="btn-mis-tunings"
@@ -1821,7 +1821,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   <section class="inicio-vacio" id="inicioVacio" aria-labelledby="tituloInicio">
     <div class="inicio-avatar" aria-hidden="true">?</div>
     <h1 id="tituloInicio">Elige tu personaje</h1>
-    <p>Elige un personaje o toca un traje del catálogo
+    <p>Elige un personaje o toca un traje de la colección
       para armar su T.U.N.I.N.G.</p>
     <div class="inicio-acciones">
       <button id="btnElegirPersonajeInicio" type="button" class="btn-elegir-inicio"
@@ -1863,9 +1863,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       </button>
       <button id="btnTrajesGlobal" type="button" class="btn-skins"
         aria-haspopup="dialog" aria-expanded="false"
-        aria-label="Abrir el catálogo global de trajes">
+        aria-label="Abrir la colección de trajes">
         <span class="btn-skins-etiqueta">Trajes</span>
-        <span class="btn-skins-nombre">Catálogo global · 1,790</span>
+        <span class="btn-skins-nombre">Colección de Trajes · 1,790</span>
         <span class="btn-skins-flecha" aria-hidden="true">▾</span>
       </button>
     </div>
@@ -2132,7 +2132,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   contra la <a href="https://es.ultrarumble.com/tuning" target="_blank" rel="noopener" style="color:var(--acento)">base de datos comunitaria en español</a>.
   Plataforma y fechas de lanzamiento de los trajes verificadas el
   14 de diciembre de 2026 contra su
-  <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">catálogo de trajes</a>;
+  <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">colección de trajes</a>;
   cuando la base no publica una fecha, no se muestra ninguna.
   La ★ de cada columna se activa con sus 5 ranuras llenas; con «Revisión: especiales sin requisito» encendida (modo temporal en Totales) cuenta activa sin completar su columna, y al apagarla vuelve la regla normal. El PV derribado parte de una base de 400 para todos los personajes. Fixer (Neito Monoma)
   potencia solo la bonificación de los T.U.N.I.N.G. normales de su columna:
@@ -53853,7 +53853,7 @@ function pintarMenuTrajes(){
       ${catalogoEnInicio ? 'role="region"' : 'role="dialog" aria-modal="true"'}
       aria-labelledby="tituloTrajesGlobal">
       <div class="trajes-global-cabecera">
-        <h2 id="tituloTrajesGlobal">${catalogoEnInicio ? "Catálogo de trajes" : "Trajes"}</h2>
+        <h2 id="tituloTrajesGlobal">${catalogoEnInicio ? "Colección de Trajes" : "Trajes"}</h2>
         <span class="trajes-global-contador" id="contadorTrajes"
           role="status" aria-live="polite"></span>
         ${catalogoEnInicio ? "" : `<button type="button" class="cerrar" data-cerrar-trajes
