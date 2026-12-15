@@ -57587,11 +57587,63 @@ abrirMenuTrajes(null, null, true);
     if (window.__pasarACalculadora) window.__pasarACalculadora();
     else document.documentElement.classList.remove("con-previa");
   }
-  function nombreUsuario() {
-    if (perfil && perfil.nombre) return perfil.nombre;
+  function textoNombre(valor) {
+    return typeof valor === "string" && valor.trim()
+      ? valor.trim() : "";
+  }
+  // Nombre visible/global de Discord desde la sesión. Supabase
+  // lo guarda en user_metadata.custom_claims.global_name; puede
+  // venir directo (global_name/display_name) o en
+  // identities[].identity_data. full_name/name en Discord
+  // suelen ser el username (@), así que solo son respaldo.
+  function nombreVisibleSesion() {
     var meta = (usuario && usuario.user_metadata) || {};
-    return meta.full_name || meta.name || meta.user_name ||
-      "Usuario de Discord";
+    var reclamos = meta.custom_claims || {};
+    var visible = textoNombre(reclamos.global_name) ||
+      textoNombre(meta.global_name) ||
+      textoNombre(meta.display_name);
+    if (visible) return visible;
+    var identidades = usuario && Array.isArray(usuario.identities)
+      ? usuario.identities : [];
+    for (var i = 0; i < identidades.length; i++) {
+      var datos = (identidades[i] &&
+        identidades[i].identity_data) || {};
+      var reclamosId = datos.custom_claims || {};
+      visible = textoNombre(reclamosId.global_name) ||
+        textoNombre(datos.global_name) ||
+        textoNombre(datos.display_name);
+      if (visible) return visible;
+    }
+    return "";
+  }
+  function nombreRespaldoSesion() {
+    var meta = (usuario && usuario.user_metadata) || {};
+    var respaldo = textoNombre(meta.full_name) ||
+      textoNombre(meta.name) ||
+      textoNombre(meta.preferred_username) ||
+      textoNombre(meta.user_name);
+    if (respaldo) return respaldo;
+    var identidades = usuario && Array.isArray(usuario.identities)
+      ? usuario.identities : [];
+    for (var i = 0; i < identidades.length; i++) {
+      var datos = (identidades[i] &&
+        identidades[i].identity_data) || {};
+      respaldo = textoNombre(datos.full_name) ||
+        textoNombre(datos.name) ||
+        textoNombre(datos.preferred_username) ||
+        textoNombre(datos.user_name);
+      if (respaldo) return respaldo;
+    }
+    return "";
+  }
+  function nombreUsuario() {
+    // La sesión gana sobre un perfil.nombre viejo (username)
+    // cuando trae nombre visible/global; sin global, el perfil
+    // (ya corregido por SQL si se ejecutó) y luego el username
+    // de respaldo.
+    return nombreVisibleSesion() ||
+      textoNombre(perfil && perfil.nombre) ||
+      nombreRespaldoSesion() || "Usuario de Discord";
   }
   function avatarUsuario() {
     if (perfil && perfil.avatar_url) return perfil.avatar_url;
@@ -57643,21 +57695,25 @@ abrirMenuTrajes(null, null, true);
       fila.datos.prestadoDe && fila.datos.prestadoDe !== fila.id &&
       (!usuario || fila.usuario_id === usuario.id));
   }
-  // Creador de un publicado: el perfil de Discord ya cargado con
-  // la lista; si es propio y el perfil no vino, el de la sesión.
-  // Sin nombre no se inventa ninguno: la tarjeta lo dice discreto
-  // y el filtro por creador simplemente no lo encuentra.
+  // Creador de un publicado: si es propio manda el nombre
+  // visible/global de la sesión (aunque perfiles.nombre aún
+  // traiga el username viejo); si es ajeno, perfiles.nombre
+  // (tras la corrección SQL ya es el global). Sin nombre ajeno
+  // no se inventa ninguno: la tarjeta lo dice discreto y el
+  // filtro por creador simplemente no lo encuentra.
   function creadorPublicado(fila) {
     var p = fila && fila.perfil ? fila.perfil : null;
-    var nombre = p && typeof p.nombre === "string"
-      ? p.nombre.trim() : "";
+    var esPropio = !!(usuario && fila &&
+      fila.usuario_id === usuario.id);
+    var nombre = esPropio ? nombreVisibleSesion() : "";
+    if (!nombre) nombre = textoNombre(p && p.nombre);
     var avatar = p && typeof p.avatar_url === "string"
       ? p.avatar_url : "";
-    if (!nombre && usuario && fila &&
-        fila.usuario_id === usuario.id) {
+    if (esPropio) {
       var meta = usuario.user_metadata || {};
-      nombre = String((perfil && perfil.nombre) || meta.full_name ||
-        meta.name || meta.user_name || "").trim();
+      if (!nombre)
+        nombre = textoNombre(perfil && perfil.nombre) ||
+          nombreRespaldoSesion();
       if (!avatar)
         avatar = (perfil && perfil.avatar_url) || meta.avatar_url ||
           meta.picture || "";
@@ -58827,7 +58883,7 @@ abrirMenuTrajes(null, null, true);
       utilidadesBusqueda.map(function (u) {
         return u.texto;
       }).join(" "),
-      !esMio && fila.perfil ? fila.perfil.nombre : "",
+      creadorPublicado(fila).nombre,
       fila.datos && fila.datos.prestadoAutor
         ? fila.datos.prestadoAutor : ""
     ].join(" ").toLowerCase()
@@ -59719,7 +59775,7 @@ abrirMenuTrajes(null, null, true);
           etiquetasGuardadas: fila.datos &&
             fila.datos.etiquetasPersonaje
             ? clonarDatos(fila.datos.etiquetasPersonaje) : null,
-          autor: fila.perfil ? fila.perfil.nombre : "" };
+          autor: creadorPublicado(fila).nombre };
     actualizarBotonesGuardar();
     cerrarPanelCuenta();
     pasarACalculadora();
@@ -59786,8 +59842,11 @@ abrirMenuTrajes(null, null, true);
     try {
       var datos = clonarDatos(fila.datos) || {};
       datos.prestadoDe = fila.id;
-      datos.prestadoAutor = fila.perfil && fila.perfil.nombre
-        ? fila.perfil.nombre : "Usuario de Discord";
+      // Al marcar nuevo prestado se guarda el nombre visible
+      // del autor publicado (propio: sesión; ajeno: perfil).
+      // Los prestados ya guardados conservan su autor tal cual.
+      datos.prestadoAutor = creadorPublicado(fila).nombre ||
+        "Usuario de Discord";
       datos.prestadoAutorId = fila.usuario_id;
       var respuesta = await cliente.from("tunings")
         .insert({ usuario_id: usuario.id, nombre: fila.nombre,
@@ -60278,7 +60337,9 @@ abrirMenuTrajes(null, null, true);
     publicados: function () { return publicados; },
     pestanaMis: function () { return pestanaMis; },
     etiquetaHTML: etiquetaHTML,
-    datosEtiquetasElegidas: datosEtiquetasElegidas
+    datosEtiquetasElegidas: datosEtiquetasElegidas,
+    nombreUsuario: nombreUsuario,
+    creadorPublicado: creadorPublicado
   };
 })();
 </script>
