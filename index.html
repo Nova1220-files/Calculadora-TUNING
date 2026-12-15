@@ -1141,6 +1141,12 @@
   .barra-vida i{display:block;height:100%;width:100%}
   .vida.pv .barra-vida i{background:var(--protector)}
   .vida.pg .barra-vida i{background:var(--dinamico)}
+  .vida.derribado .vida-final{color:#7fe08f}
+  .barra-vida.segmentada i{width:auto}
+  .barra-vida .seg-base{background:color-mix(in srgb,var(--protector) 62%,#100d0a)}
+  .barra-vida .seg-tuning{background:#fff}
+  .barra-vida .seg-fixer{background:var(--aporte-fixer)}
+  .barra-vida .seg-especial{background:var(--aporte-especial)}
   .supervivencia-extra{margin-top:12px}
 
   /* Grupos de estadísticas con barra plana de magnitud */
@@ -1793,8 +1799,16 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <span class="item atenuado" data-leyenda="pu"><span class="muestra muestra-pu" aria-hidden="true"></span>Plus Ultra/Caos</span>
     </div>
     <div class="fila-interruptor">
+      <button id="btnRevisionEspeciales" type="button" class="interruptor"
+        aria-pressed="true">
+        <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
+        Revisión: especiales sin requisito
+      </button>
+      <span class="interruptor-nota" id="notaRevisionEspeciales" role="status"></span>
+    </div>
+    <div class="fila-interruptor">
       <button id="btnEspecialActivo" type="button" class="interruptor"
-        aria-pressed="false">
+        aria-pressed="true">
         <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
         Ver T.U.N.I.N.G. especial activo
       </button>
@@ -2018,7 +2032,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   14 de diciembre de 2026 contra su
   <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">catálogo de trajes</a>;
   cuando la base no publica una fecha, no se muestra ninguna.
-  La ★ de cada columna se activa con sus 5 ranuras llenas. Fixer (Neito Monoma)
+  La ★ de cada columna se activa con sus 5 ranuras llenas; con «Revisión: especiales sin requisito» encendida (modo temporal en Totales) cuenta activa sin completar su columna, y al apagarla vuelve la regla normal. El PV derribado parte de una base de 400 para todos los personajes. Fixer (Neito Monoma)
   potencia solo la bonificación de los T.U.N.I.N.G. normales de su columna:
   ×1.1 en Nv. 1 hasta ×2.1 en Nv. 11.
   Bono pasivo de rol del equipo con 1/2/3 del rol en partida:
@@ -2090,7 +2104,7 @@ const ESTADISTICAS = {
   saltoPared: { nombre: "Altura salto en pared", tipo: "suma", unidad: "" },
   hpMax:      { nombre: "PV máximo (HP)", tipo: "suma", unidad: " PV" },
   gpMax:      { nombre: "PG máximo (GP)", tipo: "suma", unidad: " PG" },
-  hpCaido:    { nombre: "PV al estar caído", tipo: "suma", unidad: " PV" }
+  hpCaido:    { nombre: "PV derribado", tipo: "suma", unidad: " PV" }
 };
 
 // Roles: Agresor, Tanque, Dinámico, Técnico, Protector
@@ -52277,10 +52291,20 @@ let ordenSelector = "personajes";
 // null = sin rol: no aporta bono. Por defecto sin rol, para no asumir
 // una composición; tocar el rol ya marcado lo desmarca.
 let companeros = [null, null];
-// Interruptor «Ver Tuning especial activo»: apagado por defecto; al
-// encenderlo, las especiales activas que sí afectan las barras suman
-// su aporte en azul en los totales. Solo vive en esta sesión.
-let verEspecialActivo = false;
+// MODO TEMPORAL DE REVISIÓN (revertir al terminar de revisar las
+// especiales: poner ambos en false y quitar el interruptor
+// «Revisión: especiales sin requisito» de Totales; la regla normal
+// sigue intacta debajo). Con la revisión encendida, cualquier
+// especial elegida cuenta activa aunque su columna tenga 0-4
+// normales; apagada, solo activa con sus 5 normales llenas.
+let revisionEspeciales = true;
+// Interruptor «Ver Tuning especial activo»: encendido por defecto
+// mientras dure la revisión (antes apagado); las especiales activas
+// que sí afectan las barras suman su aporte en azul en los totales.
+let verEspecialActivo = true;
+// PV derribado: base universal de 400 para todos los personajes
+// (guía comunitaria ultrarumble.com/guide/damage-health).
+const PV_DERRIBADO_BASE = 400;
 // «Más efectos» (aliados, cartas de partida y Plus Ultra/Caos):
 // plegado por defecto, fuera de Tuning. Cartas: dos espacios como
 // máximo, cada uno { rol, nivel } o null. Plus Ultra/Caos
@@ -52480,7 +52504,8 @@ function cartasActivas(){
 // breve y empuje de enemigos cercanos. Sin buff de defensa ni de
 // movilidad (guía de condiciones). Plus Caos es idéntico.
 // Interacciones Endeavor solo si la especial está equipada Y
-// activa (columna completa); equipada pero inactiva solo se nota.
+// activa (columna completa, o por revisión temporal sin
+// requisito); equipada pero inactiva solo se nota.
 // «Mejora de potencia PU» (memoria endeavor): ataque ×1.5 en vez
 // de ×1.2 y duración total según nivel (sustituye los 15 s).
 // «Quema completa» (memoria endeavor-flash): no sube el daño;
@@ -52510,11 +52535,11 @@ function infoPU(){
                    extraTuningNormal;
   const notas = [];
   if (mejoraActiva)
-    notas.push(`«Mejora de potencia PU» activa (Nv. ${mejora.nivel}): ataque de ${nombre} ×1.5 en vez de ×1.2 y duración de ${formatearNumero(valorMejora)} s en vez de 15 s.`);
+    notas.push(`«Mejora de potencia PU» activa (Nv. ${mejora.nivel})${mejora.porRevision ? " por revisión temporal sin requisito" : ""}: ataque de ${nombre} ×1.5 en vez de ×1.2 y duración de ${formatearNumero(valorMejora)} s en vez de 15 s.`);
   else if (mejora)
     notas.push(`«Mejora de potencia PU» equipada pero inactiva (faltan ${5 - mejora.llenas} ranuras en su columna): no se aplica.`);
   if (quemaActiva)
-    notas.push(`«Quema completa» activa (Nv. ${quema.nivel}): +${formatearNumero(extraQuema)} s de duración de ${nombre}; no sube el daño.`);
+    notas.push(`«Quema completa» activa (Nv. ${quema.nivel})${quema.porRevision ? " por revisión temporal sin requisito" : ""}: +${formatearNumero(extraQuema)} s de duración de ${nombre}; no sube el daño.`);
   else if (quema)
     notas.push(`«Quema completa» equipada pero inactiva (faltan ${5 - quema.llenas} ranuras en su columna): no se aplica.`);
   if (mejoraActiva && quemaActiva)
@@ -52630,7 +52655,9 @@ function memoriaPorId(id){ return MEMORIAS.find(m => m.id === id); }
 // misma columna, según el nivel de la ranura especial:
 // Nv. 1 ×1.1, 2 ×1.2, … 10 ×2.0, 11 ×2.1 (es.ultrarumble.com/character/104).
 // Ejemplo del builder: +2.5% con ×1.4 pasa a +3.5%.
-// Solo actúa con la especial activa: las 5 ranuras de su columna llenas.
+// Solo actúa con la especial activa: las 5 ranuras de su columna
+// llenas, o por revisión temporal sin requisito sobre las normales
+// presentes de su columna.
 function factorFixer(nivelEspecial){
   return (10 + nivelEspecial) / 10;
 }
@@ -52640,7 +52667,7 @@ function fixerDeColumna(columna){
   if (!e || e.memoria !== "monoma") return null;
   const llenas = estado.slice(columna * 5, columna * 5 + 5)
     .filter(x => x.memoria).length;
-  return llenas === 5 ? factorFixer(e.nivel) : null;
+  return (revisionEspeciales || llenas === 5) ? factorFixer(e.nivel) : null;
 }
 // Aplica Fixer a un valor ya calculado por nivel de ranura normal:
 // suma (PV/PG/saltos) se multiplica entera; porcentaje solo su
@@ -52896,12 +52923,12 @@ const DETALLE_ESPECIAL = {
   "dabi-torch": { valores:[1,2,3,4,5,9,10,11,12,13,14],
     lineas:["Reducción del tiempo que pasas tumbado al borde de ser noqueado: {v} s"] },
   "toya": { valores:[10,20,30,40,50,100,125,150,175,200,250],
-    lineas:["PV extra mientras estás tumbado: +{v}",
-            "Velocidad de movimiento al estar tumbado ×2.5 (+150%)",
+    lineas:["PV derribado extra: +{v}",
+            "Velocidad de movimiento al estar derribado ×2.5 (+150%)",
             "Restablece todos tus PV al levantarte tras la cuenta de reanimación",
             "Deja de funcionar tras 2 reanimaciones en la partida"],
-    azul:[{ stats:["velCaido"], factor:2.5, condicion:"mientras estás tumbado" },
-          { stats:["hpCaido"], sumaNivel:true, condicion:"mientras estás tumbado" }] },
+    azul:[{ stats:["velCaido"], factor:2.5, condicion:"mientras estás derribado" },
+          { stats:["hpCaido"], sumaNivel:true, condicion:"mientras estás derribado" }] },
   "toga": { valores:[50,54,58,62,66,90,95,100,105,110,125],
     lineas:["PV recuperados al tumbar a un enemigo: {v}"] },
   "toga-sting": { valores:[20,24,28,32,36,60,65,70,75,80,95],
@@ -52952,14 +52979,17 @@ function detalleEspecial(mem, nivel){
            azul: d.azul || [] };
 }
 // Especiales equipadas por columna, con su nivel y si están activas
-// (elegida + sus 5 ranuras llenas).
+// (elegida + sus 5 ranuras llenas; con la revisión temporal
+// encendida, elegida basta y porRevision marca que aún no cumple
+// el requisito normal, para avisarlo en los textos).
 function especialesEquipadas(){
   return estadoEspecial.map((e, i) => {
     const llenas = estado.slice(i * 5, i * 5 + 5)
       .filter(x => x.memoria).length;
     const mem = e.memoria ? memoriaPorId(e.memoria) : null;
     return { mem, nivel: e.nivel, llenas,
-             activa: !!mem && llenas === 5,
+             activa: !!mem && (revisionEspeciales || llenas === 5),
+             porRevision: !!mem && revisionEspeciales && llenas < 5,
              detalle: detalleEspecial(mem, e.nivel) };
   });
 }
@@ -54302,7 +54332,7 @@ function descripcionDato(mem, nivel, esEspecial, factor = 1){
   if (esEspecial) {
     if (!mem.especial) return "★ Habilidad especial sin registrar";
     const extraFixer = mem.id === "monoma"
-      ? ` Potencia <b>×${factorFixer(nivel).toFixed(1)}</b> la bonificación de los T.U.N.I.N.G. normales de su columna al estar activa (5/5).`
+      ? ` Potencia <b>×${factorFixer(nivel).toFixed(1)}</b> la bonificación de los T.U.N.I.N.G. normales de su columna al estar activa${revisionEspeciales ? " (revisión temporal: sin requisito)" : " (5/5)"}.`
       : "";
     return `★ <b>${mem.especial}</b>${mem.especialDesc ? ` — ${mem.especialDesc}` : ""}${extraFixer}`;
   }
@@ -54392,8 +54422,9 @@ function tarjetaEspecial(i){
   const esp = traje.especiales[i], e = estadoEspecial[i];
   const inicio = i === 0 ? 0 : 5;
   const llenas = estado.slice(inicio, inicio + 5).filter(x => x.memoria).length;
-  const activa = llenas === 5;
   const mem = e.memoria ? memoriaPorId(e.memoria) : null;
+  const activa = !!mem && (revisionEspeciales || llenas === 5);
+  const porRevision = !!mem && revisionEspeciales && llenas < 5;
   const pips = [0,1,2,3,4].map(n =>
     `<i class="${n < llenas ? "on" : ""}"></i>`).join("");
   const aria = `Elegir dato de personaje, especial ${i + 1}, ${descripcionRanura(esp)}` +
@@ -54405,7 +54436,7 @@ function tarjetaEspecial(i){
       <span class="espaciador"></span>
       <span class="pips" title="${llenas} de 5 ranuras llenas">${pips}</span>
       ${mem ? (activa
-        ? '<span class="activa">Activa</span>'
+        ? `<span class="activa"${porRevision ? ' title="Activa por revisión temporal sin requisito"' : ""}>Activa${porRevision ? " · revisión" : ""}</span>`
         : '<span class="inactiva">Inactiva</span>') : ""}
       <select class="nivel" data-nivel-especial="${i}" aria-label="Nivel, especial ${i + 1}">${opcionesNivel(topeEspecial(i), e.nivel)}</select>
     </div>
@@ -54799,20 +54830,32 @@ function filaStat(clave, v){
   </div>`;
 }
 
-function tarjetaVida(clase, etiqueta, base, extra, extraSin){
+function tarjetaVida(clase, etiqueta, base, extra, extraSin, extraAzul = 0){
   const total = base + extra;
-  // El aumento se desglosa igual que el resto: tuning en blanco y el
-  // extra de Fixer en morado; la barra va en un solo color.
+  // El aumento se desglosa igual que el resto: tuning en blanco, el
+  // extra de Fixer en morado y el de la especial en azul.
   const aportes = crearAportes([
     ["tuning", "T.U.N.I.N.G.", extraSin],
-    ["fixer", "Fixer", extra - extraSin]
+    ["fixer", "Fixer", extra - extraSin - extraAzul],
+    ["especial", "T.U.N.I.N.G. especial", extraAzul]
   ], extra, 1, "", true);
+  // PV derribado: barra final segmentada (base + cada aporte) con
+  // escala fija de 700 que solo crece si el total la supera, para
+  // que un +20 se lea sin saturar y el 400 vacío ya se vea.
+  const esDerribado = clase === "derribado";
+  const escala = Math.max(700, Math.ceil(total / 50) * 50);
+  const segmentos = esDerribado ? [
+    ["seg-base", base], ["seg-tuning", extraSin],
+    ["seg-fixer", extra - extraSin - extraAzul],
+    ["seg-especial", extraAzul]
+  ].filter(([, v]) => v > 0).map(([c, v]) =>
+    `<i class="${c}" style="width:${(v / escala * 100).toFixed(2)}%"></i>`).join("") : "<i></i>";
   return `
   <div class="vida ${clase}">
     <span class="vida-etiqueta">${etiqueta}</span>
     <span class="vida-final">${formatearNumero(total)}</span>
-    <span class="vida-detalle">Base ${base}${extra ? ` · ${aportesHTML(aportes)} por T.U.N.I.N.G.` : " · sin aumento"}</span>
-    <div class="barra-vida" aria-hidden="true"><i></i></div>
+    <span class="vida-detalle">Base ${base}${extra ? ` · ${aportesHTML(aportes)}` : " · sin aumento"}</span>
+    <div class="barra-vida${esDerribado ? " segmentada" : ""}" aria-hidden="true">${segmentos}</div>
   </div>`;
 }
 
@@ -55021,13 +55064,20 @@ function pintarTotales(){
   document.querySelectorAll("#leyendaColores .item").forEach(item => {
     item.classList.toggle("atenuado", !presencia[item.dataset.leyenda]);
   });
-  // Interruptor del azul y su nota según lo equipado
+  // Interruptores de revisión temporal y del azul, con sus notas
+  $("btnRevisionEspeciales").setAttribute("aria-pressed",
+                                          String(revisionEspeciales));
+  $("notaRevisionEspeciales").textContent = revisionEspeciales
+    ? "Temporal: las especiales elegidas cuentan activas aunque su columna no esté completa (azul, Fixer y PU incluidos). Apágalo para volver a la regla normal de 5/5."
+    : "Apagada: regla normal, cada especial solo activa con sus 5 normales llenas.";
   const btnEspecial = $("btnEspecialActivo");
   btnEspecial.setAttribute("aria-pressed", String(verEspecialActivo));
   const conAzul = especiales.filter(x => x.activa && x.detalle &&
                                          x.detalle.azul.length);
   $("notaEspecialActivo").textContent = !especiales.some(x => x.mem)
-    ? "Elige un T.U.N.I.N.G. especial y completa su columna: solo las que afectan las estadísticas suman en azul."
+    ? (revisionEspeciales
+        ? "Elige un T.U.N.I.N.G. especial: con la revisión encendida suma en azul sin completar su columna; solo las que afectan las estadísticas."
+        : "Elige un T.U.N.I.N.G. especial y completa su columna: solo las que afectan las estadísticas suman en azul.")
     : !conAzul.length
       ? "Ninguna especial activa afecta las barras ahora: solo muestran su ficha de características, sin número azul."
       : verEspecialActivo
@@ -55097,9 +55147,13 @@ function pintarTotales(){
                 t.hpMax ? t.hpMax.sumaSin : 0) +
     tarjetaVida("pg", "PG máximo", personaje.gpBase, gpExtra,
                 t.gpMax ? t.gpMax.sumaSin : 0);
-  $("supervivenciaExtra").innerHTML = t.hpCaido
-    ? `<div class="grupo" style="--grupo:var(--protector)">${filaStat("hpCaido", t.hpCaido)}</div>`
-    : "";
+  // PV derribado siempre visible: base universal 400 + aportes
+  // (blanco normales, morado Fixer, azul especial), haya o no aumento.
+  $("supervivenciaExtra").innerHTML = tarjetaVida(
+    "derribado", "PV derribado", PV_DERRIBADO_BASE,
+    t.hpCaido ? t.hpCaido.suma : 0,
+    t.hpCaido ? t.hpCaido.sumaSin : 0,
+    t.hpCaido ? (t.hpCaido.sumaAzul || 0) : 0);
 
   $("gruposTotales").innerHTML = GRUPOS_TOTALES.map(g => {
     const filas = g.claves.filter(k => t[k]).map(k => filaStat(k, t[k])).join("");
@@ -55138,7 +55192,7 @@ function pintarTotales(){
             return `<li class="azul">${textoAporteAzul(aporte)}</li>`;
           }).join("")
         : "";
-      const nota = !x.activa
+      const notaBase = !x.activa
         ? `Faltan ${5 - x.llenas} ranura${5 - x.llenas === 1 ? "" : "s"} en su columna para activarla; mientras tanto no suma en los totales.`
         : d && d.azul.length
           ? (verEspecialActivo
@@ -55149,6 +55203,9 @@ function pintarTotales(){
             : (x.mem.id === "endeavor" || x.mem.id === "endeavor-flash")
               ? "Su efecto sobre PU/PC suma en dorado al activar Plus Ultra/Caos en «Más efectos», sin número azul."
               : "No afecta ninguna estadística de las barras: solo ficha de características, sin número azul.";
+      const nota = x.porRevision
+        ? `Activa por revisión temporal sin requisito (${x.llenas}/5 en su columna). ${notaBase}`
+        : notaBase;
       cuerpo = `
         <div class="nombre">${x.mem.iconoEspecial ? `<span class="icono-especial-total" aria-hidden="true"><img data-img="${x.mem.iconoEspecial}" alt=""></span>` : `<span class="iniciales-especial" aria-hidden="true">${iniciales(x.mem.nombre)}</span>`}${x.mem.nombre}</div>
         <div class="habilidad">★ ${x.mem.especial || "Habilidad especial"}${x.mem.id === "monoma" ? ` ×${factorFixer(x.nivel).toFixed(1)}` : ""}</div>
@@ -55430,11 +55487,6 @@ async function generarImagenArmado(modo){
     }),
     vacio: g.vacio
   }));
-  if (t.hpCaido) {
-    const f = formatoTotal("hpCaido", t.hpCaido);
-    grupos[1].filas.push({ nombre: ESTADISTICAS.hpCaido.nombre,
-                           principal: f.principal, aportes: f.aportes });
-  }
 
   // Geometría fija de escritorio: dos columnas lado a lado
   const W = 1600, M = 48, ANCHO = W - M * 2;
@@ -55472,9 +55524,9 @@ async function generarImagenArmado(modo){
   const H = M + altoFicha +
             (conTuning ? 20 + altoColumna : 0) +
             (conEstadisticas
-              ? (conTuning ? 26 : 20) + 56 + 64 +
+              ? (conTuning ? 26 : 20) + 56 + 104 +
                 (altoMasEfectos ? altoMasEfectos + 16 : 0) +
-                138 + 16 + altoStats + 16 + altoEspeciales
+                138 + 16 + 138 + 16 + altoStats + 16 + altoEspeciales
               : 0) +
             52 + M;
 
@@ -55792,7 +55844,9 @@ async function generarImagenArmado(modo){
     ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
     const esp = especiales[col];
     const extraEsp = esp.mem
-      ? (esp.activa ? "Activa" : `Inactiva · ${esp.llenas}/5`) : `${esp.llenas}/5`;
+      ? (esp.activa
+          ? (esp.porRevision ? `Activa · revisión · ${esp.llenas}/5` : "Activa")
+          : `Inactiva · ${esp.llenas}/5`) : `${esp.llenas}/5`;
     ranuraCanvas(x, yColumnas, colAncho, altoEspecial,
                  traje.especiales[col], estadoEspecial[col], true, extraEsp);
     const fixer = fixerDeColumna(col);
@@ -55824,7 +55878,7 @@ async function generarImagenArmado(modo){
 
   // Leyenda de colores y estado del interruptor, como en el panel:
   // el azul solo aparece en el desglose si está encendido
-  rr(M, y, ANCHO, 52, 14);
+  rr(M, y, ANCHO, 92, 14);
   ctx.fillStyle = "#1d1a16"; ctx.fill();
   ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
   const leyenda = [["T.U.N.I.N.G.", "#ffffff"], ["Fixer", "#c79bff"],
@@ -55839,12 +55893,16 @@ async function generarImagenArmado(modo){
     ctx.fillText(texto, lx + 36, y + 34);
     lx += 36 + ctx.measureText(texto).width + 16;
   });
-  ctx.font = fuente(900, 22); ctx.textAlign = "right";
+  ctx.font = fuente(900, 22);
+  ctx.fillStyle = revisionEspeciales ? "#ffd83d" : "#c9bda6";
+  ctx.fillText(`Revisión: especiales sin requisito: ${revisionEspeciales ? "sí (temporal)" : "no"}`,
+               M + 24, y + 72);
+  ctx.textAlign = "right";
   ctx.fillStyle = verEspecialActivo ? "#5ec8ff" : "#c9bda6";
   ctx.fillText(`Ver T.U.N.I.N.G. especial activo: ${verEspecialActivo ? "sí" : "no"}`,
-               M + ANCHO - 24, y + 34);
+               M + ANCHO - 24, y + 72);
   ctx.textAlign = "left";
-  y += 64;
+  y += 104;
 
   // «Más efectos» activos, con el color de cada fuente
   if (lineasMasEfectos.length) {
@@ -55876,36 +55934,86 @@ async function generarImagenArmado(modo){
   }
 
   [[ "PV máximo", personaje.hpBase + hpExtra, personaje.hpBase, hpExtra,
-     t.hpMax ? t.hpMax.sumaSin : 0, "#5ec97e"],
+     t.hpMax ? t.hpMax.sumaSin : 0, "#5ec97e", 0, colAncho],
    [ "PG máximo", personaje.gpBase + gpExtra, personaje.gpBase, gpExtra,
-     t.gpMax ? t.gpMax.sumaSin : 0, "#5aa7dd"]
-  ].forEach(([etiqueta, total, base, extra, extraSin, color], i) => {
+     t.gpMax ? t.gpMax.sumaSin : 0, "#5aa7dd", 0, colAncho]
+  ].forEach(([etiqueta, total, base, extra, extraSin, color, extraAzul, ancho], i) => {
     const x = M + i * (colAncho + 24);
-    rr(x, y, colAncho, 138, 16);
+    rr(x, y, ancho, 138, 16);
     ctx.fillStyle = "#1d1a16"; ctx.fill();
     ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = "#c9bda6"; ctx.font = fuente(900, 25);
     ctx.fillText(etiqueta.toUpperCase(), x + 24, y + 40);
+    // (ancho = colAncho en PV/PG; la fila de PV derribado va aparte)
     ctx.fillStyle = color; ctx.font = fuente(900, 64);
     ctx.fillText(formatearNumero(total), x + 24, y + 104);
     if (extra) {
       const aportes = crearAportes([
         ["tuning", "T.U.N.I.N.G.", extraSin],
-        ["fixer", "Fixer", extra - extraSin]
+        ["fixer", "Fixer", extra - extraSin - extraAzul],
+        ["especial", "T.U.N.I.N.G. especial", extraAzul]
       ], extra, 1, "", true);
       dibujarSegmentosDerecha([
         { texto:`Base ${base} ·`, color:"#c9bda6", peso:700, px:27 },
         ...aportes.map(a => ({ texto:a.texto, color:COLOR_APORTE[a.tipo],
-                               peso:900, px:27 })),
-        { texto:"por T.U.N.I.N.G.", color:"#c9bda6", peso:700, px:27 }
-      ], x + colAncho - 24, y + 104, 10);
+                               peso:900, px:27 }))
+      ], x + ancho - 24, y + 104, 10);
     } else {
       ctx.fillStyle = "#c9bda6"; ctx.font = fuente(700, 27);
       ctx.textAlign = "right";
-      ctx.fillText(`Base ${base} · sin aumento`, x + colAncho - 24, y + 104);
+      ctx.fillText(`Base ${base} · sin aumento`, x + ancho - 24, y + 104);
       ctx.textAlign = "left";
     }
   });
+  y += 138 + 16;
+
+  // PV derribado siempre: base universal 400 + aportes, barra
+  // final segmentada con la misma escala que en la página
+  {
+    const extraD = t.hpCaido ? t.hpCaido.suma : 0;
+    const extraSinD = t.hpCaido ? t.hpCaido.sumaSin : 0;
+    const extraAzulD = t.hpCaido ? (t.hpCaido.sumaAzul || 0) : 0;
+    const totalD = PV_DERRIBADO_BASE + extraD;
+    rr(M, y, ANCHO, 138, 16);
+    ctx.fillStyle = "#1d1a16"; ctx.fill();
+    ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#c9bda6"; ctx.font = fuente(900, 25);
+    ctx.fillText("PV DERRIBADO", M + 24, y + 40);
+    ctx.fillStyle = "#7fe08f"; ctx.font = fuente(900, 64);
+    ctx.fillText(formatearNumero(totalD), M + 24, y + 104);
+    if (extraD) {
+      const aportesD = crearAportes([
+        ["tuning", "T.U.N.I.N.G.", extraSinD],
+        ["fixer", "Fixer", extraD - extraSinD - extraAzulD],
+        ["especial", "T.U.N.I.N.G. especial", extraAzulD]
+      ], extraD, 1, "", true);
+      dibujarSegmentosDerecha([
+        { texto:`Base ${PV_DERRIBADO_BASE} ·`, color:"#c9bda6", peso:700, px:27 },
+        ...aportesD.map(a => ({ texto:a.texto, color:COLOR_APORTE[a.tipo],
+                                peso:900, px:27 }))
+      ], M + ANCHO - 24, y + 70, 10);
+    } else {
+      ctx.fillStyle = "#c9bda6"; ctx.font = fuente(700, 27);
+      ctx.textAlign = "right";
+      ctx.fillText(`Base ${PV_DERRIBADO_BASE} · sin aumento`, M + ANCHO - 24, y + 70);
+      ctx.textAlign = "left";
+    }
+    const escalaD = Math.max(700, Math.ceil(totalD / 50) * 50);
+    const barraX = M + 24, barraY = y + 112, barraW = ANCHO - 48;
+    rr(barraX, barraY, barraW, 14, 7);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fill();
+    let segX = barraX;
+    [[PV_DERRIBADO_BASE, "#2c6e42"], [extraSinD, "#ffffff"],
+     [extraD - extraSinD - extraAzulD, COLOR_APORTE.fixer],
+     [extraAzulD, COLOR_APORTE.especial]].forEach(([v, color]) => {
+      if (!(v > 0)) return;
+      const w = barraW * v / escalaD;
+      ctx.fillStyle = color; ctx.fillRect(segX, barraY, w, 14);
+      segX += w;
+    });
+    rr(barraX, barraY, barraW, 14, 7);
+    ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 2; ctx.stroke();
+  }
   y += 138 + 16;
 
   // Estadísticas en dos columnas, como el panel de la página
@@ -55954,7 +56062,8 @@ async function generarImagenArmado(modo){
     ctx.fillText(`★ COLUMNA ${i === 0 ? "IZQUIERDA" : "DERECHA"}`,
                  x + 24, y + 42);
     const estadoTexto = !esp.mem ? "Sin elegir"
-      : esp.activa ? "Activa" : "Inactiva";
+      : esp.activa ? (esp.porRevision ? "Activa · revisión" : "Activa")
+      : "Inactiva";
     ctx.font = fuente(900, 26); ctx.textAlign = "right";
     ctx.fillStyle = esp.activa ? "#7fe08f" : "#ffb4a3";
     ctx.fillText(estadoTexto, x + colAncho - 24, y + 42);
@@ -55990,12 +56099,14 @@ async function generarImagenArmado(modo){
       ctx.fillStyle = azulesEsp.length ? "#5ec8ff" : "#c9bda6";
       textoEnvuelto(!esp.activa
                       ? "Inactiva: no suma en los totales."
-                      : azulesEsp.length
+                      : (esp.porRevision
+                          ? `Activa por revisión temporal sin requisito (${esp.llenas}/5). `
+                          : "") + (azulesEsp.length
                         ? (verEspecialActivo ? "En azul: " : "Con el interruptor encendido sumaría en azul: ") +
                           azulesEsp.join(" · ")
                         : (esp.mem.id === "endeavor" || esp.mem.id === "endeavor-flash")
                           ? "Su efecto sobre PU/PC suma en dorado con Plus Ultra/Caos activo, sin número azul."
-                          : "No afecta las barras: solo ficha, sin número azul.",
+                          : "No afecta las barras: solo ficha, sin número azul."),
                     x + 24, y + 222, colAncho - 48, 30, 1);
     }
   });
@@ -56109,13 +56220,17 @@ $("btnLimpiarEfectos").addEventListener("click", () => {
   companeros = [null, null]; cartas = [null, null];
   puActivo = false; pintar();
 });
-$("btnLimpiar").addEventListener("click", () => { selectorAbierto = null; cerrarMenuSkins(false); cerrarMenuPersonajes(false); cerrarMenuTrajes(false); companeros = [null, null]; cartas = [null, null]; puActivo = false; verEspecialActivo = false; reiniciarEstado(); pintar(); });
+$("btnLimpiar").addEventListener("click", () => { selectorAbierto = null; cerrarMenuSkins(false); cerrarMenuPersonajes(false); cerrarMenuTrajes(false); companeros = [null, null]; cartas = [null, null]; puActivo = false; revisionEspeciales = true; verEspecialActivo = true; reiniciarEstado(); pintar(); });
 document.querySelectorAll("[data-compartir]").forEach(boton => {
   boton.addEventListener("click", () =>
     compartirImagen(boton.dataset.compartir, boton));
 });
 $("btnEspecialActivo").addEventListener("click", () => {
   verEspecialActivo = !verEspecialActivo;
+  pintar();
+});
+$("btnRevisionEspeciales").addEventListener("click", () => {
+  revisionEspeciales = !revisionEspeciales;
   pintar();
 });
 document.addEventListener("keydown", e => {
@@ -56146,7 +56261,8 @@ window.__armadoTuning = {
       companeros: companeros.slice(),
       cartas: cartas.map(c => c ? { rol: c.rol, nivel: c.nivel } : null),
       puActivo: !!puActivo,
-      verEspecialActivo: !!verEspecialActivo
+      verEspecialActivo: !!verEspecialActivo,
+      revisionEspeciales: !!revisionEspeciales
     };
   },
   nombres: function (personajeId, trajeId) {
@@ -56211,6 +56327,10 @@ window.__armadoTuning = {
     });
     puActivo = datos.puActivo === true;
     verEspecialActivo = datos.verEspecialActivo === true;
+    // Armados anteriores sin el campo: queda el defecto temporal
+    // encendido; los guardados con la revisión apagada la respetan.
+    revisionEspeciales = typeof datos.revisionEspeciales === "boolean"
+      ? datos.revisionEspeciales : true;
     if (companeros.some(Boolean) || cartas.some(Boolean) || puActivo) {
       masEfectosAbierto = true;
       $("btnMasEfectos").setAttribute("aria-expanded", "true");
