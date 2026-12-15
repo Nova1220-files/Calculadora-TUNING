@@ -1786,6 +1786,24 @@
   button.etiqueta-stats:hover{background:rgba(168,85,247,.28)}
   button.etiqueta-stats:focus-visible{
     outline:2px solid var(--acento);outline-offset:2px}
+  /* Etiquetas de utilidad del T.U.N.I.N.G. especial: minimalistas
+     celestes (texto y borde celestes, interior celeste
+     translúcido, el celeste del Tuning especial), en la misma
+     fila que la naranja de personaje y la morada de stats, con
+     wrap. Una si ambas especiales comparten categoría, dos si
+     son distintas. Tocarla filtra esa lista por utilidad sin
+     cargar el T.U.N.I.N.G. */
+  .etiqueta-utilidad{display:inline-flex;align-items:center;gap:5px;
+    max-width:100%;min-height:30px;padding:3px 10px;
+    border:1.5px solid var(--aporte-especial);border-radius:999px;
+    background:rgba(94,200,255,.14);color:#9fdcff;
+    font-size:.84rem;font-weight:900;line-height:1.2;
+    overflow-wrap:anywhere}
+  button.etiqueta-utilidad{cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.etiqueta-utilidad:hover{background:rgba(94,200,255,.26)}
+  button.etiqueta-utilidad:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
   .etiqueta-rol{flex:none;width:19px;height:19px;display:grid;
     place-items:center;border-radius:5px;background:var(--rol);
     border:1px solid rgba(0,0,0,.4)}
@@ -2185,8 +2203,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
     <div id="vistaMisTunings" hidden>
       <p>Tus armados guardados y los prestados de otros usuarios,
-        en el orden de la colección de trajes. Carga uno para
-        seguir editándolo, o guarda el armado actual.</p>
+        en el orden de la colección de trajes o por añadidos
+        recientes. Carga uno para seguir editándolo, o guarda el
+        armado actual.</p>
       <div class="cuenta-acciones">
         <button id="btnGuardarActualDesdeMis" type="button"
           class="btn-vincular-panel">Guardar el armado actual</button>
@@ -2205,7 +2224,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           data-conteo-pestana="prestados">0</span></button>
       </div>
       <input class="cuenta-buscador" id="buscadorMis" type="search"
-        placeholder="Buscar por nombre, personaje, traje, stats o autor"
+        placeholder="Buscar por traje, personaje, etiqueta o autor"
         aria-label="Buscar en mis T.U.N.I.N.G. guardados">
       <div class="filtros-cuenta">
         <div class="filtro-cuenta">
@@ -2235,6 +2254,30 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="cooldown">⏱️ Cooldown</option>
           </select>
         </div>
+        <div class="filtro-cuenta">
+          <label for="filtroUtilidadMis">Utilidad</label>
+          <select id="filtroUtilidadMis">
+            <option value="">Todas</option>
+            <option value="support">💚 Support</option>
+            <option value="agil">💨 Ágil</option>
+            <option value="aguante">🪨 Aguante</option>
+            <option value="asesino">🗡️ Asesino</option>
+            <option value="nicho">🎯 Nicho</option>
+            <option value="estratega">♟️ Estratega</option>
+            <option value="berserker">💢 Berserker</option>
+            <option value="ciclador">🌀 Ciclador</option>
+            <option value="intendente">🎒 Intendente</option>
+            <option value="rastreadores">👁️ Rastreadores</option>
+            <option value="mas-stats">📈 + Stats</option>
+          </select>
+        </div>
+        <div class="filtro-cuenta">
+          <label for="ordenMis">Orden</label>
+          <select id="ordenMis">
+            <option value="personajes">Personajes</option>
+            <option value="recientes">Añadidos recientes</option>
+          </select>
+        </div>
       </div>
       <div class="cuenta-conteo" id="conteoMis"></div>
       <div class="cuenta-estado" id="estadoMis" role="status"
@@ -2244,12 +2287,13 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
     <div id="vistaPublicados" hidden>
       <p>Armados que otros usuarios publicaron, en el orden de la
-        colección de trajes. Puedes cargarlos como copia sin
+        colección de trajes o por añadidos recientes. Puedes
+        cargarlos como copia sin
         cuenta; con Discord, toca el marcador de un publicado
         ajeno para guardarlo en tus T.U.N.I.N.G. prestados y
         editarlo desde ahí.</p>
       <input class="cuenta-buscador" id="buscadorPublicados" type="search"
-        placeholder="Buscar por nombre, personaje, traje o stats"
+        placeholder="Buscar por traje, personaje o etiqueta"
         aria-label="Buscar T.U.N.I.N.G. publicados">
       <div class="filtros-cuenta">
         <div class="filtro-cuenta">
@@ -2280,10 +2324,34 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </select>
         </div>
         <div class="filtro-cuenta">
+          <label for="filtroUtilidadPublicados">Utilidad</label>
+          <select id="filtroUtilidadPublicados">
+            <option value="">Todas</option>
+            <option value="support">💚 Support</option>
+            <option value="agil">💨 Ágil</option>
+            <option value="aguante">🪨 Aguante</option>
+            <option value="asesino">🗡️ Asesino</option>
+            <option value="nicho">🎯 Nicho</option>
+            <option value="estratega">♟️ Estratega</option>
+            <option value="berserker">💢 Berserker</option>
+            <option value="ciclador">🌀 Ciclador</option>
+            <option value="intendente">🎒 Intendente</option>
+            <option value="rastreadores">👁️ Rastreadores</option>
+            <option value="mas-stats">📈 + Stats</option>
+          </select>
+        </div>
+        <div class="filtro-cuenta">
           <label for="buscadorCreadorPublicados">Creador</label>
           <input id="buscadorCreadorPublicados" type="search"
             placeholder="Buscar por creador" autocomplete="off"
             aria-label="Buscar T.U.N.I.N.G. publicados por creador">
+        </div>
+        <div class="filtro-cuenta">
+          <label for="ordenPublicados">Orden</label>
+          <select id="ordenPublicados">
+            <option value="personajes">Personajes</option>
+            <option value="recientes">Añadidos recientes</option>
+          </select>
         </div>
         <div class="filtro-cuenta filtro-cuenta-accion">
           <button id="btnRestablecerPublicados" type="button"
@@ -52897,6 +52965,99 @@ function etiquetaStatsDeDatos(datos){
     texto: ganadora.emoji + " " + ganadora.nombre, puntos };
 }
 
+// ---------- Etiquetas de utilidad del T.U.N.I.N.G. especial ----------
+// Celestes, derivadas al pintar desde datos.especiales: sin SQL
+// ni campo guardado, así los armados viejos y prestados también
+// las tienen. Cada especial elegida aporta la utilidad de su
+// memoria/set; si ambas comparten categoría sale una sola vez y
+// si son distintas salen las dos, en orden especial 1 y
+// especial 2. Sin especial elegida o con un id que ya no
+// resuelve en el catálogo no se inventa etiqueta. Clasificación
+// de Noe: las 68 memorias, una categoría por memoria
+// (6+4+7+7+8+9+16+5+2+3+1 = 68).
+const ETIQUETAS_UTILIDAD = [
+  { id: "support",      nombre: "Support",      emoji: "💚" },
+  { id: "agil",         nombre: "Ágil",         emoji: "💨" },
+  { id: "aguante",      nombre: "Aguante",      emoji: "🪨" },
+  { id: "asesino",      nombre: "Asesino",      emoji: "🗡️" },
+  { id: "nicho",        nombre: "Nicho",        emoji: "🎯" },
+  { id: "estratega",    nombre: "Estratega",    emoji: "♟️" },
+  { id: "berserker",    nombre: "Berserker",    emoji: "💢" },
+  { id: "ciclador",     nombre: "Ciclador",     emoji: "🌀" },
+  { id: "intendente",   nombre: "Intendente",   emoji: "🎒" },
+  { id: "rastreadores", nombre: "Rastreadores", emoji: "👁️" },
+  { id: "mas-stats",    nombre: "+ Stats",      emoji: "📈" }
+];
+const UTILIDAD_POR_MEMORIA = {
+  // 💚 Support (6)
+  "izuku": "support", "nejire-fairy": "support",
+  "armored-allmight": "support", "twice-parade": "support",
+  "kurogiri": "support", "overhaul": "support",
+  // 🎒 Intendente (4)
+  "izuku-fullbullet": "intendente", "momo-cannon": "intendente",
+  "ibara": "intendente", "compress": "intendente",
+  // 💨 Ágil (7)
+  "deku-ofa": "agil", "ochaco": "agil", "ochaco-zero": "agil",
+  "iida": "agil", "nejire": "agil", "mirko": "agil",
+  "gentle": "agil",
+  // 🪨 Aguante (7)
+  "deku-ofa-rising": "aguante", "kirishima-red": "aguante",
+  "kendo": "aguante", "allmight-gatling": "aguante",
+  "cementoss": "aguante", "mtlady": "aguante",
+  "shigaraki-thousand": "aguante",
+  // 🗡️ Asesino (8)
+  "bakugo": "asesino", "bakugo-mg": "asesino",
+  "bakugo-cluster": "asesino", "afo": "asesino",
+  "toga": "asesino", "toga-sting": "asesino", "twice": "asesino",
+  "nagant": "asesino",
+  // 🎯 Nicho (9)
+  "shoto": "nicho", "shoto-ice": "nicho", "momo": "nicho",
+  "tokoyami": "nicho", "denki": "nicho", "tsuyu": "nicho",
+  "mirio": "nicho", "allmight": "nicho",
+  "overhaul-blight": "nicho",
+  // ♟️ Estratega (16)
+  "shoto-phosphor": "estratega", "tsuyu-hopper": "estratega",
+  "kirishima": "estratega", "denki-lightning": "estratega",
+  "denki-spark": "estratega", "shinso": "estratega",
+  "mirio-sheer": "estratega", "tamaki": "estratega",
+  "aizawa": "estratega", "aizawa-flow": "estratega",
+  "mic": "estratega", "endeavor-flash": "estratega",
+  "hawks": "estratega", "star": "estratega",
+  "dabi-torch": "estratega", "toya": "estratega",
+  // 💢 Berserker (5)
+  "kendo-twin": "berserker", "mic-dj": "berserker",
+  "endeavor": "berserker", "shigaraki": "berserker",
+  "shigaraki-cat": "berserker",
+  // 🌀 Ciclador (2)
+  "afo-youth": "ciclador", "dabi": "ciclador",
+  // 👁️ Rastreadores (3)
+  "jiro": "rastreadores", "hawks-rapid": "rastreadores",
+  "afo-factor": "rastreadores",
+  // 📈 + Stats (1)
+  "monoma": "mas-stats"
+};
+function etiquetasUtilidadDeDatos(datos){
+  const d = datos && typeof datos === "object" ? datos : {};
+  const especiales = Array.isArray(d.especiales) ? d.especiales : [];
+  const vistas = new Set();
+  const etiquetas = [];
+  [0, 1].forEach(i => {
+    const entrada = especiales[i];
+    const id = entrada && typeof entrada.memoria === "string" &&
+      entrada.memoria ? entrada.memoria : null;
+    if (!id || !memoriaPorId(id)) return;
+    const utilidadId = UTILIDAD_POR_MEMORIA[id];
+    if (!utilidadId || vistas.has(utilidadId)) return;
+    vistas.add(utilidadId);
+    const etiqueta = ETIQUETAS_UTILIDAD
+      .find(x => x.id === utilidadId);
+    if (etiqueta) etiquetas.push({ id: etiqueta.id,
+      nombre: etiqueta.nombre, emoji: etiqueta.emoji,
+      texto: etiqueta.emoji + " " + etiqueta.nombre });
+  });
+  return etiquetas;
+}
+
 // Variantes de la entrada de un set, para la pestañita al
 // guardar: la elegida viene marcada y se pueden marcar las demás.
 function variantesEtiquetaDe(personajeId){
@@ -56914,7 +57075,8 @@ window.__armadoTuning = {
     });
     if (!p || !t) return { disponible: false, especiales,
       etiqueta: etiquetaDeDatos(d),
-      etiquetaStats: etiquetaStatsDeDatos(d) };
+      etiquetaStats: etiquetaStatsDeDatos(d),
+      etiquetasUtilidad: etiquetasUtilidadDeDatos(d) };
     const rareza = rarezaCodigo(t);
     const proximo = esProximoTraje(t);
     return {
@@ -56930,7 +57092,8 @@ window.__armadoTuning = {
       fecha: proximo ? textoFechaLanzamiento(t) : "",
       especiales,
       etiqueta: etiquetaDeDatos(d),
-      etiquetaStats: etiquetaStatsDeDatos(d)
+      etiquetaStats: etiquetaStatsDeDatos(d),
+      etiquetasUtilidad: etiquetasUtilidadDeDatos(d)
     };
   },
   // Personajes agrupados en orden del juego (42), para el
@@ -56940,6 +57103,12 @@ window.__armadoTuning = {
   // etiquetaStatsDeDatos): null si no hay efectos puntuables.
   etiquetaStats: function (datos) {
     return etiquetaStatsDeDatos(datos);
+  },
+  // Etiquetas de utilidad del especial derivadas al pintar (ver
+  // clasificación junto a ETIQUETAS_UTILIDAD): 0, 1 o 2 según las
+  // especiales elegidas en datos.especiales.
+  etiquetasUtilidad: function (datos) {
+    return etiquetasUtilidadDeDatos(datos);
   },
   variantesEtiqueta: function (personajeId) {
     return variantesEtiquetaDe(personajeId);
@@ -58255,7 +58424,7 @@ abrirMenuTrajes(null, null, true);
     return iconos + "<span>" + escapar(etiqueta.nombreCorto) +
       "</span>";
   }
-  function etiquetaHTML(etiqueta, stats) {
+  function etiquetaHTML(etiqueta, stats, utilidades) {
     var botones = "";
     if (etiqueta && etiqueta.variantes.length) {
       var roles = etiqueta.variantes.map(function (v) {
@@ -58282,6 +58451,22 @@ abrirMenuTrajes(null, null, true);
         escapar(stats.nombre) + '">' +
         escapar(stats.texto) + "</button>";
     }
+    // Etiquetas de utilidad del especial, celestes, en la misma
+    // fila con wrap: una si ambas especiales comparten
+    // categoría, dos si son distintas (especial 1 y especial 2).
+    // Tocarla filtra esta lista por utilidad sin cargar el
+    // T.U.N.I.N.G.
+    (utilidades || []).forEach(function (utilidad) {
+      if (!utilidad || !utilidad.id) return;
+      botones += '<button type="button" class="etiqueta-utilidad" ' +
+        'data-accion="etiqueta-utilidad" data-utilidad="' +
+        escapar(utilidad.id) + '" aria-label="Utilidad ' +
+        escapar(utilidad.texto) +
+        ". Tocar para filtrar por utilidad " +
+        escapar(utilidad.nombre) + '" title="Filtrar por utilidad ' +
+        escapar(utilidad.nombre) + '">' +
+        escapar(utilidad.texto) + "</button>";
+    });
     if (!botones) return "";
     return '<div class="fila-etiqueta-personaje">' + botones +
       "</div>";
@@ -58385,11 +58570,12 @@ abrirMenuTrajes(null, null, true);
       autor = '<div class="tarjeta-tuning-meta">Prestado de ' +
         "<b>" + escapar(autorPrestado(fila)) + "</b></div>";
     }
-    // Etiquetas de personaje (naranja) y de stats (morada) en
-    // la misma fila: en Guardados bajo el nombre del traje (la
-    // línea personaje · set · traje); en Publicados bajo el
-    // creador/publicador. La de stats se deriva al pintar de
-    // datos.normales/especiales, sin campo guardado.
+    // Etiquetas de personaje (naranja), de stats (morada) y de
+    // utilidad del especial (celestes) en la misma fila con
+    // wrap: en Guardados bajo el nombre del traje (la línea
+    // personaje · set · traje); en Publicados bajo el
+    // creador/publicador. Stats y utilidad se derivan al pintar
+    // de datos.normales/especiales, sin campo guardado.
     var etiqueta = etiquetaHTML(
       info && info.etiqueta
         ? info.etiqueta
@@ -58398,7 +58584,11 @@ abrirMenuTrajes(null, null, true);
       info && info.etiquetaStats
         ? info.etiquetaStats
         : (puente && puente.etiquetaStats
-            ? puente.etiquetaStats(fila.datos) : null));
+            ? puente.etiquetaStats(fila.datos) : null),
+      info && info.etiquetasUtilidad
+        ? info.etiquetasUtilidad
+        : (puente && puente.etiquetasUtilidad
+            ? puente.etiquetasUtilidad(fila.datos) : []));
     var bloqueEtiqueta = origen === "publicados"
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
@@ -58493,23 +58683,33 @@ abrirMenuTrajes(null, null, true);
       ? puente.etiqueta(fila.datos) : null;
     var statsBusqueda = puente && puente.etiquetaStats
       ? puente.etiquetaStats(fila.datos) : null;
+    var utilidadesBusqueda = puente && puente.etiquetasUtilidad
+      ? puente.etiquetasUtilidad(fila.datos) : [];
+    // Texto libre parcial, sin acentos ni mayúsculas: nombre del
+    // T.U.N.I.N.G., personaje, nombre del traje y etiquetas.
     var bolsa = [fila.nombre,
       nombres ? nombres.personaje : "",
       nombres ? nombres.traje : "",
       etiquetaBusqueda ? etiquetaBusqueda.nombreCorto : "",
       // El buscador general también encuentra por el nombre de
-      // la etiqueta de stats (con o sin su emoji).
+      // la etiqueta de stats y de las de utilidad (con o sin su
+      // emoji; «+ Stats» también como «stats»).
       statsBusqueda ? statsBusqueda.texto : "",
+      utilidadesBusqueda.map(function (u) {
+        return u.texto;
+      }).join(" "),
       !esMio && fila.perfil ? fila.perfil.nombre : "",
       fila.datos && fila.datos.prestadoAutor
         ? fila.datos.prestadoAutor : ""
     ].join(" ").toLowerCase()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\uFE0F/g, "");
     return bolsa.includes(texto);
   }
   function textoBusqueda(id) {
     return $(id).value.trim().toLowerCase()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\uFE0F/g, "");
   }
   // Solo en Publicados: filtra por el nombre del creador con
   // texto parcial, insensible a mayúsculas y acentos. Sin
@@ -58548,9 +58748,51 @@ abrirMenuTrajes(null, null, true);
       return String(a.id || "").localeCompare(String(b.id || ""));
     });
   }
+  // Orden por añadidos recientes: fecha de creación descendente
+  // (creado_en; si falta o no resuelve, actualizado_en), con
+  // desempate estable por edición reciente, nombre e id. Se
+  // combina con pestañas, filtros y buscadores: solo cambia el
+  // orden de las filas que ya pasaron los filtros.
+  function fechaCreacionFila(fila) {
+    var t = new Date(fila.creado_en || 0).getTime();
+    if (!t) t = new Date(fila.actualizado_en || 0).getTime();
+    return t || 0;
+  }
+  function ordenarRecientes(filas) {
+    return filas.slice().sort(function (a, b) {
+      var fa = fechaCreacionFila(a);
+      var fb = fechaCreacionFila(b);
+      if (fa !== fb) return fb - fa;
+      var aa = new Date(a.actualizado_en || 0).getTime() || 0;
+      var ab = new Date(b.actualizado_en || 0).getTime() || 0;
+      if (aa !== ab) return ab - aa;
+      var porNombre = String(a.nombre || "")
+        .localeCompare(String(b.nombre || ""), "es");
+      if (porNombre) return porNombre;
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  }
+  function ordenarFilas(filas, orden) {
+    return orden === "recientes"
+      ? ordenarRecientes(filas)
+      : ordenarComoColeccion(filas);
+  }
   function pasaFiltros(fila, texto, esMio, personajeId, rol,
-      statsId) {
+      statsId, utilidadId) {
     if (!coincideBusqueda(fila, texto, esMio)) return false;
+    // Utilidad se combina con personaje, rol, stats, creador y
+    // pestañas: solo pasa si alguna de sus especiales elegidas
+    // es de esa categoría (sin especial, o con id que ya no
+    // resuelve, no pasa ningún filtro de utilidad concreto). Se
+    // deriva de datos.especiales, sin depender de que el
+    // personaje/traje del armado siga en el catálogo.
+    if (utilidadId) {
+      var utilidades = puente && puente.etiquetasUtilidad
+        ? puente.etiquetasUtilidad(fila.datos) : [];
+      if (!utilidades.some(function (u) {
+        return u.id === utilidadId;
+      })) return false;
+    }
     if (!personajeId && !rol && !statsId) return true;
     var c = clasificacionFila(fila);
     if (!c) return false;
@@ -58627,15 +58869,20 @@ abrirMenuTrajes(null, null, true);
     var personajeId = $("filtroPersonajeMis").value;
     var rol = $("filtroRolMis").value;
     var statsId = $("filtroStatsMis").value;
-    var filas = ordenarComoColeccion(base.filter(function (f) {
-      return pasaFiltros(f, texto, true, personajeId, rol, statsId);
-    }));
+    var utilidadId = $("filtroUtilidadMis").value;
+    var orden = $("ordenMis").value;
+    var filas = ordenarFilas(base.filter(function (f) {
+      return pasaFiltros(f, texto, true, personajeId, rol, statsId,
+        utilidadId);
+    }), orden);
     var etiqueta = pestanaMis === "prestados"
       ? "T.U.N.I.N.G. prestados"
       : pestanaMis === "mis" ? "Mis T.U.N.I.N.G." : "Todos";
     $("conteoMis").textContent = base.length
       ? "Mostrando " + filas.length + " de " + base.length +
-        " en " + etiqueta + ", en orden de la colección."
+        " en " + etiqueta + (orden === "recientes"
+          ? ", por añadidos recientes."
+          : ", en orden de la colección.")
       : "";
     var vacio;
     if (!misTunings.length) {
@@ -58663,14 +58910,18 @@ abrirMenuTrajes(null, null, true);
     var personajeId = $("filtroPersonajePublicados").value;
     var rol = $("filtroRolPublicados").value;
     var statsId = $("filtroStatsPublicados").value;
-    var filas = ordenarComoColeccion(publicados.filter(function (f) {
+    var utilidadId = $("filtroUtilidadPublicados").value;
+    var orden = $("ordenPublicados").value;
+    var filas = ordenarFilas(publicados.filter(function (f) {
       return pasaFiltros(f, texto, false, personajeId, rol,
-          statsId) &&
+          statsId, utilidadId) &&
         coincideCreador(f, textoCreador);
-    }));
+    }), orden);
     $("conteoPublicados").textContent = publicados.length
       ? "Mostrando " + filas.length + " de " + publicados.length +
-        " publicados, en orden de la colección."
+        " publicados" + (orden === "recientes"
+          ? ", por añadidos recientes."
+          : ", en orden de la colección.")
       : "";
     pintarLista("listaPublicados", filas, "publicados",
       publicados.length
@@ -58686,6 +58937,8 @@ abrirMenuTrajes(null, null, true);
     $("filtroPersonajePublicados").value = "";
     $("filtroRolPublicados").value = "";
     $("filtroStatsPublicados").value = "";
+    $("filtroUtilidadPublicados").value = "";
+    $("ordenPublicados").value = "personajes";
     pintarPublicados();
   }
   function sincronizarFilaEnListas(fila) {
@@ -59443,6 +59696,16 @@ abrirMenuTrajes(null, null, true);
       else pintarPublicados();
       return;
     }
+    if (accion === "etiqueta-utilidad") {
+      // Aplica el filtro Utilidad de esta lista, sin cargar el
+      // T.U.N.I.N.G. ni tocar la sesión.
+      $(esMioLista
+        ? "filtroUtilidadMis" : "filtroUtilidadPublicados")
+        .value = boton.dataset.utilidad || "";
+      if (esMioLista) pintarMis();
+      else pintarPublicados();
+      return;
+    }
     if (accion === "etiqueta") {
       // Aplica el filtro de ese personaje en esta lista, sin
       // cargar el T.U.N.I.N.G. ni tocar la sesión.
@@ -59579,12 +59842,14 @@ abrirMenuTrajes(null, null, true);
         pintarMis();
       });
     });
-  ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis"]
+  ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis",
+   "filtroUtilidadMis", "ordenMis"]
     .forEach(function (id) {
       $(id).addEventListener("change", pintarMis);
     });
   ["filtroPersonajePublicados", "filtroRolPublicados",
-   "filtroStatsPublicados"]
+   "filtroStatsPublicados", "filtroUtilidadPublicados",
+   "ordenPublicados"]
     .forEach(function (id) {
       $(id).addEventListener("change", pintarPublicados);
     });
