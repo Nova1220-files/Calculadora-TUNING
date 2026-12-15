@@ -11,6 +11,7 @@ es crear dos cuentas, subir estos archivos y conectarlas. Toma unos
 |---|---|
 | `index.html` | La calculadora completa: previa separada al abrir, catálogo, filtros, cálculos, «Más efectos», compartir y reportes |
 | `assets/atlas/` | 352 hojas de imágenes WebP (caritas, retratos, iconos y las vistas de skins) |
+| `assets/icono-comunidad.jpg` | Icono provisional de la página (logo de la comunidad de Discord: huellas blancas sobre fondo negro) |
 | `README.md` | Esta guía |
 
 Datos verificados de esta versión: **42 personajes agrupados · 68 sets ·
