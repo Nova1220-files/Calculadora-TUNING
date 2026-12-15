@@ -57274,6 +57274,23 @@ window.__armadoTuning = {
              : (e.traje.img ? 1 : 0)), 0)
     };
   },
+  // Misma limpieza del botón «Limpiar»: vacía las 10 ranuras
+  // normales, las 2 especiales, aliados, cartas y Plus
+  // Ultra/Caos, conservando personaje, set y traje en pantalla
+  // para configurar otro armado de inmediato. La usa la cuenta
+  // tras guardar la configuración con éxito.
+  limpiar: function () {
+    selectorAbierto = null;
+    cerrarMenuSkins(false);
+    cerrarMenuPersonajes(false);
+    cerrarMenuTrajes(false);
+    companeros = [null, null];
+    cartas = [null, null];
+    puActivo = false;
+    verEspecialActivo = true;
+    reiniciarEstado();
+    pintar();
+  },
   aplicar: function (datos) {
     if (!datos || typeof datos !== "object" || datos.version !== 1)
       return null;
@@ -60052,44 +60069,66 @@ abrirMenuTrajes(null, null, true);
           tuningCargado.publico = fila.publico;
         }
       } else {
-        tuningCargado = { id: fila.id, nombre: fila.nombre,
-          publico: fila.publico, propio: true, prestado: false,
-          prestadoDe: null, autor: "",
-          etiquetasGuardadas: fila.datos &&
-            fila.datos.etiquetasPersonaje
-            ? clonarDatos(fila.datos.etiquetasPersonaje) : null,
-          datosGuardados: datosParaComparar(
-            clonarDatos(datosActuales()) ||
-            clonarDatos(fila.datos)) };
+        // Guardado de la configuración (nuevo, guardar
+        // cambios, guardar como nuevo o prestado editado que
+        // pasa a Mis): el armado ya quedó en la cuenta, así
+        // que la calculadora se limpia sola y se desliga del
+        // guardado para configurar otro nuevo de inmediato,
+        // conservando personaje, set y traje en pantalla.
+        // Publicarlo se hace desde «Mis T.U.N.I.N.G.»
+        // (leyenda centrada abajo). Si el guardado falla o
+        // es duplicado no se llega aquí y nada se limpia.
+        tuningCargado = null;
+        if (puente && puente.limpiar) puente.limpiar();
       }
       actualizarBotonesGuardar();
-      // Directo (sin panel) no se cierra nada: si se guardó
-      // desde «Mis T.U.N.I.N.G.», el apartado sigue abierto.
-      if (panelAbierto) cerrarPanelCuenta();
+      if (esEditarEtiqueta || modoGuardar === "editar-meta") {
+        // Editar solo la etiqueta o la visibilidad no limpia
+        // nada: directo (sin panel) no se cierra nada y, si
+        // se guardó desde «Mis T.U.N.I.N.G.», el apartado
+        // sigue abierto.
+        if (panelAbierto) cerrarPanelCuenta();
+      } else if (vistaApartado) {
+        // Guardado de la configuración desde «Mis
+        // T.U.N.I.N.G.» (directo o con el panel encima): se
+        // vuelve a la calculadora, ya limpia.
+        salirApartadoCuenta(false);
+      } else if (panelAbierto) {
+        cerrarPanelCuenta();
+      }
       pintarMis();
       pintarPublicados();
-      mostrarAviso(esEditarEtiqueta
-        ? "<b>Etiqueta actualizada.</b> «" +
-          escapar(fila.nombre) + "»" +
-          (filaEditarEtiqueta && filaEditarEtiqueta.prestado
-            ? " sigue prestado; solo cambió la etiqueta de " +
-              "tu copia, el publicado original no se tocó."
-            : fila.publico
-            ? " sigue público; solo cambió su etiqueta de " +
-              "personaje."
-            : " sigue privado; solo cambió su etiqueta de " +
-              "personaje.")
-        : eraPrestado
-        ? "<b>Guardado en «Mis T.U.N.I.N.G.».</b> «" +
-          escapar(fila.nombre) + "» dejó de ser prestado y " +
-          "quedó privado en tu cuenta. Ya puedes publicarlo " +
-          "con «Publicar»."
-        : "<b>T.U.N.I.N.G. guardado.</b> «" +
-          escapar(fila.nombre) + "» quedó " +
-          (fila.publico
-            ? "público en tu cuenta."
-            : "privado en tu cuenta. Ya puedes publicarlo " +
-              "con «Publicar»."));
+      if (!esEditarEtiqueta && modoGuardar !== "editar-meta") {
+        // Leyenda a mitad de pantalla: quedó guardado y se
+        // publica desde «Mis T.U.N.I.N.G.»; si ya quedó
+        // público no se dice que falta publicarlo.
+        abrirModalCuenta({
+          titulo: "T.U.N.I.N.G. guardado",
+          cuerpo: fila.publico
+            ? "Ya quedó público en «Ver T.U.N.I.N.G. " +
+              "publicados»."
+            : "Puedes publicarlo desde Mis T.U.N.I.N.G.",
+          confirmar: "Configurar otro nuevo"
+        }, $("btnLimpiar"));
+      } else {
+        mostrarAviso(esEditarEtiqueta
+          ? "<b>Etiqueta actualizada.</b> «" +
+            escapar(fila.nombre) + "»" +
+            (filaEditarEtiqueta && filaEditarEtiqueta.prestado
+              ? " sigue prestado; solo cambió la etiqueta de " +
+                "tu copia, el publicado original no se tocó."
+              : fila.publico
+              ? " sigue público; solo cambió su etiqueta de " +
+                "personaje."
+              : " sigue privado; solo cambió su etiqueta de " +
+                "personaje.")
+          : "<b>T.U.N.I.N.G. guardado.</b> «" +
+            escapar(fila.nombre) + "» quedó " +
+            (fila.publico
+              ? "público en tu cuenta."
+              : "privado en tu cuenta. Ya puedes publicarlo " +
+                "con «Publicar»."));
+      }
     } catch (error) {
       errorGuardar(mensajeError(error,
         "No se pudo guardar. Inténtalo de nuevo."));
