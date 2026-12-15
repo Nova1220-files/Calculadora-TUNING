@@ -1741,12 +1741,18 @@
   .filtros-cuenta{display:grid;grid-template-columns:1fr 1fr;
     gap:10px;margin-top:12px}
   .panel-cuenta .filtro-cuenta label{margin-top:0}
-  .filtro-cuenta select{width:100%;min-height:48px;margin-top:6px;
+  .filtro-cuenta select,.filtro-cuenta input[type="search"]{
+    width:100%;min-height:48px;margin-top:6px;
     background:#1d1a16;color:var(--texto);
     border:1.5px solid var(--borde);border-radius:10px;
     padding:10px;font:inherit;font-size:.95rem;font-weight:700}
-  .filtro-cuenta select:focus-visible{outline:2px solid var(--acento);
-    outline-offset:2px}
+  .filtro-cuenta select:focus-visible,
+  .filtro-cuenta input[type="search"]:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .filtro-cuenta-accion{display:flex;align-items:flex-end}
+  .filtro-cuenta-accion button{width:100%;min-height:48px}
+  .tarjeta-tuning-creador b{color:var(--texto)}
+  .tarjeta-tuning-creador-falta{font-weight:700}
   .cuenta-conteo{margin-top:10px;color:var(--suave);
     font-size:.88rem;font-weight:800}
   .cuenta-conteo:empty{display:none}
@@ -2157,7 +2163,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         ajeno para guardarlo en tus T.U.N.I.N.G. prestados y
         editarlo desde ahí.</p>
       <input class="cuenta-buscador" id="buscadorPublicados" type="search"
-        placeholder="Buscar por nombre, personaje, traje o autor"
+        placeholder="Buscar por nombre, personaje o traje"
         aria-label="Buscar T.U.N.I.N.G. publicados">
       <div class="filtros-cuenta">
         <div class="filtro-cuenta">
@@ -2176,6 +2182,16 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="Tecnico">Técnico</option>
             <option value="Protector">Protector</option>
           </select>
+        </div>
+        <div class="filtro-cuenta">
+          <label for="buscadorCreadorPublicados">Creador</label>
+          <input id="buscadorCreadorPublicados" type="search"
+            placeholder="Buscar por creador" autocomplete="off"
+            aria-label="Buscar T.U.N.I.N.G. publicados por creador">
+        </div>
+        <div class="filtro-cuenta filtro-cuenta-accion">
+          <button id="btnRestablecerPublicados" type="button"
+            class="secundario">Restablecer filtros</button>
         </div>
       </div>
       <div class="cuenta-conteo" id="conteoPublicados"></div>
@@ -57127,6 +57143,27 @@ abrirMenuTrajes(null, null, true);
       fila.datos.prestadoDe && fila.datos.prestadoDe !== fila.id &&
       (!usuario || fila.usuario_id === usuario.id));
   }
+  // Creador de un publicado: el perfil de Discord ya cargado con
+  // la lista; si es propio y el perfil no vino, el de la sesión.
+  // Sin nombre no se inventa ninguno: la tarjeta lo dice discreto
+  // y el filtro por creador simplemente no lo encuentra.
+  function creadorPublicado(fila) {
+    var p = fila && fila.perfil ? fila.perfil : null;
+    var nombre = p && typeof p.nombre === "string"
+      ? p.nombre.trim() : "";
+    var avatar = p && typeof p.avatar_url === "string"
+      ? p.avatar_url : "";
+    if (!nombre && usuario && fila &&
+        fila.usuario_id === usuario.id) {
+      var meta = usuario.user_metadata || {};
+      nombre = String((perfil && perfil.nombre) || meta.full_name ||
+        meta.name || meta.user_name || "").trim();
+      if (!avatar)
+        avatar = (perfil && perfil.avatar_url) || meta.avatar_url ||
+          meta.picture || "";
+    }
+    return { nombre: nombre, avatar: avatar };
+  }
   function autorPrestado(fila) {
     return (fila && fila.datos &&
       typeof fila.datos.prestadoAutor === "string" &&
@@ -57951,20 +57988,28 @@ abrirMenuTrajes(null, null, true);
         "</div>";
     }
     var autor = "";
-    if (!esMio) {
-      var p = fila.perfil || {};
-      autor = '<div class="tarjeta-tuning-meta">por ' +
+    if (origen === "publicados") {
+      // El creador va en cada tarjeta publicada, también en la
+      // propia, justo debajo de personaje · set · traje.
+      var creador = creadorPublicado(fila);
+      autor = '<div class="tarjeta-tuning-meta ' +
+        'tarjeta-tuning-creador">por ' +
         '<span class="tarjeta-tuning-autor">' +
-        (p.avatar_url
-          ? '<img src="' + escapar(p.avatar_url) + '" alt="" ' +
+        (creador.avatar
+          ? '<img src="' + escapar(creador.avatar) + '" alt="" ' +
             'referrerpolicy="no-referrer">'
           : "") +
-        "<b>" + escapar(p.nombre || "Usuario de Discord") +
-        "</b></span></div>" +
-        '<div class="tarjeta-tuning-meta">' +
-        (yaPrestado
-          ? "En tus T.U.N.I.N.G. prestados"
-          : "Márcalo para guardarlo como prestado") + "</div>";
+        (creador.nombre
+          ? "<b>" + escapar(creador.nombre) + "</b>"
+          : '<span class="tarjeta-tuning-creador-falta">' +
+            "Creador no disponible</span>") +
+        "</span></div>" +
+        (!esMio
+          ? '<div class="tarjeta-tuning-meta">' +
+            (yaPrestado
+              ? "En tus T.U.N.I.N.G. prestados"
+              : "Márcalo para guardarlo como prestado") + "</div>"
+          : "");
     } else if (prestado) {
       autor = '<div class="tarjeta-tuning-meta">Prestado de ' +
         "<b>" + escapar(autorPrestado(fila)) + "</b></div>";
@@ -57998,11 +58043,11 @@ abrirMenuTrajes(null, null, true);
       "</div>" +
       '<div class="tarjeta-tuning-meta">' +
         escapar(metaArmado(fila.datos)) + "</div>" +
+      autor +
       (disponible && info.proximo
         ? '<div class="traje-global-lanzamiento">Próximamente' +
           (info.fecha ? " · " + escapar(info.fecha) : "") + "</div>"
         : "") +
-      autor +
       '<div class="tarjeta-tuning-meta">Editado el ' +
         escapar(fechaLegible(fila.actualizado_en)) + "</div>" +
       '<div class="tarjeta-tuning-acciones">' + acciones + "</div>" +
@@ -58069,6 +58114,15 @@ abrirMenuTrajes(null, null, true);
   function textoBusqueda(id) {
     return $(id).value.trim().toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  // Solo en Publicados: filtra por el nombre del creador con
+  // texto parcial, insensible a mayúsculas y acentos. Sin
+  // creador conocido no coincide con ningún texto escrito.
+  function coincideCreador(fila, texto) {
+    if (!texto) return true;
+    var nombre = creadorPublicado(fila).nombre.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return !!nombre && nombre.includes(texto);
   }
   // Orden como la colección completa: personaje agrupado en
   // orden del juego y traje dentro del personaje; desempate
@@ -58198,10 +58252,12 @@ abrirMenuTrajes(null, null, true);
   }
   function pintarPublicados() {
     var texto = textoBusqueda("buscadorPublicados");
+    var textoCreador = textoBusqueda("buscadorCreadorPublicados");
     var personajeId = $("filtroPersonajePublicados").value;
     var rol = $("filtroRolPublicados").value;
     var filas = ordenarComoColeccion(publicados.filter(function (f) {
-      return pasaFiltros(f, texto, false, personajeId, rol);
+      return pasaFiltros(f, texto, false, personajeId, rol) &&
+        coincideCreador(f, textoCreador);
     }));
     $("conteoPublicados").textContent = publicados.length
       ? "Mostrando " + filas.length + " de " + publicados.length +
@@ -58210,10 +58266,17 @@ abrirMenuTrajes(null, null, true);
     pintarLista("listaPublicados", filas, "publicados",
       publicados.length
         ? "Ningún T.U.N.I.N.G. publicado coincide con la " +
-          "búsqueda o los filtros elegidos."
+          "búsqueda, el creador o los filtros elegidos."
         : "<b>Todavía no hay T.U.N.I.N.G. publicados.</b><br>" +
           "Cuando alguien publique uno, aparecerá aquí. Si " +
           "vinculas Discord, puedes publicar el tuyo.");
+  }
+  function restablecerFiltrosPublicados() {
+    $("buscadorPublicados").value = "";
+    $("buscadorCreadorPublicados").value = "";
+    $("filtroPersonajePublicados").value = "";
+    $("filtroRolPublicados").value = "";
+    pintarPublicados();
   }
   function sincronizarFilaEnListas(fila) {
     var indiceMis = misTunings.findIndex(function (f) {
@@ -58928,6 +58991,10 @@ abrirMenuTrajes(null, null, true);
   });
   $("buscadorMis").addEventListener("input", pintarMis);
   $("buscadorPublicados").addEventListener("input", pintarPublicados);
+  $("buscadorCreadorPublicados")
+    .addEventListener("input", pintarPublicados);
+  $("btnRestablecerPublicados")
+    .addEventListener("click", restablecerFiltrosPublicados);
   document.querySelectorAll("[data-pestana-mis]")
     .forEach(function (boton) {
       boton.addEventListener("click", function () {
