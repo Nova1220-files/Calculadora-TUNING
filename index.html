@@ -1297,6 +1297,21 @@
   button.btn-borrar-tuning:hover{background:#75291f;color:#fff}
   button.btn-borrar-tuning svg{flex:none;width:19px;height:19px}
   .acciones-guardar button[hidden]{display:none !important}
+  /* Guardar/Publicar apagados hasta completar las 12 ranuras
+     (10 normales + 2 especiales): se nota que no se pueden tocar,
+     igual que Re-publicar sin cambios. Borrar/Quitar no se apaga
+     por armado incompleto. */
+  .acciones .acciones-guardar button:disabled{opacity:.42;
+    cursor:not-allowed;filter:grayscale(.45)}
+  .acciones .acciones-guardar button.btn-guardar-tuning:disabled:hover{
+    background:#5865f2}
+  .acciones .acciones-guardar button.btn-publicar-tuning:disabled:hover{
+    background:var(--ok)}
+  .acciones .acciones-guardar button.btn-borrar-tuning:disabled:hover{
+    background:#571f19}
+  button#btnGuardarActualDesdeMis:disabled{opacity:.42;
+    cursor:not-allowed;filter:grayscale(.45)}
+  button#btnGuardarActualDesdeMis:disabled:hover{background:#5865f2}
   @media(max-width:600px){
     /* En celular Guardar y Publicar van lado a lado */
     .acciones .acciones-guardar button{flex:1 1 140px;padding:10px 8px;
@@ -2095,9 +2110,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <span class="estado-compartir" id="estadoCompartir" role="status" aria-live="polite"></span>
         <span class="estado-guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
         <div class="acciones-guardar">
-          <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog">Guardar T.U.N.I.N.G.</button>
-          <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" hidden>Publicar</button>
-          <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" hidden>Guardar como nuevo</button>
+          <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog" aria-describedby="estadoGuardado" disabled title="Completa todas las ranuras para guardar: faltan 10 ranuras normales y 2 especiales (van 0/10 normales y 0/2 especiales).">Guardar T.U.N.I.N.G.</button>
+          <button id="btnPublicarTuning" type="button" class="btn-publicar-tuning" aria-describedby="estadoGuardado" disabled hidden>Publicar</button>
+          <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" aria-describedby="estadoGuardado" disabled hidden>Guardar como nuevo</button>
           <button id="btnBorrarTuning" type="button" class="btn-borrar-tuning" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span>Borrar T.U.N.I.N.G. guardado</span></button>
         </div>
         <button class="btn-compartir" data-compartir="tuning" type="button">Compartir T.U.N.I.N.G.</button>
@@ -2208,7 +2223,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         armado actual.</p>
       <div class="cuenta-acciones">
         <button id="btnGuardarActualDesdeMis" type="button"
-          class="btn-vincular-panel">Guardar el armado actual</button>
+          class="btn-vincular-panel" aria-describedby="estadoGuardarActualMis"
+          disabled>Guardar el armado actual</button>
+        <span class="estado-guardado" id="estadoGuardarActualMis"
+          role="status" aria-live="polite"></span>
       </div>
       <div class="pestanas-guardados" role="group"
         aria-label="Mostrar guardados">
@@ -57719,6 +57737,46 @@ abrirMenuTrajes(null, null, true);
     return textoCanonico(datosActuales()) !==
       textoCanonico(tuningCargado.datosGuardados);
   }
+  // Regla de guardado: no se guarda ni se publica hasta llenar
+  // TODAS las ranuras, 10 normales + 2 especiales. Aplica a
+  // nuevo, guardar cambios, guardar como nuevo, prestado editado
+  // y publicar/re-publicar. Borrar, quitar de prestados,
+  // despublicar y «Limpiar» nunca se bloquean por incompleto.
+  function conteoRanuras(datos) {
+    function llenas(lista, total) {
+      if (!Array.isArray(lista)) return 0;
+      return Math.min(total, lista.filter(function (entrada) {
+        return !!(entrada &&
+          typeof entrada.memoria === "string" && entrada.memoria);
+      }).length);
+    }
+    var normales = llenas(datos && datos.normales, 10);
+    var especiales = llenas(datos && datos.especiales, 2);
+    return { normales: normales, especiales: especiales,
+      faltanNormales: 10 - normales,
+      faltanEspeciales: 2 - especiales,
+      completo: normales === 10 && especiales === 2 };
+  }
+  function textoFaltanRanuras(conteo, accion) {
+    var partes = [];
+    if (conteo.faltanNormales)
+      partes.push(conteo.faltanNormales +
+        (conteo.faltanNormales === 1
+          ? " ranura normal" : " ranuras normales"));
+    if (conteo.faltanEspeciales)
+      partes.push(conteo.faltanEspeciales +
+        (conteo.faltanEspeciales === 1
+          ? " especial" : " especiales"));
+    return "Completa todas las ranuras para " +
+      (accion || "guardar") + ": faltan " + partes.join(" y ") +
+      " (van " + conteo.normales + "/10 normales y " +
+      conteo.especiales + "/2 especiales).";
+  }
+  function avisoRanurasIncompletas(conteo, accion) {
+    mostrarAviso("<b>Armado incompleto.</b> " +
+      escapar(textoFaltanRanuras(conteo, accion)));
+    actualizarBotonesGuardar();
+  }
   // Identidad para anti-duplicados publicados: mismo aspecto
   // (trajeId, aunque cambie el set de dones) y los DOS especiales
   // elegidos, sin importar en qué ranura especial quedó cada uno
@@ -57972,15 +58030,43 @@ abrirMenuTrajes(null, null, true);
     var btnPublicar = $("btnPublicarTuning");
     var btnNuevo = $("btnGuardarComoNuevo");
     var btnBorrar = $("btnBorrarTuning");
+    var btnDesdeMis = $("btnGuardarActualDesdeMis");
+    var estadoDesdeMis = $("estadoGuardarActualMis");
     var estado = $("estadoGuardado");
     if (!btn) return;
     var ocupado = guardando || publicando || borrandoGuardado ||
       marcandoPrestado;
+    // Sin las 12 ranuras llenas, guardar/publicar quedan
+    // apagados (disabled) con title/aria y el texto de estado
+    // junto a los botones dice cuántas faltan. El botón
+    // principal cuando es Borrar/Quitar NO se apaga por esto.
+    var conteo = conteoRanuras(datosActuales());
+    var completo = conteo.completo;
+    var textoIncompleto = completo ? ""
+      : textoFaltanRanuras(conteo, "guardar o publicar");
+    var btnEsBorrar = false;
     btn.disabled = ocupado;
-    if (btnNuevo) btnNuevo.disabled = ocupado;
-    if (btnBorrar) btnBorrar.disabled = ocupado;
-    if (btnPublicar) btnPublicar.disabled = ocupado;
+    if (btnNuevo) {
+      btnNuevo.disabled = ocupado || !completo;
+      if (completo) btnNuevo.removeAttribute("title");
+      else btnNuevo.title =
+        textoFaltanRanuras(conteo, "guardar como nuevo");
+    }
+    if (btnBorrar) {
+      btnBorrar.disabled = ocupado;
+      btnBorrar.removeAttribute("title");
+    }
+    if (btnPublicar) btnPublicar.disabled = ocupado || !completo;
+    if (btnDesdeMis) {
+      btnDesdeMis.disabled = ocupado || !completo;
+      if (completo) btnDesdeMis.removeAttribute("title");
+      else btnDesdeMis.title =
+        textoFaltanRanuras(conteo, "guardar");
+    }
+    if (estadoDesdeMis)
+      estadoDesdeMis.textContent = completo ? "" : textoIncompleto;
     function botonBorrarGuardado() {
+      btnEsBorrar = true;
       btn.className = "btn-borrar-tuning";
       btn.innerHTML = ICONO_BORRAR +
         "<span>Borrar T.U.N.I.N.G. guardado</span>";
@@ -57989,7 +58075,8 @@ abrirMenuTrajes(null, null, true);
         "Borrar el T.U.N.I.N.G. guardado «" +
         tuningCargado.nombre + "»");
     }
-    function botonQuitarPrestado(destino) {
+    function botonQuitarPrestado(destino, esPrincipal) {
+      if (esPrincipal) btnEsBorrar = true;
       destino.className = "btn-borrar-tuning";
       destino.innerHTML = ICONO_MARCADOR +
         "<span>Quitar de prestados</span>";
@@ -58005,7 +58092,8 @@ abrirMenuTrajes(null, null, true);
       if (prestado) {
         // Prestado: sin publicar ni duplicar. Sin cambios, el
         // botón principal quita de prestados; con cambios,
-        // guardar lo pasa a «Mis T.U.N.I.N.G.» privado.
+        // guardar lo pasa a «Mis T.U.N.I.N.G.» privado, solo
+        // con las 12 ranuras llenas.
         btnPublicar.hidden = true;
         btnPublicar.removeAttribute("title");
         if (cambios) {
@@ -58018,11 +58106,13 @@ abrirMenuTrajes(null, null, true);
           estado.textContent = "Prestado: «" + tuningCargado.nombre +
             "»" + (tuningCargado.autor
               ? " de " + tuningCargado.autor : "") +
-            " · Cambios sin guardar. Al guardar pasará a " +
-            "«Mis T.U.N.I.N.G.» como privado y dejará de ser " +
-            "prestado; el original no se toca.";
+            " · Cambios sin guardar." + (completo
+              ? " Al guardar pasará a «Mis T.U.N.I.N.G.» como " +
+                "privado y dejará de ser prestado; el original " +
+                "no se toca."
+              : "");
         } else {
-          botonQuitarPrestado(btn);
+          botonQuitarPrestado(btn, true);
           btnBorrar.hidden = true;
           estado.textContent = "Prestado: «" + tuningCargado.nombre +
             "»" + (tuningCargado.autor
@@ -58033,14 +58123,15 @@ abrirMenuTrajes(null, null, true);
         }
       } else if (tuningCargado.publico) {
         // Publicado propio: «Re-publicar» siempre visible,
-        // apagado sin cambios y activo al editar; al tocarlo
-        // revisa duplicados otra vez y guarda manteniéndolo
-        // público.
+        // apagado sin cambios y también si el armado quedó
+        // incompleto, aunque haya cambios.
         btnPublicar.hidden = !usuario;
         btnPublicar.textContent = publicando
           ? "Re-publicando…" : "Re-publicar";
-        btnPublicar.disabled = ocupado || !cambios;
-        btnPublicar.title = cambios
+        btnPublicar.disabled = ocupado || !cambios || !completo;
+        btnPublicar.title = !completo
+          ? textoFaltanRanuras(conteo, "re-publicar")
+          : cambios
           ? "Revisa que no se repita y guarda los cambios " +
             "manteniéndolo público"
           : "Haz un cambio en el armado para activar " +
@@ -58056,9 +58147,10 @@ abrirMenuTrajes(null, null, true);
           btnBorrar.removeAttribute("aria-label");
           btnBorrar.hidden = false;
           estado.textContent = "Editando «" + tuningCargado.nombre +
-            "» · Público · Cambios sin guardar. Toca " +
-            "«Re-publicar» para revisar que no se repita y " +
-            "guardarlos manteniéndolo público.";
+            "» · Público · Cambios sin guardar." + (completo
+              ? " Toca «Re-publicar» para revisar que no se " +
+                "repita y guardarlos manteniéndolo público."
+              : "");
         } else {
           botonBorrarGuardado();
           btnBorrar.hidden = true;
@@ -58067,11 +58159,16 @@ abrirMenuTrajes(null, null, true);
             "armado para activar «Re-publicar».";
         }
       } else {
-        // Privado: Publicar solo con el guardado ya al día.
+        // Privado: Publicar solo con el guardado ya al día y
+        // completo; si el guardado quedó incompleto, Publicar
+        // se ve apagado y el estado dice qué falta.
         btnPublicar.hidden = cambios || !usuario;
         btnPublicar.textContent = publicando
           ? "Publicando…" : "Publicar";
-        btnPublicar.removeAttribute("title");
+        btnPublicar.disabled = ocupado || !completo;
+        if (completo) btnPublicar.removeAttribute("title");
+        else btnPublicar.title =
+          textoFaltanRanuras(conteo, "publicar");
         if (cambios) {
           btn.className = "btn-guardar-tuning";
           btn.textContent = "Guardar cambios";
@@ -58089,7 +58186,9 @@ abrirMenuTrajes(null, null, true);
           botonBorrarGuardado();
           btnBorrar.hidden = true;
           estado.textContent = "Editando «" + tuningCargado.nombre +
-            "» · Privado · Guardado. Ya puedes publicarlo.";
+            "» · Privado · Guardado." + (completo
+              ? " Ya puedes publicarlo."
+              : " Completa las ranuras para poder publicarlo.");
         }
       }
     } else if (tuningCargado && !tuningCargado.propio) {
@@ -58127,6 +58226,25 @@ abrirMenuTrajes(null, null, true);
       btnNuevo.hidden = true;
       btnBorrar.hidden = true;
       estado.textContent = "";
+    }
+    // Apagado final del botón principal: solo si su acción es
+    // guardar (nuevo/cambios/prestado editado). Borrar/Quitar y
+    // la copia ajena conservan su estado de arriba.
+    var esCopiaAjena = !!(tuningCargado && !tuningCargado.propio);
+    if (!btnEsBorrar && !esCopiaAjena) {
+      btn.disabled = ocupado || !completo;
+      if (completo) btn.removeAttribute("title");
+      else btn.title = textoFaltanRanuras(conteo, "guardar");
+    } else {
+      btn.removeAttribute("title");
+      if (btnEsBorrar) btn.disabled = ocupado;
+    }
+    // Texto de estado visible junto a los botones: qué falta
+    // para poder guardar o publicar.
+    if (!completo) {
+      estado.textContent = estado.textContent
+        ? estado.textContent + " " + textoIncompleto
+        : textoIncompleto + " «Limpiar» sigue disponible.";
     }
   }
   window.__armadoCambio = actualizarBotonesGuardar;
@@ -58592,14 +58710,25 @@ abrirMenuTrajes(null, null, true);
     var bloqueEtiqueta = origen === "publicados"
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
+    // Duplicar y publicar desde la lista también exigen las
+    // 12 ranuras llenas; despublicar y borrar nunca se apagan.
+    var conteoFila = conteoRanuras(fila.datos);
     var acciones = prestado
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
         '<button type="button" class="peligro" data-accion="quitar-prestado">Quitar de prestados</button>'
       : esMio
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
         '<button type="button" class="secundario" data-accion="editar">Editar nombre/visibilidad</button>' +
-        '<button type="button" class="secundario" data-accion="duplicar">Duplicar</button>' +
-        '<button type="button" class="secundario" data-accion="publicar">' +
+        '<button type="button" class="secundario" data-accion="duplicar"' +
+          (conteoFila.completo ? ""
+            : ' disabled title="' + escapar(textoFaltanRanuras(
+                conteoFila, "duplicar")) + '"') +
+          ">Duplicar</button>" +
+        '<button type="button" class="secundario" data-accion="publicar"' +
+          (!fila.publico && !conteoFila.completo
+            ? ' disabled title="' + escapar(textoFaltanRanuras(
+                conteoFila, "publicar")) + '"'
+            : "") + ">" +
           (fila.publico ? "Despublicar" : "Publicar") + "</button>" +
         '<button type="button" class="peligro" data-accion="borrar">Borrar</button>'
       : '<button type="button" data-accion="cargar">Cargar copia</button>';
@@ -59060,6 +59189,17 @@ abrirMenuTrajes(null, null, true);
   }
   $("nombreTuning").addEventListener("input", actualizarContadorNombre);
   $("btnPublicoTuning").addEventListener("click", function () {
+    // Pasar a público desde editar nombre/visibilidad exige el
+    // armado guardado completo; despublicar siempre se puede.
+    if (!publicoElegido && modoGuardar === "editar-meta" &&
+        !publicoOriginalEditarMeta) {
+      var conteoMeta = conteoRanuras(datosEditarMeta);
+      if (!conteoMeta.completo) {
+        mostrarEstadoPanel("estadoGuardar",
+          textoFaltanRanuras(conteoMeta, "publicar"), "error");
+        return;
+      }
+    }
     fijarPublico(!publicoElegido);
   });
   // Pestañita de etiqueta de personaje al guardar: si la
@@ -59159,6 +59299,22 @@ abrirMenuTrajes(null, null, true);
   }
   function abrirGuardar(modo, opciones, boton) {
     opciones = opciones || {};
+    // Ninguna ruta abre el formulario de guardado con el armado
+    // incompleto (nuevo, cambios, como nuevo, prestado editado).
+    // Editar nombre/visibilidad no toca el armado y sí abre;
+    // publicar desde ahí se guarda en el envío del formulario.
+    if (modo !== "editar-meta") {
+      var datosGuardar = datosActuales();
+      var conteoGuardar = conteoRanuras(datosGuardar);
+      if (!conteoGuardar.completo) {
+        if (!datosGuardar)
+          mostrarAviso("<b>Primero elige personaje y traje.</b> " +
+            escapar(textoFaltanRanuras(conteoGuardar, "guardar")));
+        else avisoRanurasIncompletas(conteoGuardar, "guardar");
+        if (vistaApartado) window.scrollTo(0, 0);
+        return;
+      }
+    }
     if (!usuario) {
       intencionGuardarTrasVincular = true;
       mostrarEstadoPanel("estadoVincularPanel",
@@ -59245,6 +59401,11 @@ abrirMenuTrajes(null, null, true);
         "«Mis T.U.N.I.N.G.».");
       return;
     }
+    var conteoPedir = conteoRanuras(datosActuales());
+    if (!conteoPedir.completo) {
+      avisoRanurasIncompletas(conteoPedir, "guardar");
+      return;
+    }
     if (tuningCargado && tuningCargado.propio) {
       abrirGuardar("cambios", {
         nombre: tuningCargado.nombre,
@@ -59265,9 +59426,28 @@ abrirMenuTrajes(null, null, true);
     var republicar = !!tuningCargado.publico;
     // Privado limpio: Publicar. Público con cambios:
     // Re-publicar (apagado sin cambios). Privado con cambios
-    // no se publica hasta guardar, como ya estaba.
-    if (republicar && !hayCambiosSinGuardar()) return;
-    if (!republicar && hayCambiosSinGuardar()) return;
+    // no se publica hasta guardar, como ya estaba. Y nunca se
+    // publica ni re-publica un armado incompleto.
+    var conteoPublicar = conteoRanuras(republicar
+      ? datosActuales()
+      : (tuningCargado.datosGuardados || datosActuales()));
+    if (!conteoPublicar.completo) {
+      avisoRanurasIncompletas(conteoPublicar,
+        republicar ? "re-publicar" : "publicar");
+      return;
+    }
+    if (republicar && !hayCambiosSinGuardar()) {
+      mostrarAviso("<b>Sin cambios.</b> Haz un cambio en el " +
+        "armado para activar «Re-publicar».");
+      actualizarBotonesGuardar();
+      return;
+    }
+    if (!republicar && hayCambiosSinGuardar()) {
+      mostrarAviso("<b>Guarda primero los cambios.</b> Con el " +
+        "guardado al día podrás publicarlo.");
+      actualizarBotonesGuardar();
+      return;
+    }
     publicando = true;
     actualizarBotonesGuardar();
     try {
@@ -59347,6 +59527,26 @@ abrirMenuTrajes(null, null, true);
   $("formGuardarTuning").addEventListener("submit", async function (e) {
     e.preventDefault();
     if (guardando || !cliente || !usuario) return;
+    // Última guarda antes de escribir en la base: guardar el
+    // armado (nuevo/cambios) exige las 12 ranuras; publicar
+    // desde editar-meta exige completo el armado guardado.
+    if (modoGuardar !== "editar-meta") {
+      var conteoEnvio = conteoRanuras(datosActuales());
+      if (!conteoEnvio.completo) {
+        mostrarEstadoPanel("estadoGuardar",
+          textoFaltanRanuras(conteoEnvio, "guardar"), "error");
+        actualizarBotonesGuardar();
+        return;
+      }
+    } else if (publicoElegido && !publicoOriginalEditarMeta) {
+      var conteoEnvioMeta = conteoRanuras(datosEditarMeta);
+      if (!conteoEnvioMeta.completo) {
+        mostrarEstadoPanel("estadoGuardar",
+          textoFaltanRanuras(conteoEnvioMeta, "publicar"),
+          "error");
+        return;
+      }
+    }
     var nombre = $("nombreTuning").value.trim();
     if (nombre.length < 1 || nombre.length > 80) {
       mostrarEstadoPanel("estadoGuardar",
@@ -59742,6 +59942,20 @@ abrirMenuTrajes(null, null, true);
         "«Mis T.U.N.I.N.G.».", "error");
       return;
     }
+    if (accion === "duplicar" &&
+        !conteoRanuras(fila.datos).completo) {
+      mostrarEstadoPanel(estadoId,
+        textoFaltanRanuras(conteoRanuras(fila.datos),
+          "duplicar"), "error");
+      return;
+    }
+    if (accion === "publicar" && !fila.publico &&
+        !conteoRanuras(fila.datos).completo) {
+      mostrarEstadoPanel(estadoId,
+        textoFaltanRanuras(conteoRanuras(fila.datos),
+          "publicar"), "error");
+      return;
+    }
     boton.disabled = true;
     try {
       if (accion === "editar") {
@@ -60050,6 +60264,8 @@ abrirMenuTrajes(null, null, true);
     clavePublicacion: clavePublicacion,
     esDuplicadoPublicado: esDuplicadoPublicado,
     hayCambiosSinGuardar: hayCambiosSinGuardar,
+    conteoRanuras: conteoRanuras,
+    textoFaltanRanuras: textoFaltanRanuras,
     tuningCargado: function () { return tuningCargado; },
     actualizarBotonesGuardar: actualizarBotonesGuardar,
     esPrestado: esPrestado,
