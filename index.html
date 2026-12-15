@@ -538,8 +538,6 @@
      la placa sin pasar de 120px, para no ampliarlo y perder nitidez. */
   .ficha-img.con-especial img{width:96%;height:96%;
     max-width:120px;max-height:120px}
-  /* Especial sin icono oficial publicado (Momo Agresora): sus
-     iniciales en la placa octagonal, como antes */
   /* Ficha de quitar dato: recuadro apagado en el selector normal;
      en el especial, la misma placa octagonal con interior apagado */
   .ficha.vacia .ficha-img{background:#1d1a16;color:var(--suave);
@@ -1222,7 +1220,12 @@
     letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
   .especial-total .nombre{margin-top:9px;font-size:1.02rem;font-weight:900;
     line-height:1.25}
-  /* Iniciales de la especial sin icono oficial (Momo Agresora) */
+  /* Icono especial junto al nombre en totales, en su placa
+     octagonal con marco dorado; sin icono, iniciales */
+  .icono-especial-total{display:inline-grid;place-items:center;
+    width:38px;height:38px;margin-right:9px;vertical-align:middle;
+    background:var(--acento);clip-path:var(--octo)}
+  .icono-especial-total img{width:92%;height:92%}
   .iniciales-especial{display:inline-grid;place-items:center;
     width:36px;height:36px;margin-right:9px;vertical-align:middle;
     background:var(--rol);color:var(--sobre-rol,#fff);
@@ -1305,9 +1308,9 @@
      o recargar el enlace (el script junto a <body> pone la clase
      antes de pintar la calculadora) y al volver con «Inicio» desde
      la principal. Pasar como invitado no se guarda: ninguna visita
-     nueva se salta la previa. La vinculación aún no tiene servidor
-     detrás: el botón muestra el estado «en preparación», sin
-     simular un inicio de sesión. */
+     nueva se salta la previa. Vincular Discord usa OAuth real
+     con Supabase; con sesión, la previa ofrece entrar directo
+     con el perfil vinculado. */
   .previa{display:none}
   html.con-previa main,html.con-previa footer,
   html.con-previa .barra-movil{display:none}
@@ -1368,8 +1371,9 @@
   /* Como invitado se ven «Reportar error» arriba a la izquierda y
      «Ver Tunings publicados» y «Vincular Discord» a la derecha,
      sin tarjeta: la principal empieza con «Elegir personaje» y el
-     catálogo. El perfil y «Mis Tunings» quedan ocultos hasta que
-     exista sesión vinculada; entonces aparecen junto a Vincular.
+     catálogo. El perfil, «Mis T.U.N.I.N.G.» y cerrar sesión
+     quedan ocultos hasta que exista sesión vinculada; entonces
+     aparecen y «Vincular Discord» se oculta.
      Reportar también queda en la previa y al pie, con Inicio y
      Comunidad. */
   .barra-cuenta{display:flex;align-items:center;
@@ -1503,6 +1507,106 @@
     .panel-ayuda{padding:17px 15px}
     .panel-ayuda-acciones button{flex:1 1 100%}
   }
+
+  /* ---------- Cuenta Discord y T.U.N.I.N.G. guardados ---------- */
+  /* Sesión real con Supabase: perfil con avatar de Discord,
+     «Mis T.U.N.I.N.G.» solo vinculado, publicados para todos y
+     guardar el armado actual desde los totales. */
+  .cuenta-perfil .cuenta-avatar{overflow:hidden}
+  .cuenta-perfil .cuenta-avatar img{width:100%;height:100%;
+    object-fit:cover;display:block}
+  .cuenta-nombre{max-width:180px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  button.btn-cerrar-sesion{background:var(--panel2);color:var(--texto);
+    border-color:var(--borde)}
+  button.btn-cerrar-sesion:hover{border-color:var(--mal);color:var(--mal)}
+  button.btn-guardar-tuning{background:#5865f2;color:#fff;
+    border-color:rgba(0,0,0,.45);flex:1 1 230px}
+  button.btn-guardar-tuning:hover{background:#4752c4}
+  .acciones .btn-guardar-nuevo{flex:1 1 200px}
+  .estado-guardado{flex:1 1 100%;color:var(--suave);font-size:.9rem;
+    font-weight:800;line-height:1.45}
+  .estado-guardado:empty{display:none}
+  .panel-cuenta{max-width:660px}
+  .panel-cuenta .cuenta-buscador{width:100%;min-height:48px;margin-top:14px;
+    background:#1d1a16;color:var(--texto);border:1.5px solid var(--borde);
+    border-radius:10px;padding:10px 12px;font:inherit;font-size:.95rem;
+    font-weight:700}
+  .panel-cuenta .cuenta-buscador:focus-visible{outline:2px solid var(--acento);
+    outline-offset:2px}
+  .cuenta-estado{margin-top:14px;padding:11px 12px;
+    border:1.5px solid var(--borde);border-radius:10px;background:#1d1a16;
+    color:var(--suave);font-size:.92rem;font-weight:800;line-height:1.5;
+    overflow-wrap:anywhere}
+  .cuenta-estado.exito{border-color:var(--ok);color:var(--ok)}
+  .cuenta-estado.error{border-color:var(--mal);color:var(--mal)}
+  .cuenta-vacio{margin-top:14px;padding:18px 14px;text-align:center;
+    border:1.5px dashed var(--borde);border-radius:12px;color:var(--suave);
+    font-size:.95rem;font-weight:700;line-height:1.55}
+  .cuenta-vacio b{color:var(--texto)}
+  .lista-tunings{display:grid;gap:10px;margin-top:14px}
+  .tarjeta-tuning{background:var(--panel2);border:1.5px solid var(--borde);
+    border-radius:12px;padding:13px 14px}
+  .tarjeta-tuning-cabecera{display:flex;align-items:flex-start;gap:10px;
+    flex-wrap:wrap}
+  .tarjeta-tuning-nombre{flex:1 1 200px;min-width:0;font-size:1.02rem;
+    font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+  .insignia-visibilidad{flex:none;padding:3px 10px;border-radius:999px;
+    border:1.5px solid var(--borde);color:var(--suave);font-size:.76rem;
+    font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+  .insignia-visibilidad.publico{border-color:var(--ok);color:var(--ok)}
+  .tarjeta-tuning-meta{margin-top:5px;color:var(--suave);font-size:.88rem;
+    font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  .tarjeta-tuning-autor{display:inline-flex;align-items:center;gap:7px;
+    vertical-align:middle}
+  .tarjeta-tuning-autor img{width:22px;height:22px;border-radius:50%;
+    object-fit:cover;border:1.5px solid var(--borde)}
+  .tarjeta-tuning-acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .tarjeta-tuning-acciones button{flex:1 1 120px;min-height:44px;
+    padding:8px 12px;font-size:.9rem}
+  .tarjeta-tuning-acciones button.peligro{background:var(--panel);
+    color:var(--mal);border-color:var(--borde)}
+  .tarjeta-tuning-acciones button.peligro:hover{border-color:var(--mal)}
+  .tarjeta-tuning-acciones button:disabled{opacity:.55;cursor:not-allowed}
+  .confirmar-borrado{margin-top:11px;padding:11px 12px;border-radius:10px;
+    border:1.5px solid var(--mal);background:#2a1713;color:#f3d9d2;
+    font-size:.92rem;font-weight:800;line-height:1.5}
+  .confirmar-borrado .tarjeta-tuning-acciones{margin-top:9px}
+  .panel-cuenta label{display:block;margin-top:16px;font-weight:900;
+    font-size:.92rem}
+  .panel-cuenta input[type="text"]{width:100%;min-height:50px;margin-top:7px;
+    background:#1d1a16;color:var(--texto);border:1.5px solid var(--borde);
+    border-radius:10px;padding:10px 12px;font:inherit;font-size:.98rem;
+    font-weight:700}
+  .panel-cuenta input[type="text"]:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .panel-cuenta input[type="text"][aria-invalid="true"]{border-color:var(--mal)}
+  button.opcion-publico{display:flex;align-items:center;gap:12px;width:100%;
+    margin-top:14px;padding:12px 14px;background:var(--panel2);
+    color:var(--texto);border-color:var(--borde);border-radius:12px;
+    text-align:left}
+  button.opcion-publico[aria-pressed="true"]{border-color:var(--ok)}
+  button.opcion-publico[aria-pressed="true"] .interruptor-pista{
+    background:color-mix(in srgb,var(--ok) 40%,#100d0a)}
+  button.opcion-publico[aria-pressed="true"] .interruptor-bola{
+    background:var(--ok)}
+  .opcion-publico .opcion-publico-texto{flex:1;min-width:0}
+  .opcion-publico .opcion-publico-titulo{display:block;font-size:.98rem;
+    font-weight:900;line-height:1.3}
+  .opcion-publico .opcion-publico-detalle{display:block;margin-top:3px;
+    color:var(--suave);font-size:.87rem;font-weight:700;line-height:1.45}
+  .opcion-publico .interruptor-pista{flex:none}
+  .cuenta-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .cuenta-acciones button{flex:1 1 180px;min-height:50px}
+  .cuenta-acciones button:disabled{opacity:.55;cursor:not-allowed}
+  button.btn-vincular-panel{background:#5865f2;color:#fff;
+    border-color:rgba(0,0,0,.45)}
+  button.btn-vincular-panel:hover{background:#4752c4}
+  @media(max-width:520px){
+    .tarjeta-tuning-acciones button{flex:1 1 100px}
+    .cuenta-acciones button{flex:1 1 100%}
+    .cuenta-nombre{max-width:110px}
+  }
 </style>
 </head>
 <body>
@@ -1547,9 +1651,8 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </button>
       </div>
       <div class="previa-estado" id="estadoVinculacion" hidden>
-        <h2>Vinculación en preparación</h2>
-        <p>Todavía no se puede vincular Discord ni guardar T.U.N.I.N.G.
-          Mientras tanto, entra como invitado y usa la calculadora completa.</p>
+        <h2 id="tituloEstadoVinculacion">Vinculación</h2>
+        <p id="textoEstadoVinculacion"></p>
         <button id="btnSeguirInvitado" type="button">Seguir como invitado</button>
       </div>
       <div class="acciones-comunidad previa-comunidad"
@@ -1584,26 +1687,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     </button>
     <div class="barra-cuenta-derecha">
     <span class="cuenta-perfil" data-solo-vinculado hidden>
-      <span class="cuenta-avatar" aria-hidden="true">
+      <span class="cuenta-avatar" id="cuentaAvatar" aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
       </span>
-      <span class="cuenta-nombre">Perfil</span>
+      <span class="cuenta-nombre" id="cuentaNombre">Perfil</span>
     </span>
     <button id="btnMisTunings" type="button" class="btn-mis-tunings"
-      data-solo-vinculado hidden
-      aria-expanded="false" aria-controls="avisoCuenta">
+      data-solo-vinculado hidden aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21Z"/></svg>
       Mis T.U.N.I.N.G.
     </button>
     <button id="btnVerPublicados" type="button" class="btn-ver-publicados"
-      data-accion-comunidad="publicados" aria-haspopup="dialog">
+      aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
       Ver T.U.N.I.N.G. publicados
     </button>
-    <button id="btnVincularPrincipal" type="button" class="btn-vincular-discord"
-      aria-expanded="false" aria-controls="avisoCuenta">
+    <button id="btnVincularPrincipal" type="button" class="btn-vincular-discord">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       Vincular Discord
+    </button>
+    <button id="btnCerrarSesion" type="button" class="btn-cerrar-sesion"
+      data-solo-vinculado hidden>
+      Cerrar sesión
     </button>
     </div>
   </div>
@@ -1711,6 +1816,9 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     <div class="totales-pie">
       <div class="acciones">
         <span class="estado-compartir" id="estadoCompartir" role="status" aria-live="polite"></span>
+        <span class="estado-guardado" id="estadoGuardado" role="status" aria-live="polite"></span>
+        <button id="btnGuardarTuning" type="button" class="btn-guardar-tuning" aria-haspopup="dialog">Guardar T.U.N.I.N.G.</button>
+        <button id="btnGuardarComoNuevo" type="button" class="secundario btn-guardar-nuevo" aria-haspopup="dialog" hidden>Guardar como nuevo</button>
         <button class="btn-compartir" data-compartir="tuning" type="button">Compartir T.U.N.I.N.G.</button>
         <button class="btn-compartir" data-compartir="estadisticas" type="button">Compartir estadísticas del traje</button>
         <button class="btn-compartir" data-compartir="completo" type="button">Compartir T.U.N.I.N.G. + estadísticas</button>
@@ -1763,7 +1871,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     aria-modal="true" aria-labelledby="tituloPanelAyuda">
     <div class="panel-ayuda-cabecera">
       <div>
-        <span class="panel-ayuda-estado" id="estadoPanelAyuda">En preparación</span>
+        <span class="panel-ayuda-estado" id="estadoPanelAyuda">Canal de reportes</span>
         <h2 id="tituloPanelAyuda">Reportar error</h2>
       </div>
       <button id="btnCerrarPanelAyuda" type="button"
@@ -1795,12 +1903,91 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </div>
       </form>
     </div>
-    <div id="panelPublicados" hidden>
-      <p>Los T.U.N.I.N.G. publicados están <b>en preparación</b>: todavía
-        no hay cuentas ni publicaciones. Cuando existan, aquí podrás
-        ver los T.U.N.I.N.G. que otros compartan.</p>
-      <button id="btnEntendidoPublicados" type="button"
-        class="btn-entendido-comunidad">Entendido</button>
+  </section>
+</div>
+
+<div class="panel-ayuda-fondo" id="panelCuentaFondo" hidden>
+  <section class="panel-ayuda panel-cuenta" id="panelCuenta" role="dialog"
+    aria-modal="true" aria-labelledby="tituloPanelCuenta">
+    <div class="panel-ayuda-cabecera">
+      <div>
+        <span class="panel-ayuda-estado" id="estadoPanelCuenta">Cuenta</span>
+        <h2 id="tituloPanelCuenta">Mis T.U.N.I.N.G.</h2>
+      </div>
+      <button id="btnCerrarPanelCuenta" type="button"
+        class="btn-cerrar-panel" aria-label="Cerrar panel">×</button>
+    </div>
+
+    <div id="vistaMisTunings" hidden>
+      <p>Tus armados guardados en tu cuenta de Discord. Carga uno
+        para seguir editándolo, o guarda el armado actual.</p>
+      <div class="cuenta-acciones">
+        <button id="btnGuardarActualDesdeMis" type="button"
+          class="btn-vincular-panel">Guardar el armado actual</button>
+      </div>
+      <input class="cuenta-buscador" id="buscadorMis" type="search"
+        placeholder="Buscar por nombre, personaje o traje"
+        aria-label="Buscar en mis T.U.N.I.N.G.">
+      <div class="cuenta-estado" id="estadoMis" role="status"
+        aria-live="polite" hidden></div>
+      <div class="lista-tunings" id="listaMis"></div>
+    </div>
+
+    <div id="vistaPublicados" hidden>
+      <p>Armados que otros usuarios publicaron. Puedes cargarlos
+        como copia sin cuenta; si vinculas Discord, también
+        guardarlos como tuyos.</p>
+      <input class="cuenta-buscador" id="buscadorPublicados" type="search"
+        placeholder="Buscar por nombre, personaje, traje o autor"
+        aria-label="Buscar T.U.N.I.N.G. publicados">
+      <div class="cuenta-estado" id="estadoPublicados" role="status"
+        aria-live="polite" hidden></div>
+      <div class="lista-tunings" id="listaPublicados"></div>
+    </div>
+
+    <div id="vistaGuardar" hidden>
+      <p id="textoGuardar">Ponle nombre a tu armado.</p>
+      <form id="formGuardarTuning" novalidate>
+        <label for="nombreTuning">Nombre del T.U.N.I.N.G.</label>
+        <input id="nombreTuning" name="nombre" type="text"
+          maxlength="80" autocomplete="off"
+          aria-describedby="ayudaNombreTuning estadoGuardar"
+          aria-invalid="false"
+          placeholder="Ej.: Tanque para ranked">
+        <div class="reporte-meta">
+          <span id="ayudaNombreTuning">Entre 1 y 80 caracteres.</span>
+          <span class="reporte-contador" id="contadorNombreTuning">0 / 80</span>
+        </div>
+        <button id="btnPublicoTuning" type="button"
+          class="interruptor opcion-publico" aria-pressed="false">
+          <span class="opcion-publico-texto">
+            <span class="opcion-publico-titulo">Publicar para todos</span>
+            <span class="opcion-publico-detalle" id="detallePublicoTuning">Privado: solo tú lo ves en «Mis T.U.N.I.N.G.».</span>
+          </span>
+          <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span>
+        </button>
+        <div class="cuenta-estado" id="estadoGuardar" role="status"
+          aria-live="polite" hidden></div>
+        <div class="cuenta-acciones">
+          <button id="btnCancelarGuardar" type="button"
+            class="secundario">Cancelar</button>
+          <button id="btnConfirmarGuardar" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="vistaVincular" hidden>
+      <p>Para guardar T.U.N.I.N.G. y verlos desde otros
+        dispositivos, vincula tu cuenta de <b>Discord</b>. Tu
+        armado actual se conserva al volver.</p>
+      <div class="cuenta-estado" id="estadoVincularPanel" role="status"
+        aria-live="polite" hidden></div>
+      <div class="cuenta-acciones">
+        <button id="btnCancelarVincular" type="button"
+          class="secundario">Seguir como invitado</button>
+        <button id="btnVincularDesdePanel" type="button"
+          class="btn-vincular-panel">Vincular Discord</button>
+      </div>
     </div>
   </section>
 </div>
@@ -1926,12 +2113,12 @@ const ESTADISTICAS = {
 // assets/especiales/... (clave en el atlas; PNG transparente
 // nativo de 128×128); se muestra
 // solo en el tuning especial ★ (ranura ocupada y selector). La Momo
-// Agresora (Cañón electromagnético, «Creación sigilosa») es la
-// única sin icono: el oficial aún no está publicado (el set sale
-// el 23 dic 2026 y el archivo referenciado responde 404), así que
-// no lleva iconoEspecial ni se reutiliza el de Momo Original; en
-// su lugar el especial muestra sus iniciales, como antes. Son 67
-// iconos reales de 68; revisión pendiente el 23 dic 2026.
+// Agresora (Cañón electromagnético, «Creación sigilosa») lleva un
+// icono TEMPORAL recortado de una captura que pasó Noe, porque el
+// oficial aún no está publicado (el set sale el 23 dic 2026 y el
+// archivo referenciado responde 404); no se reutiliza el de Momo
+// Original. Son 67 iconos oficiales y 1 temporal de 68; el 23 dic
+// 2026 toca buscar el oficial transparente y reemplazarlo.
 const MEMORIAS = [
   // ---------- TANQUE ----------
   { id:"izuku", iconoEspecial:"assets/especiales/izuku.png", img:"assets/caras/izuku.webp", retrato:"assets/tuning/izuku.webp", nombre:"Izuku Midoriya", rol:"Tanque", faccion:"Heroe",
@@ -1998,7 +2185,7 @@ const MEMORIAS = [
     efectos:[["atkMelee","ataque"],["defHP","defensa"]] , especial:"Reducción de zona", especialDesc:"Reduce el daño recibido fuera de la zona segura durante un cierto período desde el comienzo del combate."},
   { id:"nagant", iconoEspecial:"assets/especiales/nagant.png", img:"assets/caras/nagant.webp", retrato:"assets/tuning/nagant.webp", nombre:"Lady Nagant", rol:"Agresor", faccion:"Villano",
     efectos:[["atkAlfa","ataque"],["saltoPared","salto"]] , especial:"Recarga rápida", especialDesc:"Aumenta la velocidad de recarga del don especial α durante un cierto período al tumbar a un enemigo con el don especial α."},
-  { id:"momo-cannon", img:"assets/caras/momo.webp", retrato:"assets/tuning/momo-cannon.webp", nombre:"Momo Yaoyorozu (Cañón electromagnético)", rol:"Agresor", faccion:"Heroe",
+  { id:"momo-cannon", iconoEspecial:"assets/especiales/momo-cannon.png", img:"assets/caras/momo.webp", retrato:"assets/tuning/momo-cannon.webp", nombre:"Momo Yaoyorozu (Cañón electromagnético)", rol:"Agresor", faccion:"Heroe",
     efectos:[["atkGamma","ataque"],["gpMax","vida"]], proximo:true , especial:"Creación sigilosa", especialDesc:"Si te mantienes agachado durante un tiempo determinado, aparecerá un objeto aleatorio."},
 
   // ---------- PROTECTOR ----------
@@ -51515,7 +51702,7 @@ const $ = id => document.getElementById(id);
 const ATLAS_IMAGENES = [
   ["atlas-000-roles.webp","roles",589,840,[["agresor.png",0,0,300,300],["tanque.png",308,0,281,278],["dinamico.png",0,308,271,261],["tecnico.png",279,308,260,258],["protector.png",0,577,298,263]]],
   ["atlas-001-caras-v2.webp","caras",1984,1952,[["izuku.webp",0,0,324,272],["ochaco.webp",332,0,324,272],["kirishima.webp",664,0,324,272],["jiro.webp",996,0,324,272],["tokoyami.webp",1328,0,324,272],["allmight.webp",1660,0,324,272],["shigaraki.webp",0,280,324,272],["endeavor.webp",332,280,324,272],["overhaul.webp",664,280,324,272],["kendo.webp",996,280,324,272],["mtlady.webp",1328,280,324,272],["afo-youth.webp",1660,280,324,272],["toya.webp",0,560,324,272],["bakugo.webp",332,560,324,272],["shoto.webp",664,560,324,272],["tsuyu.webp",996,560,324,272],["denki.webp",1328,560,324,272],["aizawa.webp",1660,560,324,272],["afo.webp",0,840,324,272],["dabi.webp",332,840,324,272],["tamaki.webp",664,840,324,272],["hawks.webp",996,840,324,272],["shinso.webp",1328,840,324,272],["mic.webp",1660,840,324,272],["star.webp",0,1120,324,272],["nagant.webp",332,1120,324,272],["momo.webp",664,1120,324,272],["nejire.webp",996,1120,324,272],["cementoss.webp",1328,1120,324,272],["ibara.webp",1660,1120,324,272],["twice.webp",0,1400,324,272],["compress.webp",332,1400,324,272],["kurogiri.webp",664,1400,324,272],["toga.webp",996,1400,324,272],["mirio.webp",1328,1400,324,272],["monoma.webp",1660,1400,324,272],["gentle.webp",0,1680,324,272],["armored-allmight.webp",332,1680,324,272],["deku-ofa.webp",664,1680,324,272],["iida.webp",996,1680,324,272],["mirko.webp",1328,1680,324,272],["shoto-phosphor.webp",1660,1680,324,272]]],
-  ["atlas-002-especiales.webp","especiales",1080,1216,[["izuku.png",0,0,128,128],["ochaco-zero.png",136,0,128,128],["kirishima.png",272,0,128,128],["jiro.png",408,0,128,128],["tokoyami.png",544,0,128,128],["allmight.png",680,0,128,128],["shigaraki-cat.png",816,0,128,128],["endeavor-flash.png",952,0,128,128],["overhaul-blight.png",0,136,128,128],["kendo.png",136,136,128,128],["mtlady.png",272,136,128,128],["afo-youth.png",408,136,128,128],["toya.png",544,136,128,128],["izuku-fullbullet.png",680,136,128,128],["bakugo.png",816,136,128,128],["shoto.png",952,136,128,128],["tsuyu-hopper.png",0,272,128,128],["denki.png",136,272,128,128],["kirishima-red.png",272,272,128,128],["aizawa-flow.png",408,272,128,128],["shigaraki.png",544,272,128,128],["afo-factor.png",680,272,128,128],["dabi-torch.png",816,272,128,128],["endeavor.png",952,272,128,128],["tamaki.png",0,408,128,128],["hawks.png",136,408,128,128],["kendo-twin.png",272,408,128,128],["shinso.png",408,408,128,128],["mic.png",544,408,128,128],["star.png",680,408,128,128],["nagant.png",816,408,128,128],["momo.png",952,408,128,128],["nejire-fairy.png",0,544,128,128],["cementoss.png",136,544,128,128],["ibara.png",272,544,128,128],["twice-parade.png",408,544,128,128],["compress.png",544,544,128,128],["kurogiri.png",680,544,128,128],["overhaul.png",816,544,128,128],["bakugo-cluster.png",952,544,128,128],["shoto-ice.png",0,680,128,128],["denki-lightning.png",136,680,128,128],["aizawa.png",272,680,128,128],["shigaraki-thousand.png",408,680,128,128],["afo.png",544,680,128,128],["dabi.png",680,680,128,128],["toga.png",816,680,128,128],["mirio-sheer.png",952,680,128,128],["nejire.png",0,816,128,128],["monoma.png",136,816,128,128],["gentle.png",272,816,128,128],["mic-dj.png",408,816,128,128],["armored-allmight.png",544,816,128,128],["deku-ofa-rising.png",680,816,128,128],["bakugo-mg.png",816,816,128,128],["ochaco.png",952,816,128,128],["iida.png",0,952,128,128],["tsuyu.png",136,952,128,128],["denki-spark.png",272,952,128,128],["allmight-gatling.png",408,952,128,128],["toga-sting.png",544,952,128,128],["mirio.png",680,952,128,128],["twice.png",816,952,128,128],["hawks-rapid.png",952,952,128,128],["mirko.png",0,1088,128,128],["deku-ofa.png",136,1088,128,128],["shoto-phosphor.png",272,1088,128,128]]],
+  ["atlas-002-especiales-v2.webp","especiales",1080,1216,[["izuku.png",0,0,128,128],["ochaco-zero.png",136,0,128,128],["kirishima.png",272,0,128,128],["jiro.png",408,0,128,128],["tokoyami.png",544,0,128,128],["allmight.png",680,0,128,128],["shigaraki-cat.png",816,0,128,128],["endeavor-flash.png",952,0,128,128],["overhaul-blight.png",0,136,128,128],["kendo.png",136,136,128,128],["mtlady.png",272,136,128,128],["afo-youth.png",408,136,128,128],["toya.png",544,136,128,128],["izuku-fullbullet.png",680,136,128,128],["bakugo.png",816,136,128,128],["shoto.png",952,136,128,128],["tsuyu-hopper.png",0,272,128,128],["denki.png",136,272,128,128],["kirishima-red.png",272,272,128,128],["aizawa-flow.png",408,272,128,128],["shigaraki.png",544,272,128,128],["afo-factor.png",680,272,128,128],["dabi-torch.png",816,272,128,128],["endeavor.png",952,272,128,128],["tamaki.png",0,408,128,128],["hawks.png",136,408,128,128],["kendo-twin.png",272,408,128,128],["shinso.png",408,408,128,128],["mic.png",544,408,128,128],["star.png",680,408,128,128],["nagant.png",816,408,128,128],["momo.png",952,408,128,128],["nejire-fairy.png",0,544,128,128],["cementoss.png",136,544,128,128],["ibara.png",272,544,128,128],["twice-parade.png",408,544,128,128],["compress.png",544,544,128,128],["kurogiri.png",680,544,128,128],["overhaul.png",816,544,128,128],["bakugo-cluster.png",952,544,128,128],["shoto-ice.png",0,680,128,128],["denki-lightning.png",136,680,128,128],["aizawa.png",272,680,128,128],["shigaraki-thousand.png",408,680,128,128],["afo.png",544,680,128,128],["dabi.png",680,680,128,128],["toga.png",816,680,128,128],["mirio-sheer.png",952,680,128,128],["nejire.png",0,816,128,128],["monoma.png",136,816,128,128],["gentle.png",272,816,128,128],["mic-dj.png",408,816,128,128],["armored-allmight.png",544,816,128,128],["deku-ofa-rising.png",680,816,128,128],["bakugo-mg.png",816,816,128,128],["ochaco.png",952,816,128,128],["iida.png",0,952,128,128],["tsuyu.png",136,952,128,128],["denki-spark.png",272,952,128,128],["allmight-gatling.png",408,952,128,128],["toga-sting.png",544,952,128,128],["mirio.png",680,952,128,128],["twice.png",816,952,128,128],["hawks-rapid.png",952,952,128,128],["mirko.png",0,1088,128,128],["deku-ofa.png",136,1088,128,128],["shoto-phosphor.png",272,1088,128,128],["momo-cannon.png",408,1088,128,128]]],
   ["atlas-003-retratos.webp","tuning",828,1536,[["izuku.webp",0,0,362,319],["ochaco-zero.webp",370,0,458,406],["kirishima.webp",0,414,580,557],["jiro.webp",0,979,580,557]]],
   ["atlas-004-retratos.webp","tuning",1099,1122,[["tokoyami.webp",0,0,580,557],["allmight.webp",588,0,511,400],["shigaraki-cat.webp",0,565,514,557],["endeavor-flash.webp",522,565,559,557]]],
   ["atlas-005-retratos.webp","tuning",1133,941,[["overhaul-blight.webp",0,0,580,557],["kendo.webp",588,0,545,557],["mtlady.webp",0,565,522,373],["afo-youth.webp",530,565,521,376]]],
@@ -54084,9 +54271,9 @@ function fondoRolesHTML(grupo){
 // Imagen del dato. Solo el especial ★ va en placa octagonal (capa
 // de contorno dorado + interior recortado igual, con la forma del
 // icono del juego): vacía, el símbolo de su rol dentro del
-// octágono; ocupada, su icono especial (`iconoEspecial`) o, si aún
-// no tiene icono oficial publicado (Momo Agresora), sus iniciales
-// en el octágono, sin icono inventado ni reutilizado. La
+// octágono; ocupada, su icono especial (`iconoEspecial`; el de
+// Momo Agresora es temporal, recortado de una captura) o, si no
+// tuviera icono, sus iniciales en el octágono. La
 // normal va en su recuadro
 // rectangular: vacía, el símbolo de su rol; ocupada, la carita
 // (`img`) con el símbolo de su rol de marca de agua detrás.
@@ -54271,9 +54458,8 @@ function pintarSelector(){
       const nota = elegida ? "En la ranura" : bloqueo;
       const deshabilitada = bloqueo !== "";
       const icono = esEspecial ? m.iconoEspecial : m.img;
-      // Especial sin icono oficial publicado (Momo Agresora): sus
-      // iniciales en el octágono, sin reutilizar el icono de su
-      // otro set.
+      // Sin icono especial: iniciales en el octágono, sin
+      // reutilizar el icono de su otro set.
       const claseIcono = icono
         ? (esEspecial ? " con-especial es-especial" : " con-cara")
         : ` con-iniciales${esEspecial ? " es-especial" : ""}`;
@@ -54964,7 +55150,7 @@ function pintarTotales(){
               ? "Su efecto sobre PU/PC suma en dorado al activar Plus Ultra/Caos en «Más efectos», sin número azul."
               : "No afecta ninguna estadística de las barras: solo ficha de características, sin número azul.";
       cuerpo = `
-        <div class="nombre">${x.mem.iconoEspecial ? "" : `<span class="iniciales-especial" aria-hidden="true">${iniciales(x.mem.nombre)}</span>`}${x.mem.nombre}</div>
+        <div class="nombre">${x.mem.iconoEspecial ? `<span class="icono-especial-total" aria-hidden="true"><img data-img="${x.mem.iconoEspecial}" alt=""></span>` : `<span class="iniciales-especial" aria-hidden="true">${iniciales(x.mem.nombre)}</span>`}${x.mem.nombre}</div>
         <div class="habilidad">★ ${x.mem.especial || "Habilidad especial"}${x.mem.id === "monoma" ? ` ×${factorFixer(x.nivel).toFixed(1)}` : ""}</div>
         ${x.mem.especialDesc ? `<div class="descripcion">${x.mem.especialDesc}</div>` : ""}
         ${d ? `<ul class="especial-detalle">
@@ -55530,9 +55716,8 @@ async function generarImagenArmado(modo){
     ctx.fillStyle = mem ? COLOR_ROL[rol] : oscurecer(COLOR_ROL[rol], 0.42);
     ctx.fill();
     ctx.save(); octo(x + b, y + b, lado - b * 2); ctx.clip();
-    // Sin icono oficial publicado (Momo Agresora): sus iniciales en
-    // el octágono, como en la página; la ranura vacía sí lleva el
-    // símbolo de su rol
+    // Sin icono especial: sus iniciales en el octágono, como en
+    // la página; la ranura vacía sí lleva el símbolo de su rol
     const icono = mem ? imgDe(mem.iconoEspecial) : imgDe(ICONO_ROL[rol]);
     if (icono) {
       const prop = mem ? 0.96 : 0.70;
@@ -55774,16 +55959,15 @@ async function generarImagenArmado(modo){
     ctx.fillStyle = esp.activa ? "#7fe08f" : "#ffb4a3";
     ctx.fillText(estadoTexto, x + colAncho - 24, y + 42);
     ctx.textAlign = "left";
-    // Sin icono oficial (Momo Agresora): placa con iniciales junto
-    // al nombre, como en los totales de la página
-    const sinIcono = esp.mem && !esp.mem.iconoEspecial;
-    if (sinIcono)
+    // Placa octagonal con el icono especial (o iniciales si no
+    // tuviera) junto al nombre, como en los totales de la página
+    if (esp.mem)
       placaEspecial(esp.mem, traje.especiales[i].rol, x + 24, y + 50, 46);
     ctx.fillStyle = "#fff"; ctx.font = fuente(900, 31);
     textoEnvuelto(esp.mem
                     ? `${esp.mem.nombre} · Nv. ${esp.nivel}` : "Sin dato elegido",
-                  x + (sinIcono ? 84 : 24), y + 82,
-                  colAncho - (sinIcono ? 108 : 48), 36, 1);
+                  x + (esp.mem ? 84 : 24), y + 82,
+                  colAncho - (esp.mem ? 108 : 48), 36, 1);
     ctx.fillStyle = "#ffd83d"; ctx.font = fuente(800, 27);
     textoEnvuelto(esp.mem
       ? `★ ${esp.mem.especial || "Habilidad especial"}` +
@@ -55941,6 +56125,106 @@ document.addEventListener("keydown", e => {
   else if (menuSkinsAbierto) cerrarMenuSkins();
   else if (selectorAbierto) cerrarSelector();
 });
+// ---------- Puente para guardar y cargar armados ----------
+// Formato JSON versión 1: se guardan IDs, no estadísticas. Al
+// cargar se recalcula todo con pintar() y se descartan las
+// selecciones incompatibles con las reglas actuales (propio
+// personaje, rol o facción que no encaja, repetidas o niveles
+// fuera de tope), igual que al cambiar de traje.
+window.__armadoTuning = {
+  hayArmado: function () { return !!(personaje && traje); },
+  obtener: function () {
+    if (!personaje || !traje) return null;
+    return {
+      version: 1,
+      personajeId: personaje.id,
+      trajeId: traje.id,
+      normales: estado.map(e => ({
+        memoria: e.memoria || null, nivel: e.nivel })),
+      especiales: estadoEspecial.map(e => ({
+        memoria: e.memoria || null, nivel: e.nivel })),
+      companeros: companeros.slice(),
+      cartas: cartas.map(c => c ? { rol: c.rol, nivel: c.nivel } : null),
+      puActivo: !!puActivo,
+      verEspecialActivo: !!verEspecialActivo
+    };
+  },
+  nombres: function (personajeId, trajeId) {
+    const p = PERSONAJES.find(x => x.id === personajeId);
+    if (!p) return null;
+    const t = p.trajes.find(x => x.id === trajeId);
+    const grupo = grupoDe(p);
+    return {
+      personaje: nombreBasePersonaje(p) +
+        (grupo && grupo.estilos.length > 1 ? ` (${p.estilo})` : ""),
+      traje: t ? t.nombre : "",
+      rol: NOMBRE_ROL[p.rol] || p.rol
+    };
+  },
+  aplicar: function (datos) {
+    if (!datos || typeof datos !== "object" || datos.version !== 1)
+      return null;
+    const nuevoPersonaje = PERSONAJES.find(x => x.id === datos.personajeId);
+    if (!nuevoPersonaje) return null;
+    const nuevoTraje = nuevoPersonaje.trajes
+      .find(x => x.id === datos.trajeId);
+    if (!nuevoTraje) return null;
+    personaje = nuevoPersonaje;
+    traje = nuevoTraje;
+    const triangulos = traje.ranuras.filter(r => r.triangulo).length;
+    const usadas = new Set();
+    let descartadas = 0;
+    const colocar = (entrada, ranura, tope) => {
+      const id = entrada && typeof entrada.memoria === "string"
+        ? entrada.memoria : null;
+      const mem = id ? memoriaPorId(id) : null;
+      if (mem && !esMemoriaPropia(mem) && compatible(mem, ranura) &&
+          !usadas.has(mem.id)) {
+        usadas.add(mem.id);
+        const nivel = Math.round(+entrada.nivel);
+        return { memoria: mem.id,
+          nivel: Number.isFinite(nivel)
+            ? Math.min(Math.max(nivel, 1), tope) : tope };
+      }
+      if (id) descartadas++;
+      return { memoria: null, nivel: tope };
+    };
+    const normales = Array.isArray(datos.normales) ? datos.normales : [];
+    const especiales = Array.isArray(datos.especiales)
+      ? datos.especiales : [];
+    estado = traje.ranuras.map((r, i) => colocar(normales[i], r, r.nivelMax));
+    estadoEspecial = traje.especiales.map((esp, i) =>
+      colocar(especiales[i], esp, esp.nivelMax + triangulos));
+    const rolesValidos = ROLES_EQUIPO;
+    companeros = [0, 1].map(i => {
+      const rol = Array.isArray(datos.companeros)
+        ? datos.companeros[i] : null;
+      return rolesValidos.includes(rol) ? rol : null;
+    });
+    cartas = [0, 1].map(i => {
+      const c = Array.isArray(datos.cartas) ? datos.cartas[i] : null;
+      if (!c || !rolesValidos.includes(c.rol)) return null;
+      const nivel = Math.round(+c.nivel);
+      return { rol: c.rol,
+        nivel: Number.isFinite(nivel)
+          ? Math.min(Math.max(nivel, 1), DURACION_CARTA.length) : 1 };
+    });
+    puActivo = datos.puActivo === true;
+    verEspecialActivo = datos.verEspecialActivo === true;
+    if (companeros.some(Boolean) || cartas.some(Boolean) || puActivo) {
+      masEfectosAbierto = true;
+      $("btnMasEfectos").setAttribute("aria-expanded", "true");
+      $("masEfectosCuerpo").hidden = false;
+    }
+    selectorAbierto = null;
+    cerrarMenuSkins(false);
+    cerrarMenuPersonajes(false);
+    cerrarMenuTrajes(false);
+    pintar();
+    return { descartadas };
+  }
+};
+
 reiniciarEstado();
 pintar();
 // Entrada: botón de personaje arriba y el catálogo completo de
@@ -55948,33 +56232,25 @@ pintar();
 abrirMenuTrajes(null, null, true);
 </script>
 <script>
-// Pantalla previa separada y accesos de la principal. La
-// vinculación con Discord todavía no tiene servidor detrás: los
-// botones solo muestran el estado «en preparación», sin simular
-// sesión ni guardado. Entrar como invitado no guarda nada: al
-// recargar o abrir de nuevo se vuelve a la previa, y «Inicio» al
-// pie regresa a ella en la misma sesión. Como invitado arriba se
-// ven «Reportar error» a la izquierda y «Ver Tunings publicados»
-// y «Vincular Discord» a la derecha; «Mis Tunings» y el perfil
-// quedan ocultos hasta que exista sesión vinculada.
+// Pantalla previa separada y accesos de la principal. Entrar
+// como invitado no guarda nada: al recargar o abrir de nuevo se
+// vuelve a la previa, y «Inicio» al pie regresa a ella en la
+// misma sesión. Como invitado arriba se ven «Reportar error» a
+// la izquierda y «Ver T.U.N.I.N.G. publicados» y «Vincular
+// Discord» a la derecha; «Mis T.U.N.I.N.G.», el perfil y cerrar
+// sesión aparecen solo con sesión vinculada (script de cuenta
+// al final).
 (function () {
   function pasarACalculadora() {
     document.documentElement.classList.remove("con-previa");
     window.scrollTo(0, 0);
     document.getElementById("barraCuenta").focus({ preventScroll: true });
   }
+  window.__pasarACalculadora = pasarACalculadora;
   document.getElementById("btnPasarCalculadora")
     .addEventListener("click", pasarACalculadora);
   document.getElementById("btnSeguirInvitado")
     .addEventListener("click", pasarACalculadora);
-  document.getElementById("btnVincularPrevia")
-    .addEventListener("click", function () {
-      var estado = document.getElementById("estadoVinculacion");
-      estado.hidden = false;
-      this.setAttribute("aria-expanded", "true");
-      document.getElementById("btnSeguirInvitado")
-        .focus({ preventScroll: true });
-    });
   document.getElementById("btnVolverPrevia")
     .addEventListener("click", function () {
       document.getElementById("estadoVinculacion").hidden = true;
@@ -55998,16 +56274,7 @@ abrirMenuTrajes(null, null, true);
       b.setAttribute("aria-expanded", String(b === boton));
     });
   }
-  botonesAviso[0].addEventListener("click", function () {
-    mostrarAviso("<b>Mis T.U.N.I.N.G.</b> llegará con la vinculación de " +
-      "Discord: ahí guardarás tus armados para verlos y editarlos " +
-      "desde otros dispositivos.", this);
-  });
-  botonesAviso[1].addEventListener("click", function () {
-    mostrarAviso("<b>Vinculación en preparación.</b> Todavía no se " +
-      "puede vincular Discord ni guardar T.U.N.I.N.G.; sigue como " +
-      "invitado con la calculadora completa.", this);
-  });
+  window.__avisoCuenta = { mostrar: mostrarAviso };
   document.getElementById("btnCerrarAvisoCuenta")
     .addEventListener("click", function () {
       aviso.hidden = true;
@@ -56018,14 +56285,12 @@ abrirMenuTrajes(null, null, true);
 
   // Reportar error envía la descripción a la función pública de
   // Supabase, que la reenvía al canal privado de Discord sin
-  // exponer el webhook. Tunings publicados sigue en preparación.
-  // «Unirse a la comunidad de Discord» es un enlace real a la
-  // invitación y no pasa por este panel.
+  // exponer el webhook. «Unirse a la comunidad de Discord» es un
+  // enlace real a la invitación y no pasa por este panel.
   var panelFondo = document.getElementById("panelAyudaFondo");
   var tituloPanel = document.getElementById("tituloPanelAyuda");
   var estadoPanel = document.getElementById("estadoPanelAyuda");
   var panelReporte = document.getElementById("panelReporte");
-  var panelPublicados = document.getElementById("panelPublicados");
   var formReporte = document.getElementById("formReporteError");
   var descripcionError = document.getElementById("descripcionError");
   var websiteReporte = document.getElementById("websiteReporte");
@@ -56184,29 +56449,21 @@ abrirMenuTrajes(null, null, true);
   });
 
   function abrirPanelAyuda(accion, boton) {
-    var esPublicados = accion === "publicados";
     botonQueAbrioPanel = boton;
-    tituloPanel.textContent = esPublicados
-      ? "T.U.N.I.N.G. publicados" : "Reportar error";
-    estadoPanel.textContent = esPublicados
-      ? "En preparación" : "Canal de reportes";
-    panelReporte.hidden = esPublicados;
-    panelPublicados.hidden = !esPublicados;
-    if (!esPublicados) {
-      var calculadora = document.getElementById("calculadora");
-      origenReporte = document.documentElement.classList.contains("con-previa")
-        ? "Pantalla previa"
-        : (calculadora && !calculadora.hidden
-            ? "Principal · Ficha del personaje"
-            : "Principal · Elegir personaje y catálogo");
-      actualizarContadorReporte();
-    }
+    tituloPanel.textContent = "Reportar error";
+    estadoPanel.textContent = "Canal de reportes";
+    panelReporte.hidden = false;
+    var calculadora = document.getElementById("calculadora");
+    origenReporte = document.documentElement.classList.contains("con-previa")
+      ? "Pantalla previa"
+      : (calculadora && !calculadora.hidden
+          ? "Principal · Ficha del personaje"
+          : "Principal · Elegir personaje y catálogo");
+    actualizarContadorReporte();
     desbordePrevio = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panelFondo.hidden = false;
-    (esPublicados
-      ? document.getElementById("btnEntendidoPublicados")
-      : descripcionError).focus({ preventScroll: true });
+    descripcionError.focus({ preventScroll: true });
   }
   function cerrarPanelAyuda() {
     if (panelFondo.hidden) return;
@@ -56230,14 +56487,944 @@ abrirMenuTrajes(null, null, true);
     .addEventListener("click", cerrarPanelAyuda);
   document.getElementById("btnCancelarReporte")
     .addEventListener("click", cerrarPanelAyuda);
-  document.getElementById("btnEntendidoPublicados")
-    .addEventListener("click", cerrarPanelAyuda);
   panelFondo.addEventListener("click", function (e) {
     if (e.target === panelFondo) cerrarPanelAyuda();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panelFondo.hidden) cerrarPanelAyuda();
   });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+  integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+  crossorigin="anonymous"></script>
+<script>
+// Cuenta de Discord y T.U.N.I.N.G. guardados con Supabase.
+// La clave publishable es pública por diseño: la protección real
+// es RLS en la base (invitados solo leen publicados; cada usuario
+// solo toca sus filas). Nunca va aquí service_role ni secretos.
+// Sin sesión la calculadora funciona completa como invitado;
+// «Mis T.U.N.I.N.G.» y guardar aparecen solo vinculados, y los
+// publicados se pueden ver y cargar como copia sin cuenta.
+(function () {
+  var SUPABASE_URL = "https://qjjvobsxesbiipmmosay.supabase.co";
+  var SUPABASE_CLAVE_PUBLICA =
+    "sb_publishable_XASfoSKYCQlXF3gnOK_UEA_6tdR_icQ";
+  var CLAVE_BORRADOR = "calculadora-tuning-borrador-oauth";
+  var puente = window.__armadoTuning;
+
+  var cliente = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      cliente = window.supabase.createClient(
+        SUPABASE_URL, SUPABASE_CLAVE_PUBLICA, {
+          auth: {
+            flowType: "pkce",
+            detectSessionInUrl: true,
+            persistSession: true,
+            autoRefreshToken: true
+          }
+        });
+    }
+  } catch (e) { cliente = null; }
+
+  var sesion = null;
+  var usuario = null;
+  var perfil = null;
+  // Armado en pantalla ligado a una fila: propio (editable) o
+  // copia de un publicado (se guarda como nuevo, sin tocar el
+  // original). null = armado suelto.
+  var tuningCargado = null;
+  var misTunings = [];
+  var publicados = [];
+  var intencionGuardarTrasVincular = false;
+  var vinculando = false;
+  var guardando = false;
+
+  function $(id) { return document.getElementById(id); }
+  function escapar(texto) {
+    return String(texto == null ? "" : texto)
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  }
+  function mostrarAviso(html) {
+    if (window.__avisoCuenta) window.__avisoCuenta.mostrar(html);
+  }
+  function pasarACalculadora() {
+    if (window.__pasarACalculadora) window.__pasarACalculadora();
+    else document.documentElement.classList.remove("con-previa");
+  }
+  function nombreUsuario() {
+    if (perfil && perfil.nombre) return perfil.nombre;
+    var meta = (usuario && usuario.user_metadata) || {};
+    return meta.full_name || meta.name || meta.user_name ||
+      "Usuario de Discord";
+  }
+  function avatarUsuario() {
+    if (perfil && perfil.avatar_url) return perfil.avatar_url;
+    var meta = (usuario && usuario.user_metadata) || {};
+    return meta.avatar_url || meta.picture || "";
+  }
+  function mensajeError(error, contexto) {
+    var texto = String((error && (error.message || error.error_description ||
+      error.msg)) || "");
+    if (/failed to fetch|network|load failed/i.test(texto))
+      return "Sin conexión con el servidor. Revisa tu internet " +
+        "e inténtalo de nuevo; tu armado sigue en pantalla.";
+    if (/jwt|token.*expired|session.*expired|refresh token/i.test(texto))
+      return "Tu sesión venció. Vincula Discord de nuevo para " +
+        "seguir guardando; tu armado sigue en pantalla.";
+    if (/row-level security|permission denied|42501/i.test(texto) ||
+        (error && error.code === "42501"))
+      return "No tienes permiso para eso: cada quien solo puede " +
+        "editar sus propios T.U.N.I.N.G.";
+    return contexto || "Algo salió mal. Inténtalo de nuevo; " +
+      "tu armado sigue en pantalla.";
+  }
+  function fechaLegible(iso) {
+    var fecha = new Date(iso);
+    if (isNaN(fecha.getTime())) return "";
+    return fecha.toLocaleDateString("es-MX", {
+      day: "numeric", month: "short", year: "numeric"
+    }) + ", " + fecha.toLocaleTimeString("es-MX", {
+      hour: "numeric", minute: "2-digit"
+    });
+  }
+  function metaArmado(datos) {
+    var nombres = datos && puente
+      ? puente.nombres(datos.personajeId, datos.trajeId) : null;
+    if (!nombres) return "Personaje o traje ya no disponible";
+    return nombres.personaje + " · " + nombres.traje;
+  }
+
+  // ---------- Estado de sesión en previa y principal ----------
+  function actualizarPrevia() {
+    var btnVincular = $("btnVincularPrevia");
+    var titulo = btnVincular.querySelector(".opcion-titulo");
+    var detalle = btnVincular.querySelector(".opcion-detalle");
+    var detallePasar = $("btnPasarCalculadora")
+      .querySelector(".opcion-detalle");
+    var estado = $("estadoVinculacion");
+    if (usuario) {
+      titulo.textContent = "Entrar como " + nombreUsuario();
+      detalle.textContent = "Sesión de Discord vinculada";
+      detallePasar.textContent = "Con tu sesión vinculada";
+      $("tituloEstadoVinculacion").textContent = "Discord vinculado";
+      $("textoEstadoVinculacion").textContent =
+        "Hola, " + nombreUsuario() + ". Tus armados guardados " +
+        "están en «Mis T.U.N.I.N.G.» y puedes guardar el actual " +
+        "desde los totales.";
+      $("btnSeguirInvitado").textContent = "Entrar a la calculadora";
+      estado.hidden = false;
+      btnVincular.setAttribute("aria-expanded", "true");
+    } else {
+      titulo.textContent = "Vincular Discord";
+      detalle.textContent = "Guarda tus T.U.N.I.N.G. en tu cuenta";
+      detallePasar.textContent = "Como invitado, sin cuenta";
+      $("btnSeguirInvitado").textContent = "Seguir como invitado";
+      btnVincular.setAttribute("aria-expanded",
+        String(!estado.hidden));
+    }
+  }
+  function mostrarEstadoPrevia(titulo, texto) {
+    $("tituloEstadoVinculacion").textContent = titulo;
+    $("textoEstadoVinculacion").textContent = texto;
+    $("btnSeguirInvitado").textContent = usuario
+      ? "Entrar a la calculadora" : "Seguir como invitado";
+    $("estadoVinculacion").hidden = false;
+    $("btnVincularPrevia").setAttribute("aria-expanded", "true");
+  }
+  function actualizarBarraCuenta() {
+    var vinculado = !!usuario;
+    document.documentElement.classList
+      .toggle("con-sesion-vinculada", vinculado);
+    document.querySelectorAll("[data-solo-vinculado]")
+      .forEach(function (el) { el.hidden = !vinculado; });
+    $("btnVincularPrincipal").hidden = vinculado;
+    if (vinculado) {
+      $("cuentaNombre").textContent = nombreUsuario();
+      var avatar = $("cuentaAvatar");
+      var url = avatarUsuario();
+      avatar.innerHTML = url
+        ? '<img src="' + escapar(url) + '" alt="" ' +
+          'referrerpolicy="no-referrer">'
+        : '<svg viewBox="0 0 24 24" focusable="false" fill="none" ' +
+          'stroke="currentColor" stroke-width="2.2" ' +
+          'stroke-linecap="round"><circle cx="12" cy="8" r="4"/>' +
+          '<path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>';
+    }
+  }
+  function actualizarBotonesGuardar() {
+    var btn = $("btnGuardarTuning");
+    var btnNuevo = $("btnGuardarComoNuevo");
+    var estado = $("estadoGuardado");
+    if (!btn) return;
+    if (tuningCargado && tuningCargado.propio) {
+      btn.textContent = "Guardar cambios";
+      btnNuevo.hidden = false;
+      estado.textContent = "Editando «" + tuningCargado.nombre +
+        "» · " + (tuningCargado.publico ? "Público" : "Privado") +
+        (usuario ? "" : " · vincula Discord para guardar");
+    } else if (tuningCargado && !tuningCargado.propio) {
+      btn.textContent = "Guardar T.U.N.I.N.G.";
+      btnNuevo.hidden = true;
+      estado.textContent = "Copia de «" + tuningCargado.nombre + "»" +
+        (tuningCargado.autor ? " de " + tuningCargado.autor : "") +
+        (usuario
+          ? ": guárdala como tuya sin tocar el original."
+          : ": vincula Discord para guardarla como tuya.");
+    } else {
+      btn.textContent = "Guardar T.U.N.I.N.G.";
+      btnNuevo.hidden = true;
+      estado.textContent = "";
+    }
+  }
+  function aplicarSesion(nuevaSesion) {
+    sesion = nuevaSesion || null;
+    var anterior = usuario && usuario.id;
+    usuario = sesion && sesion.user ? sesion.user : null;
+    if (!usuario) {
+      perfil = null;
+      if (tuningCargado && tuningCargado.propio) tuningCargado = null;
+      misTunings = [];
+    }
+    actualizarBarraCuenta();
+    actualizarPrevia();
+    actualizarBotonesGuardar();
+    if (usuario && usuario.id !== anterior) cargarPerfil();
+  }
+  async function cargarPerfil() {
+    if (!cliente || !usuario) return;
+    var id = usuario.id;
+    try {
+      var respuesta = await cliente.from("perfiles")
+        .select("id,nombre,avatar_url").eq("id", id).maybeSingle();
+      if (!respuesta.error && respuesta.data && usuario &&
+          usuario.id === id) {
+        perfil = respuesta.data;
+        actualizarBarraCuenta();
+        actualizarPrevia();
+      }
+    } catch (e) { /* el perfil de la sesión ya se muestra */ }
+  }
+
+  // ---------- Vincular Discord (OAuth con PKCE) ----------
+  function guardarBorrador(intencionGuardar) {
+    try {
+      var datos = puente ? puente.obtener() : null;
+      if (datos) {
+        sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify({
+          datos: datos, intencionGuardar: !!intencionGuardar
+        }));
+      } else {
+        sessionStorage.removeItem(CLAVE_BORRADOR);
+      }
+    } catch (e) { /* sin borrador, el OAuth sigue igual */ }
+  }
+  async function vincularDiscord(intencionGuardar) {
+    if (vinculando) return;
+    if (usuario) { pasarACalculadora(); return; }
+    if (!cliente) {
+      mostrarEstadoPrevia("Vinculación no disponible",
+        "No se pudo cargar el servicio de cuentas. Revisa tu " +
+        "conexión y recarga la página; mientras tanto puedes " +
+        "usar la calculadora como invitado.");
+      mostrarAviso("<b>Vinculación no disponible.</b> No se pudo " +
+        "cargar el servicio de cuentas; sigue como invitado con " +
+        "la calculadora completa.");
+      return;
+    }
+    vinculando = true;
+    guardarBorrador(intencionGuardar);
+    var botones = [$("btnVincularPrevia"), $("btnVincularPrincipal"),
+      $("btnVincularDesdePanel")];
+    botones.forEach(function (b) { if (b) b.disabled = true; });
+    mostrarEstadoPrevia("Abriendo Discord…",
+      "Te llevamos a Discord para autorizar la vinculación. " +
+      "Tu armado actual se conserva al volver.");
+    try {
+      var respuesta = await cliente.auth.signInWithOAuth({
+        provider: "discord",
+        options: {
+          redirectTo: window.location.origin,
+          scopes: "identify"
+        }
+      });
+      if (respuesta.error) throw respuesta.error;
+      // Con redirect, el navegador sale hacia Discord y esta
+      // promesa no vuelve; si vuelve sin error, algo lo frenó.
+    } catch (error) {
+      vinculando = false;
+      botones.forEach(function (b) { if (b) b.disabled = false; });
+      var mensaje = mensajeError(error,
+        "No se pudo abrir Discord para vincular. Inténtalo de " +
+        "nuevo; tu armado sigue en pantalla.");
+      mostrarEstadoPrevia("No se pudo vincular", mensaje);
+      mostrarAviso("<b>No se pudo vincular.</b> " + escapar(mensaje));
+      mostrarEstadoPanel("estadoVincularPanel", mensaje, "error");
+    }
+  }
+  async function cerrarSesion() {
+    var btn = $("btnCerrarSesion");
+    btn.disabled = true;
+    try {
+      if (cliente) {
+        var respuesta = await cliente.auth.signOut();
+        if (respuesta.error) throw respuesta.error;
+      }
+      aplicarSesion(null);
+      mostrarAviso("<b>Sesión cerrada.</b> Sigues como invitado " +
+        "con la calculadora completa y tu armado en pantalla.");
+    } catch (error) {
+      mostrarAviso("<b>No se pudo cerrar la sesión.</b> " +
+        escapar(mensajeError(error)));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- Panel de cuenta (mis / publicados / guardar) ----------
+  var panelFondo = $("panelCuentaFondo");
+  var botonQueAbrioCuenta = null;
+  var desbordePrevioCuenta = "";
+  var vistaActual = "";
+  var modoGuardar = "nuevo"; // nuevo | cambios | editar-meta
+  var idEditarMeta = null;
+  var publicoElegido = false;
+
+  function mostrarEstadoPanel(id, mensaje, tipo) {
+    var el = $(id);
+    if (!el) return;
+    if (!mensaje) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = mensaje;
+    el.className = "cuenta-estado" + (tipo ? " " + tipo : "");
+    el.hidden = false;
+  }
+  function abrirPanelCuenta(vista, boton) {
+    botonQueAbrioCuenta = boton || document.activeElement;
+    vistaActual = vista;
+    var titulos = {
+      mis: ["Mis T.U.N.I.N.G.", "Tu cuenta"],
+      publicados: ["T.U.N.I.N.G. publicados", "Comunidad"],
+      guardar: ["Guardar T.U.N.I.N.G.", "Tu cuenta"],
+      vincular: ["Vincular Discord", "Tu cuenta"]
+    };
+    $("tituloPanelCuenta").textContent = titulos[vista][0];
+    $("estadoPanelCuenta").textContent = titulos[vista][1];
+    $("vistaMisTunings").hidden = vista !== "mis";
+    $("vistaPublicados").hidden = vista !== "publicados";
+    $("vistaGuardar").hidden = vista !== "guardar";
+    $("vistaVincular").hidden = vista !== "vincular";
+    if (panelFondo.hidden) {
+      desbordePrevioCuenta = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      panelFondo.hidden = false;
+    }
+    var foco = {
+      mis: $("buscadorMis"),
+      publicados: $("buscadorPublicados"),
+      guardar: $("nombreTuning"),
+      vincular: $("btnVincularDesdePanel")
+    }[vista];
+    if (foco) foco.focus({ preventScroll: true });
+  }
+  function cerrarPanelCuenta() {
+    if (panelFondo.hidden) return;
+    panelFondo.hidden = true;
+    document.body.style.overflow = desbordePrevioCuenta;
+    if (botonQueAbrioCuenta &&
+        botonQueAbrioCuenta.offsetParent !== null)
+      botonQueAbrioCuenta.focus({ preventScroll: true });
+    botonQueAbrioCuenta = null;
+  }
+  $("btnCerrarPanelCuenta").addEventListener("click", cerrarPanelCuenta);
+  panelFondo.addEventListener("click", function (e) {
+    if (e.target === panelFondo) cerrarPanelCuenta();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !panelFondo.hidden) cerrarPanelCuenta();
+  });
+
+  function tarjetaHTML(fila, esMio) {
+    var autor = "";
+    if (!esMio) {
+      var p = fila.perfil || {};
+      autor = '<div class="tarjeta-tuning-meta">por ' +
+        '<span class="tarjeta-tuning-autor">' +
+        (p.avatar_url
+          ? '<img src="' + escapar(p.avatar_url) + '" alt="" ' +
+            'referrerpolicy="no-referrer">'
+          : "") +
+        "<b>" + escapar(p.nombre || "Usuario de Discord") +
+        "</b></span></div>";
+    }
+    var acciones = esMio
+      ? '<button type="button" data-accion="cargar">Cargar</button>' +
+        '<button type="button" class="secundario" data-accion="editar">Editar</button>' +
+        '<button type="button" class="secundario" data-accion="duplicar">Duplicar</button>' +
+        '<button type="button" class="secundario" data-accion="publicar">' +
+          (fila.publico ? "Despublicar" : "Publicar") + "</button>" +
+        '<button type="button" class="peligro" data-accion="borrar">Borrar</button>'
+      : '<button type="button" data-accion="cargar">Cargar copia</button>' +
+        (usuario
+          ? '<button type="button" class="secundario" data-accion="copiar">Guardar como mío</button>'
+          : "");
+    return '<article class="tarjeta-tuning" data-id="' +
+      escapar(fila.id) + '">' +
+      '<div class="tarjeta-tuning-cabecera">' +
+        '<div class="tarjeta-tuning-nombre">' + escapar(fila.nombre) +
+        "</div>" +
+        (esMio
+          ? '<span class="insignia-visibilidad' +
+            (fila.publico ? " publico" : "") + '">' +
+            (fila.publico ? "Público" : "Privado") + "</span>"
+          : "") +
+      "</div>" +
+      '<div class="tarjeta-tuning-meta">' +
+        escapar(metaArmado(fila.datos)) + "</div>" +
+      autor +
+      '<div class="tarjeta-tuning-meta">Editado el ' +
+        escapar(fechaLegible(fila.actualizado_en)) + "</div>" +
+      '<div class="tarjeta-tuning-acciones">' + acciones + "</div>" +
+      '<div class="confirmar-borrado" hidden>¿Borrar «' +
+        escapar(fila.nombre) + "»? No se puede deshacer." +
+        '<div class="tarjeta-tuning-acciones">' +
+          '<button type="button" class="secundario" data-accion="cancelar-borrado">Cancelar</button>' +
+          '<button type="button" class="peligro" data-accion="confirmar-borrado">Sí, borrar</button>' +
+        "</div></div>" +
+      "</article>";
+  }
+  function coincideBusqueda(fila, texto, esMio) {
+    if (!texto) return true;
+    var nombres = fila.datos && puente
+      ? puente.nombres(fila.datos.personajeId, fila.datos.trajeId)
+      : null;
+    var bolsa = [fila.nombre,
+      nombres ? nombres.personaje : "",
+      nombres ? nombres.traje : "",
+      !esMio && fila.perfil ? fila.perfil.nombre : ""
+    ].join(" ").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return bolsa.includes(texto);
+  }
+  function textoBusqueda(id) {
+    return $(id).value.trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function pintarLista(idLista, filas, esMio, vacioHTML) {
+    var lista = $(idLista);
+    if (!filas.length) {
+      lista.innerHTML = '<div class="cuenta-vacio">' + vacioHTML + "</div>";
+      return;
+    }
+    lista.innerHTML = filas.map(function (fila) {
+      return tarjetaHTML(fila, esMio);
+    }).join("");
+  }
+  function pintarMis() {
+    var texto = textoBusqueda("buscadorMis");
+    var filas = misTunings.filter(function (f) {
+      return coincideBusqueda(f, texto, true);
+    });
+    pintarLista("listaMis", filas, true, texto
+      ? "Ningún T.U.N.I.N.G. tuyo coincide con la búsqueda."
+      : "<b>Todavía no guardas ninguno.</b><br>Arma uno en la " +
+        "calculadora y toca «Guardar el armado actual».");
+  }
+  function pintarPublicados() {
+    var texto = textoBusqueda("buscadorPublicados");
+    var filas = publicados.filter(function (f) {
+      return coincideBusqueda(f, texto, false);
+    });
+    pintarLista("listaPublicados", filas, false, texto
+      ? "Ningún T.U.N.I.N.G. publicado coincide con la búsqueda."
+      : "<b>Todavía no hay T.U.N.I.N.G. publicados.</b><br>" +
+        "Cuando alguien publique uno, aparecerá aquí. Si " +
+        "vinculas Discord, puedes publicar el tuyo.");
+  }
+  async function cargarMis() {
+    if (!cliente || !usuario) return;
+    mostrarEstadoPanel("estadoMis", "Cargando tus T.U.N.I.N.G.…", "");
+    try {
+      var respuesta = await cliente.from("tunings")
+        .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+        .eq("usuario_id", usuario.id)
+        .order("actualizado_en", { ascending: false })
+        .limit(200);
+      if (respuesta.error) throw respuesta.error;
+      misTunings = respuesta.data || [];
+      mostrarEstadoPanel("estadoMis", "", "");
+      pintarMis();
+    } catch (error) {
+      mostrarEstadoPanel("estadoMis",
+        mensajeError(error, "No se pudieron cargar tus T.U.N.I.N.G."),
+        "error");
+    }
+  }
+  async function cargarPublicados() {
+    if (!cliente) {
+      mostrarEstadoPanel("estadoPublicados",
+        "No se pudo cargar el servicio de cuentas. Revisa tu " +
+        "conexión y recarga la página.", "error");
+      $("listaPublicados").innerHTML = "";
+      return;
+    }
+    mostrarEstadoPanel("estadoPublicados",
+      "Cargando T.U.N.I.N.G. publicados…", "");
+    try {
+      var respuesta = await cliente.from("tunings")
+        .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+        .eq("publico", true)
+        .order("actualizado_en", { ascending: false })
+        .limit(100);
+      if (respuesta.error) throw respuesta.error;
+      publicados = respuesta.data || [];
+      var ids = [];
+      publicados.forEach(function (f) {
+        if (f.usuario_id && !ids.includes(f.usuario_id))
+          ids.push(f.usuario_id);
+      });
+      if (ids.length) {
+        var perfiles = await cliente.from("perfiles")
+          .select("id,nombre,avatar_url").in("id", ids);
+        if (!perfiles.error && perfiles.data) {
+          var porId = {};
+          perfiles.data.forEach(function (p) { porId[p.id] = p; });
+          publicados.forEach(function (f) {
+            f.perfil = porId[f.usuario_id] || null;
+          });
+        }
+      }
+      mostrarEstadoPanel("estadoPublicados", "", "");
+      pintarPublicados();
+    } catch (error) {
+      mostrarEstadoPanel("estadoPublicados",
+        mensajeError(error,
+          "No se pudieron cargar los T.U.N.I.N.G. publicados."),
+        "error");
+      if (!publicados.length) $("listaPublicados").innerHTML = "";
+    }
+  }
+
+  // ---------- Guardar / editar ----------
+  function fijarPublico(valor) {
+    publicoElegido = !!valor;
+    $("btnPublicoTuning").setAttribute("aria-pressed",
+      String(publicoElegido));
+    $("detallePublicoTuning").textContent = publicoElegido
+      ? "Público: cualquiera puede verlo y cargarlo como copia."
+      : "Privado: solo tú lo ves en «Mis T.U.N.I.N.G.».";
+  }
+  function actualizarContadorNombre() {
+    var largo = $("nombreTuning").value.trim().length;
+    var contador = $("contadorNombreTuning");
+    contador.textContent = largo + " / 80";
+    contador.classList.toggle("fuera", largo > 80);
+    $("nombreTuning").setAttribute("aria-invalid",
+      String(largo > 80));
+    return largo;
+  }
+  $("nombreTuning").addEventListener("input", actualizarContadorNombre);
+  $("btnPublicoTuning").addEventListener("click", function () {
+    fijarPublico(!publicoElegido);
+  });
+  function abrirGuardar(modo, opciones, boton) {
+    opciones = opciones || {};
+    if (!usuario) {
+      intencionGuardarTrasVincular = true;
+      mostrarEstadoPanel("estadoVincularPanel", "", "");
+      abrirPanelCuenta("vincular", boton);
+      return;
+    }
+    if (modo !== "editar-meta" && !(puente && puente.hayArmado())) {
+      mostrarAviso("<b>Primero elige personaje y traje</b> para " +
+        "guardar un T.U.N.I.N.G.");
+      return;
+    }
+    modoGuardar = modo;
+    idEditarMeta = opciones.id || null;
+    $("nombreTuning").value = opciones.nombre || "";
+    fijarPublico(!!opciones.publico);
+    actualizarContadorNombre();
+    mostrarEstadoPanel("estadoGuardar", "", "");
+    $("textoGuardar").textContent =
+      modo === "cambios"
+        ? "Actualiza tu T.U.N.I.N.G. guardado con el armado actual."
+        : modo === "editar-meta"
+          ? "Cambia el nombre o la visibilidad; el armado guardado no se toca."
+          : "Ponle nombre a tu armado. Queda en tu cuenta y " +
+            "puedes verlo desde otros dispositivos.";
+    $("btnConfirmarGuardar").textContent =
+      modo === "cambios" ? "Guardar cambios"
+        : modo === "editar-meta" ? "Guardar" : "Guardar T.U.N.I.N.G.";
+    abrirPanelCuenta("guardar", boton);
+    $("nombreTuning").select();
+  }
+  function nombreSugerido() {
+    var datos = puente ? puente.obtener() : null;
+    if (!datos) return "";
+    var nombres = puente.nombres(datos.personajeId, datos.trajeId);
+    return nombres ? nombres.personaje : "";
+  }
+  function pedirGuardar(boton) {
+    if (tuningCargado && tuningCargado.propio) {
+      abrirGuardar("cambios", {
+        nombre: tuningCargado.nombre, publico: tuningCargado.publico
+      }, boton);
+    } else {
+      abrirGuardar("nuevo", {
+        nombre: tuningCargado ? tuningCargado.nombre : nombreSugerido(),
+        publico: false
+      }, boton);
+    }
+  }
+  $("formGuardarTuning").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (guardando || !cliente || !usuario) return;
+    var nombre = $("nombreTuning").value.trim();
+    if (nombre.length < 1 || nombre.length > 80) {
+      mostrarEstadoPanel("estadoGuardar",
+        "El nombre debe tener entre 1 y 80 caracteres.", "error");
+      $("nombreTuning").setAttribute("aria-invalid", "true");
+      $("nombreTuning").focus({ preventScroll: true });
+      return;
+    }
+    guardando = true;
+    var btn = $("btnConfirmarGuardar");
+    btn.disabled = true;
+    btn.textContent = "Guardando…";
+    mostrarEstadoPanel("estadoGuardar", "Guardando…", "");
+    try {
+      var fila = null;
+      if (modoGuardar === "editar-meta") {
+        var respMeta = await cliente.from("tunings")
+          .update({ nombre: nombre, publico: publicoElegido })
+          .eq("id", idEditarMeta).eq("usuario_id", usuario.id)
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .maybeSingle();
+        if (respMeta.error) throw respMeta.error;
+        if (!respMeta.data) throw new Error("row-level security");
+        fila = respMeta.data;
+      } else if (modoGuardar === "cambios" && tuningCargado) {
+        var respCambios = await cliente.from("tunings")
+          .update({ nombre: nombre, publico: publicoElegido,
+            datos: puente.obtener() })
+          .eq("id", tuningCargado.id).eq("usuario_id", usuario.id)
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .maybeSingle();
+        if (respCambios.error) throw respCambios.error;
+        if (!respCambios.data) throw new Error("row-level security");
+        fila = respCambios.data;
+      } else {
+        var respNuevo = await cliente.from("tunings")
+          .insert({ usuario_id: usuario.id, nombre: nombre,
+            publico: publicoElegido, datos: puente.obtener() })
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .single();
+        if (respNuevo.error) throw respNuevo.error;
+        fila = respNuevo.data;
+      }
+      var indice = misTunings.findIndex(function (f) {
+        return f.id === fila.id;
+      });
+      if (indice >= 0) misTunings[indice] = fila;
+      else misTunings.unshift(fila);
+      if (modoGuardar !== "editar-meta" ||
+          (tuningCargado && tuningCargado.id === fila.id)) {
+        tuningCargado = { id: fila.id, nombre: fila.nombre,
+          publico: fila.publico, propio: true };
+      }
+      actualizarBotonesGuardar();
+      cerrarPanelCuenta();
+      mostrarAviso("<b>T.U.N.I.N.G. guardado.</b> «" +
+        escapar(fila.nombre) + "» quedó " +
+        (fila.publico ? "público" : "privado") +
+        " en tu cuenta.");
+    } catch (error) {
+      mostrarEstadoPanel("estadoGuardar",
+        mensajeError(error, "No se pudo guardar. Inténtalo de nuevo."),
+        "error");
+    } finally {
+      guardando = false;
+      btn.disabled = false;
+      btn.textContent = modoGuardar === "cambios"
+        ? "Guardar cambios" : "Guardar T.U.N.I.N.G.";
+    }
+  });
+  $("btnCancelarGuardar").addEventListener("click", cerrarPanelCuenta);
+  $("btnCancelarVincular").addEventListener("click", cerrarPanelCuenta);
+  $("btnVincularDesdePanel").addEventListener("click", function () {
+    vincularDiscord(intencionGuardarTrasVincular);
+  });
+
+  // ---------- Acciones de las listas ----------
+  function cargarFila(fila, esMio) {
+    var resultado = puente ? puente.aplicar(fila.datos) : null;
+    if (!resultado) {
+      mostrarEstadoPanel(esMio ? "estadoMis" : "estadoPublicados",
+        "Este T.U.N.I.N.G. ya no es compatible con el catálogo " +
+        "actual y no se pudo cargar.", "error");
+      return;
+    }
+    tuningCargado = esMio
+      ? { id: fila.id, nombre: fila.nombre,
+          publico: fila.publico, propio: true }
+      : { id: fila.id, nombre: fila.nombre, propio: false,
+          autor: fila.perfil ? fila.perfil.nombre : "" };
+    actualizarBotonesGuardar();
+    cerrarPanelCuenta();
+    pasarACalculadora();
+    window.scrollTo(0, 0);
+    var nota = resultado.descartadas
+      ? " Se descartaron " + resultado.descartadas +
+        " selección(es) que ya no encajan con las reglas actuales."
+      : "";
+    mostrarAviso(esMio
+      ? "<b>T.U.N.I.N.G. cargado.</b> «" + escapar(fila.nombre) +
+        "» está en pantalla; «Guardar cambios» actualiza tu copia." +
+        escapar(nota)
+      : "<b>Copia cargada.</b> «" + escapar(fila.nombre) + "»" +
+        (tuningCargado.autor
+          ? " de " + escapar(tuningCargado.autor) : "") +
+        " está en pantalla sin tocar el original." +
+        (usuario ? " Puedes guardarla como tuya."
+          : " Vincula Discord para guardarla como tuya.") +
+        escapar(nota));
+  }
+  async function accionLista(e, esMio) {
+    var boton = e.target.closest("[data-accion]");
+    if (!boton) return;
+    var tarjeta = boton.closest(".tarjeta-tuning");
+    var id = tarjeta && tarjeta.dataset.id;
+    var filas = esMio ? misTunings : publicados;
+    var fila = filas.find(function (f) { return f.id === id; });
+    if (!fila) return;
+    var accion = boton.dataset.accion;
+    var estadoId = esMio ? "estadoMis" : "estadoPublicados";
+    if (accion === "cargar") { cargarFila(fila, esMio); return; }
+    if (accion === "borrar") {
+      tarjeta.querySelector(".confirmar-borrado").hidden = false;
+      return;
+    }
+    if (accion === "cancelar-borrado") {
+      tarjeta.querySelector(".confirmar-borrado").hidden = true;
+      return;
+    }
+    if (!cliente || !usuario) return;
+    boton.disabled = true;
+    try {
+      if (accion === "editar") {
+        abrirGuardar("editar-meta", {
+          id: fila.id, nombre: fila.nombre, publico: fila.publico
+        }, boton);
+      } else if (accion === "duplicar") {
+        var nombreCopia = (fila.nombre + " (copia)").slice(0, 80);
+        var respDup = await cliente.from("tunings")
+          .insert({ usuario_id: usuario.id, nombre: nombreCopia,
+            publico: false, datos: fila.datos })
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .single();
+        if (respDup.error) throw respDup.error;
+        misTunings.unshift(respDup.data);
+        pintarMis();
+        mostrarEstadoPanel("estadoMis",
+          "Duplicado como «" + nombreCopia + "» (privado).", "exito");
+      } else if (accion === "publicar") {
+        var respPub = await cliente.from("tunings")
+          .update({ publico: !fila.publico })
+          .eq("id", fila.id).eq("usuario_id", usuario.id)
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .maybeSingle();
+        if (respPub.error) throw respPub.error;
+        if (!respPub.data) throw new Error("row-level security");
+        Object.assign(fila, respPub.data);
+        if (tuningCargado && tuningCargado.id === fila.id)
+          tuningCargado.publico = fila.publico;
+        actualizarBotonesGuardar();
+        pintarMis();
+        mostrarEstadoPanel("estadoMis",
+          fila.publico
+            ? "«" + fila.nombre + "» ahora es público."
+            : "«" + fila.nombre + "» ahora es privado.", "exito");
+      } else if (accion === "confirmar-borrado") {
+        var respBorrar = await cliente.from("tunings")
+          .delete().eq("id", fila.id).eq("usuario_id", usuario.id)
+          .select("id");
+        if (respBorrar.error) throw respBorrar.error;
+        if (!respBorrar.data || !respBorrar.data.length)
+          throw new Error("row-level security");
+        misTunings = misTunings.filter(function (f) {
+          return f.id !== fila.id;
+        });
+        if (tuningCargado && tuningCargado.id === fila.id) {
+          tuningCargado = null;
+          actualizarBotonesGuardar();
+        }
+        pintarMis();
+        mostrarEstadoPanel("estadoMis",
+          "«" + fila.nombre + "» se borró.", "exito");
+      } else if (accion === "copiar") {
+        var respCopia = await cliente.from("tunings")
+          .insert({ usuario_id: usuario.id, nombre: fila.nombre,
+            publico: false, datos: fila.datos })
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .single();
+        if (respCopia.error) throw respCopia.error;
+        misTunings.unshift(respCopia.data);
+        cargarFila(respCopia.data, true);
+        mostrarAviso("<b>Guardado como tuyo.</b> «" +
+          escapar(fila.nombre) + "» quedó privado en " +
+          "«Mis T.U.N.I.N.G.» y está en pantalla.");
+      }
+    } catch (error) {
+      mostrarEstadoPanel(estadoId, mensajeError(error), "error");
+    } finally {
+      boton.disabled = false;
+    }
+  }
+  $("listaMis").addEventListener("click", function (e) {
+    accionLista(e, true);
+  });
+  $("listaPublicados").addEventListener("click", function (e) {
+    accionLista(e, false);
+  });
+  $("buscadorMis").addEventListener("input", pintarMis);
+  $("buscadorPublicados").addEventListener("input", pintarPublicados);
+
+  // ---------- Botones principales ----------
+  $("btnVincularPrevia").addEventListener("click", function () {
+    if (usuario) pasarACalculadora();
+    else vincularDiscord(false);
+  });
+  $("btnVincularPrincipal").addEventListener("click", function () {
+    vincularDiscord(false);
+  });
+  $("btnCerrarSesion").addEventListener("click", cerrarSesion);
+  $("btnMisTunings").addEventListener("click", function () {
+    if (!usuario) { vincularDiscord(false); return; }
+    abrirPanelCuenta("mis", this);
+    cargarMis();
+  });
+  $("btnVerPublicados").addEventListener("click", function () {
+    abrirPanelCuenta("publicados", this);
+    cargarPublicados();
+  });
+  $("btnGuardarTuning").addEventListener("click", function () {
+    pedirGuardar(this);
+  });
+  $("btnGuardarComoNuevo").addEventListener("click", function () {
+    var base = tuningCargado ? tuningCargado.nombre : nombreSugerido();
+    abrirGuardar("nuevo", {
+      nombre: (base + " (copia)").slice(0, 80), publico: false
+    }, this);
+  });
+  $("btnGuardarActualDesdeMis").addEventListener("click", function () {
+    pedirGuardar(this);
+  });
+  $("btnLimpiar").addEventListener("click", function () {
+    tuningCargado = null;
+    actualizarBotonesGuardar();
+  });
+  $("btnVolverPrevia").addEventListener("click", actualizarPrevia);
+
+  // ---------- Arranque: sesión, retorno OAuth y borrador ----------
+  function limpiarParametrosAuth() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var cambios = false;
+      ["code", "state", "error", "error_code", "error_description"]
+        .forEach(function (clave) {
+          if (params.has(clave)) {
+            params.delete(clave);
+            cambios = true;
+          }
+        });
+      if (cambios) {
+        var resto = params.toString();
+        window.history.replaceState(null, "",
+          window.location.pathname +
+          (resto ? "?" + resto : "") + window.location.hash);
+      }
+    } catch (e) { /* la URL se queda como está */ }
+  }
+  function restaurarBorrador() {
+    var crudo = null;
+    try {
+      crudo = sessionStorage.getItem(CLAVE_BORRADOR);
+      if (crudo) sessionStorage.removeItem(CLAVE_BORRADOR);
+    } catch (e) { return; }
+    if (!crudo || !puente) return;
+    var borrador = null;
+    try { borrador = JSON.parse(crudo); } catch (e) { return; }
+    if (!borrador || !borrador.datos) return;
+    var resultado = puente.aplicar(borrador.datos);
+    if (!resultado) return;
+    pasarACalculadora();
+    window.scrollTo(0, 0);
+    if (usuario && borrador.intencionGuardar) {
+      mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
+        "armado; ponle nombre para guardarlo.");
+      pedirGuardar($("btnGuardarTuning"));
+    } else if (usuario) {
+      mostrarAviso("<b>Discord vinculado.</b> Recuperamos tu " +
+        "armado tal como lo dejaste.");
+    } else {
+      mostrarAviso("<b>Recuperamos tu armado.</b> Sigues como " +
+        "invitado; vincula Discord cuando quieras guardarlo.");
+    }
+  }
+  (async function iniciar() {
+    var params = new URLSearchParams(window.location.search);
+    var hashParams = new URLSearchParams(
+      window.location.hash.replace(/^#/, ""));
+    var errorAuth = params.get("error_description") ||
+      hashParams.get("error_description") ||
+      params.get("error") || hashParams.get("error");
+    var vieneDeOAuth = params.has("code") || !!errorAuth;
+    if (vieneDeOAuth && !errorAuth)
+      mostrarEstadoPrevia("Vinculando con Discord…",
+        "Estamos confirmando tu sesión; un momento.");
+    if (!cliente) {
+      actualizarPrevia();
+      restaurarBorrador();
+      return;
+    }
+    cliente.auth.onAuthStateChange(function (evento, nuevaSesion) {
+      aplicarSesion(nuevaSesion);
+      if (evento === "SIGNED_IN" || evento === "INITIAL_SESSION")
+        limpiarParametrosAuth();
+    });
+    try {
+      var respuesta = await cliente.auth.getSession();
+      aplicarSesion(respuesta.data ? respuesta.data.session : null);
+    } catch (e) {
+      aplicarSesion(null);
+    }
+    limpiarParametrosAuth();
+    if (errorAuth) {
+      mostrarEstadoPrevia("Vinculación cancelada",
+        "Discord no completó la vinculación. Puedes intentarlo " +
+        "de nuevo o seguir como invitado; tu armado se conserva.");
+    }
+    restaurarBorrador();
+    if (usuario && vieneDeOAuth && !errorAuth &&
+        document.documentElement.classList.contains("con-previa")) {
+      // Volvió de Discord sin borrador: entra directo.
+      pasarACalculadora();
+      mostrarAviso("<b>Discord vinculado.</b> Hola, " +
+        escapar(nombreUsuario()) +
+        ". Ya puedes guardar tus T.U.N.I.N.G.");
+    }
+  })();
+
+  // Gancho mínimo para pruebas seguras con un cliente simulado;
+  // no expone secretos ni salta RLS (la base manda).
+  window.__cuentaTuning = {
+    cliente: function () { return cliente; },
+    usuario: function () { return usuario; },
+    fijarClienteParaPruebas: function (nuevo) { cliente = nuevo; },
+    fijarSesionParaPruebas: function (nueva) { aplicarSesion(nueva); }
+  };
 })();
 </script>
 </body>
