@@ -58068,11 +58068,38 @@ abrirMenuTrajes(null, null, true);
       escapar(textoFaltanRanuras(conteo, accion)));
     actualizarBotonesGuardar();
   }
-  // Identidad para anti-duplicados publicados: mismo aspecto
-  // (trajeId, aunque cambie el set de dones) y los DOS especiales
-  // elegidos, sin importar en qué ranura especial quedó cada uno
-  // ni los niveles o ranuras normales. Si falta un especial, no
-  // hay dos especiales que coincidan: se permite publicar.
+  // Identidad para anti-duplicados publicados: mismo traje
+  // (trajeId, aunque cambie el set de dones), los DOS especiales
+  // elegidos sin importar en qué ranura especial quedó cada uno
+  // ni los niveles o ranuras normales, y el mismo conjunto
+  // exacto de variantes marcadas en la etiqueta de personaje
+  // (datos.etiquetasPersonaje; en armados viejos sin elección se
+  // deriva solo su set armado, igual que al pintar la etiqueta).
+  // Si falta un especial, no hay dos especiales que coincidan:
+  // se permite publicar. La regla es solo hacia adelante, al
+  // publicar/re-publicar: los publicados que ya existan no se
+  // borran ni se modifican por esto.
+  function claveEtiquetasPersonaje(datos) {
+    var etiqueta = puente && puente.etiqueta
+      ? puente.etiqueta(datos) : null;
+    if (etiqueta && Array.isArray(etiqueta.sets) &&
+        etiqueta.sets.length)
+      return (etiqueta.personajeId || "") + ":" +
+        etiqueta.sets.slice().sort().join(",");
+    // Personaje fuera del catálogo actual: se usa la elección
+    // guardada tal cual, o el set armado como derivación.
+    var cruda = datos && datos.etiquetasPersonaje;
+    if (cruda && Array.isArray(cruda.sets) && cruda.sets.length) {
+      var sets = cruda.sets.filter(function (id) {
+        return typeof id === "string" && id;
+      });
+      if (sets.length)
+        return (cruda.personajeId || "") + ":" +
+          sets.slice().sort().join(",");
+    }
+    return datos && typeof datos.personajeId === "string"
+      ? ":" + datos.personajeId : "";
+  }
   function clavePublicacion(datos) {
     if (!datos || typeof datos.trajeId !== "string" ||
         !datos.trajeId || !Array.isArray(datos.especiales))
@@ -58083,14 +58110,20 @@ abrirMenuTrajes(null, null, true);
     }).filter(Boolean);
     if (especiales.length !== 2 ||
         especiales[0] === especiales[1]) return null;
-    return datos.trajeId + "|" + especiales.slice().sort().join("|");
+    return datos.trajeId + "|" +
+      especiales.slice().sort().join("|") + "|" +
+      claveEtiquetasPersonaje(datos);
   }
+  // Contra TODOS los publicados, propios y de otros usuarios;
+  // solo se excluye el mismo registro (idPropio) para que
+  // re-publicar o editar el propio no se autobloquee. En
+  // privado repetir siempre se permite: esto solo se consulta
+  // al publicar/re-publicar.
   function esDuplicadoPublicado(datos, idPropio, filas) {
     var clave = clavePublicacion(datos);
-    if (!clave || !usuario) return false;
+    if (!clave) return false;
     return (filas || []).some(function (fila) {
       return fila && fila.publico !== false &&
-        fila.usuario_id !== usuario.id &&
         (!idPropio || fila.id !== idPropio) &&
         clavePublicacion(fila.datos) === clave;
     });
@@ -58100,7 +58133,6 @@ abrirMenuTrajes(null, null, true);
     var consulta = cliente.from("tunings")
       .select("id,usuario_id,datos,publico")
       .eq("publico", true)
-      .neq("usuario_id", usuario.id)
       .eq("datos->>trajeId", datos.trajeId);
     if (idPropio) consulta = consulta.neq("id", idPropio);
     var respuesta = await consulta;
@@ -59973,12 +60005,13 @@ abrirMenuTrajes(null, null, true);
         ? datosActuales()
         : clonarDatos(tuningCargado.datosGuardados) ||
           datosActuales();
-      if (republicar && datos && puente && puente.etiqueta) {
-        // Re-publicar no pregunta de nuevo: conserva la
+      if (datos && puente && puente.etiqueta) {
+        // Publicar/Re-publicar no pregunta de nuevo: conserva la
         // etiqueta guardada (normalizada a la entrada actual;
-        // un guardado viejo deriva solo su set armado). Para
-        // cambiarla está «Editar etiqueta» en la tarjeta o
-        // «Guardar cambios» con su pestañita.
+        // un guardado viejo deriva solo su set armado), porque
+        // la foto guardada no la trae y el anti-duplicados la
+        // necesita. Para cambiarla está «Editar etiqueta» en la
+        // tarjeta o «Guardar cambios» con su pestañita.
         var etiquetaActual = puente.etiqueta({
           personajeId: datos.personajeId,
           etiquetasPersonaje:
@@ -59990,9 +60023,10 @@ abrirMenuTrajes(null, null, true);
             sets: etiquetaActual.sets
           };
       }
-      // Anti-duplicados otra vez al re-publicar, contra
-      // publicados de otros; el propio no se autobloquea. Si
-      // es duplicado, no se sobrescribe el publicado anterior.
+      // Anti-duplicados al publicar y otra vez al re-publicar,
+      // contra publicados propios y de otros, excluyendo este
+      // mismo registro. Si es duplicado, no se sobrescribe el
+      // publicado anterior ni se toca ningún existente.
       if (await existeDuplicadoPublicado(datos, tuningCargado.id)) {
         mostrarDuplicadoPublicado(boton);
         return;
@@ -60113,11 +60147,12 @@ abrirMenuTrajes(null, null, true);
       mostrarEstadoPanel("estadoGuardar", "Guardando…", "");
     actualizarBotonesGuardar();
     try {
-      // Anti-duplicados solo al publicar: pasar de privado a
-      // público, o cambiar aspecto/especiales de uno que sigue
-      // público. Guardar en privado siempre se permite, aunque
-      // sea duplicado; uno público sin tocar su
-      // aspecto/especiales no se autobloquea.
+      // Anti-duplicados solo hacia adelante, al publicar:
+      // pasar de privado a público, o cambiar traje, especiales
+      // o etiqueta de variantes de uno que sigue público.
+      // Guardar en privado siempre se permite, aunque sea
+      // duplicado; uno público sin tocar esa identidad no se
+      // autobloquea ni se modifica ningún publicado existente.
       var eraPrestado = modoGuardar === "cambios" &&
         !!(tuningCargado && tuningCargado.prestado);
       var esEditarEtiqueta = modoGuardar === "editar-etiqueta";
@@ -60133,19 +60168,32 @@ abrirMenuTrajes(null, null, true);
         : (tuningCargado && tuningCargado.propio
             ? tuningCargado.id : null);
       var comprobarDuplicado = false;
-      // Editar solo la etiqueta nunca dispara anti-duplicados
-      // ni cambia publicado/privado: comprobarDuplicado queda
-      // en false y abajo solo se actualiza datos.
       if (esEditarEtiqueta) {
-        comprobarDuplicado = false;
+        // Editar la etiqueta de un publicado propio cambia su
+        // identidad: si el conjunto nuevo coincide con otro
+        // publicado (propio o ajeno, excluyendo este registro)
+        // se bloquea y no se guarda. En privado o prestado, o
+        // sin cambiar el conjunto, se guarda como siempre.
+        comprobarDuplicado = !!(filaEditarEtiqueta &&
+          filaEditarEtiqueta.publico &&
+          !filaEditarEtiqueta.prestado &&
+          clavePublicacion(datosCandidato) !==
+            clavePublicacion(datosEditarMeta));
       } else if (modoGuardar === "editar-meta") {
         comprobarDuplicado = publicoElegido &&
           !publicoOriginalEditarMeta;
       } else if (modoGuardar === "cambios" && tuningCargado &&
           tuningCargado.propio && publicoElegido && !eraPrestado) {
+        // La foto guardada no trae la etiqueta: se reinyecta la
+        // guardada para comparar identidad contra identidad.
+        var datosPrevios = tuningCargado.datosGuardados
+          ? clonarDatos(tuningCargado.datosGuardados) : null;
+        if (datosPrevios && tuningCargado.etiquetasGuardadas)
+          datosPrevios.etiquetasPersonaje =
+            clonarDatos(tuningCargado.etiquetasGuardadas);
         comprobarDuplicado = !tuningCargado.publico ||
           clavePublicacion(datosCandidato) !==
-            clavePublicacion(tuningCargado.datosGuardados);
+            clavePublicacion(datosPrevios);
       }
       if (comprobarDuplicado &&
           await existeDuplicadoPublicado(datosCandidato,
