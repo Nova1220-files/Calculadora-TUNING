@@ -2428,8 +2428,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
     <!-- Guardar ya no pide nombre: se guarda directo con nombre
          automático personaje · traje. Este panel solo sale si
-         hay variantes de personaje que etiquetar, o para
-         editar la visibilidad de un guardado. -->
+         hay variantes de personaje que etiquetar, para editar
+         la visibilidad de un guardado o para editar solo la
+         etiqueta de personaje/variantes de un guardado propio
+         (o de la copia prestada) sin rehacer el tuning. -->
     <div id="vistaGuardar" hidden>
       <p id="textoGuardar">Elige la etiqueta de personaje para
         guardar tu T.U.N.I.N.G.</p>
@@ -58533,10 +58535,11 @@ abrirMenuTrajes(null, null, true);
   var panelFondo = $("panelCuentaFondo");
   var botonQueAbrioCuenta = null;
   var vistaActual = "";
-  var modoGuardar = "nuevo"; // nuevo | cambios | editar-meta
+  var modoGuardar = "nuevo"; // nuevo | cambios | editar-meta | editar-etiqueta
   var idEditarMeta = null;
   var datosEditarMeta = null;
   var publicoOriginalEditarMeta = false;
+  var filaEditarEtiqueta = null;
   var publicoElegido = false;
 
   function mostrarEstadoPanel(id, mensaje, tipo) {
@@ -58662,9 +58665,12 @@ abrirMenuTrajes(null, null, true);
   // marco e insignia por rareza, foto de cuerpo completo (rota
   // principal/alterna) y, en las esquinas inferiores, el icono
   // octagonal de la especial elegida en ese armado en vez de la
-  // insignia de rol 1/2. Debajo: nombre guardado, personaje ·
-  // set · traje, autor (publicados), visibilidad y fecha, con
-  // las acciones de siempre.
+  // insignia de rol 1/2. Debajo: si el nombre guardado es el
+  // automático de ese armado, una sola línea personaje · set ·
+  // traje como título, sin subtítulo duplicado; si es
+  // personalizado, título personalizado + subtítulo personaje ·
+  // set · traje. Después autor (publicados), visibilidad y
+  // fecha, con las acciones de siempre.
   function esquinaEspecialElegida(especial, indice) {
     var lado = indice === 0 ? "izquierda" : "derecha";
     var numero = indice + 1;
@@ -58771,6 +58777,42 @@ abrirMenuTrajes(null, null, true);
     return '<div class="fila-etiqueta-personaje">' + botones +
       "</div>";
   }
+  // Nombre automático derivado del mismo armado: «Personaje
+  // (Set) · Traje» (el que genera nombreAutomatico, con el set
+  // entre paréntesis), «Personaje · Traje» o «Personaje · Set ·
+  // Traje», también si quedó truncado a 80 al guardarse. Solo
+  // esos formatos cuentan como automático; cualquier otro
+  // nombre es personalizado y se conserva tal cual.
+  function esNombreAutomatico(nombre, info) {
+    if (!info || !info.disponible || !info.personaje) return false;
+    var guardado = String(nombre || "").trim()
+      .replace(/\s+/g, " ").replace(/\s*·\s*/g, " · ");
+    if (!guardado) return false;
+    var candidatos = [];
+    if (info.set && info.traje)
+      candidatos.push(info.personaje + " (" + info.set + ") · " +
+        info.traje);
+    if (info.traje)
+      candidatos.push(info.personaje + " · " + info.traje);
+    if (info.set && info.traje)
+      candidatos.push(info.personaje + " · " + info.set +
+        " · " + info.traje);
+    if (!info.traje && info.set)
+      candidatos.push(info.personaje + " (" + info.set + ")");
+    if (!info.traje && !info.set)
+      candidatos.push(info.personaje);
+    return candidatos.some(function (candidato) {
+      var completo = candidato.trim().replace(/\s+/g, " ")
+        .replace(/\s*·\s*/g, " · ");
+      if (guardado === completo) return true;
+      // Truncado a 80 como en nombreAutomatico: corte, recorte
+      // de espacios y de un «·» final que haya quedado suelto.
+      var truncado = completo.slice(0, 80).trim()
+        .replace(/·\s*$/, "").trim();
+      return guardado === truncado ||
+        guardado === completo.slice(0, 80).trim();
+    });
+  }
   function tarjetaHTML(fila, origen) {
     // En «Publicados» lo propio sigue siendo propio: se carga
     // para editarlo, no como copia de otro usuario. El marcador
@@ -58846,7 +58888,9 @@ abrirMenuTrajes(null, null, true);
     var notaPublicado = "";
     if (origen === "publicados") {
       // El creador va en cada tarjeta publicada, también en la
-      // propia, justo debajo de personaje · set · traje.
+      // propia, justo debajo del título (la línea personaje ·
+      // set · traje, o el nombre personalizado con su
+      // subtítulo personaje · set · traje).
       var creador = creadorPublicado(fila);
       autor = '<div class="tarjeta-tuning-meta ' +
         'tarjeta-tuning-creador">por ' +
@@ -58872,8 +58916,8 @@ abrirMenuTrajes(null, null, true);
     }
     // Etiquetas de personaje (naranja), de stats (morada) y de
     // utilidad del especial (celestes) en la misma fila con
-    // wrap: en Guardados bajo el nombre del traje (la línea
-    // personaje · set · traje); en Publicados bajo el
+    // wrap: en Guardados bajo el título/subtítulo personaje ·
+    // set · traje; en Publicados bajo el
     // creador/publicador. Stats y utilidad se derivan al pintar
     // de datos.normales/especiales, sin campo guardado.
     var etiqueta = etiquetaHTML(
@@ -58894,13 +58938,19 @@ abrirMenuTrajes(null, null, true);
       : etiqueta + autor;
     // Duplicar y publicar desde la lista también exigen las
     // 12 ranuras llenas; despublicar y borrar nunca se apagan.
+    // «Editar etiqueta» (propio en Mis/Publicados, y la copia
+    // prestada en Mis) no exige rehacer el tuning ni las 12
+    // ranuras: solo cambia datos.etiquetasPersonaje de esa
+    // fila propia. En publicados ajenos no se ofrece.
     var conteoFila = conteoRanuras(fila.datos);
     var acciones = prestado
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
+        '<button type="button" class="secundario" data-accion="editar-etiqueta">Editar etiqueta</button>' +
         '<button type="button" class="peligro" data-accion="quitar-prestado">Quitar de prestados</button>'
       : esMio
       ? '<button type="button" data-accion="cargar">Cargar y editar</button>' +
         '<button type="button" class="secundario" data-accion="editar">Editar visibilidad</button>' +
+        '<button type="button" class="secundario" data-accion="editar-etiqueta">Editar etiqueta</button>' +
         '<button type="button" class="secundario" data-accion="duplicar"' +
           (conteoFila.completo ? ""
             : ' disabled title="' + escapar(textoFaltanRanuras(
@@ -58921,17 +58971,28 @@ abrirMenuTrajes(null, null, true);
         (fila.publico ? " publico" : "") + '">' +
         (fila.publico ? "Público · Tuyo" : "Privado") + "</span>"
       : "";
+    // Sin duplicar: si el nombre guardado es el automático de
+    // este mismo personaje/set/traje, una sola línea con la
+    // información completa como título y sin subtítulo; si es
+    // personalizado, título personalizado + subtítulo
+    // personaje · set · traje.
+    var meta = metaArmado(fila.datos);
+    var automaticoTarjeta = esNombreAutomatico(fila.nombre, info);
+    var tituloTarjeta = automaticoTarjeta ? meta : fila.nombre;
+    var subtituloTarjeta = automaticoTarjeta
+      ? ""
+      : '<div class="tarjeta-tuning-meta">' + escapar(meta) +
+        "</div>";
     return '<article class="tarjeta-tuning traje-global-card' +
       (disponible
         ? " rareza-" + info.rareza.toLowerCase() : "") +
       '" data-id="' + escapar(fila.id) + '">' +
       foto +
       '<div class="tarjeta-tuning-cabecera">' +
-        '<div class="tarjeta-tuning-nombre">' + escapar(fila.nombre) +
-        "</div>" + insignia +
+        '<div class="tarjeta-tuning-nombre">' +
+        escapar(tituloTarjeta) + "</div>" + insignia +
       "</div>" +
-      '<div class="tarjeta-tuning-meta">' +
-        escapar(metaArmado(fila.datos)) + "</div>" +
+      subtituloTarjeta +
       bloqueEtiqueta +
       (disponible && info.proximo
         ? '<div class="traje-global-lanzamiento">Próximamente' +
@@ -58997,11 +59058,18 @@ abrirMenuTrajes(null, null, true);
     var utilidadesBusqueda = puente && puente.etiquetasUtilidad
       ? puente.etiquetasUtilidad(fila.datos) : [];
     // Texto libre parcial, sin acentos ni mayúsculas: nombre del
-    // T.U.N.I.N.G., personaje, nombre del traje y etiquetas.
+    // T.U.N.I.N.G., personaje, nombre del traje y etiquetas
+    // (también estilo y rol de cada variante marcada en la
+    // etiqueta de personaje, para encontrarlo por ellas).
     var bolsa = [fila.nombre,
       nombres ? nombres.personaje : "",
       nombres ? nombres.traje : "",
       etiquetaBusqueda ? etiquetaBusqueda.nombreCorto : "",
+      etiquetaBusqueda && etiquetaBusqueda.variantes
+        ? etiquetaBusqueda.variantes.map(function (v) {
+            return (v.estilo || "") + " " + (v.nombreRol || "") +
+              " " + (v.nombre || "");
+          }).join(" ") : "",
       // El buscador general también encuentra por el nombre de
       // las etiquetas de stats y de utilidad (con o sin su emoji
       // y sin acentos) y por los alias: los nombres anteriores
@@ -59356,6 +59424,7 @@ abrirMenuTrajes(null, null, true);
   // ---------- Guardar / editar ----------
   function textoConfirmarGuardar() {
     return modoGuardar === "cambios" ? "Guardar cambios"
+      : modoGuardar === "editar-etiqueta" ? "Guardar etiqueta"
       : modoGuardar === "editar-meta" ? "Guardar"
       : "Guardar T.U.N.I.N.G.";
   }
@@ -59389,14 +59458,19 @@ abrirMenuTrajes(null, null, true);
   // el T.U.N.I.N.G. (la elegida viene marcada; al editar se
   // precarga la selección guardada) y solo esa elección sale
   // antes de guardar. Con una sola variante no sale panel: se
-  // etiqueta esa y se guarda directo. Devuelve true si la
-  // pestañita quedó visible. Cancelar cierra el panel sin
-  // guardar, como siempre.
+  // etiqueta esa y se guarda directo. Al editar solo la
+  // etiqueta de un guardado (datosBase de esa fila, panel
+  // forzado) se precargan las variantes marcadas en
+  // datos.etiquetasPersonaje o, en guardados viejos sin
+  // elección, la derivada de su set armado; sale panel aunque
+  // haya una sola variante. Devuelve true si la pestañita
+  // quedó visible. Cancelar cierra el panel sin guardar,
+  // como siempre.
   var seleccionEtiquetas = null;
-  function prepararEtiquetas(opciones) {
+  function prepararEtiquetas(opciones, datosBase, forzarVisible) {
     seleccionEtiquetas = null;
     var seccion = $("seccionEtiquetas");
-    var datos = datosActuales();
+    var datos = datosBase || datosActuales();
     var info = datos && puente && puente.variantesEtiqueta
       ? puente.variantesEtiqueta(datos.personajeId) : null;
     if (!info) { seccion.hidden = true; return false; }
@@ -59412,9 +59486,15 @@ abrirMenuTrajes(null, null, true);
           info.personajeId)
         marcadas = previa.sets.slice();
     }
+    if ((!marcadas || !marcadas.length) && datosBase &&
+        puente.etiqueta) {
+      var derivada = puente.etiqueta(datosBase);
+      if (derivada && derivada.sets.length)
+        marcadas = derivada.sets.slice();
+    }
     if (!marcadas || !marcadas.length) marcadas = [info.actualId];
     seleccionEtiquetas = { info: info, marcadas: marcadas };
-    if (info.variantes.length < 2) {
+    if (info.variantes.length < 2 && !forzarVisible) {
       seccion.hidden = true;
       return false;
     }
@@ -59530,9 +59610,10 @@ abrirMenuTrajes(null, null, true);
     opciones = opciones || {};
     // Ninguna ruta guarda con el armado incompleto (nuevo,
     // cambios, como nuevo, prestado editado). Editar
-    // visibilidad no toca el armado y sí abre su panel;
-    // publicar desde ahí se guarda en el envío del formulario.
-    if (modo !== "editar-meta") {
+    // visibilidad y editar solo la etiqueta no tocan el
+    // armado y sí abren su panel; publicar desde editar
+    // visibilidad se guarda en el envío del formulario.
+    if (modo !== "editar-meta" && modo !== "editar-etiqueta") {
       var datosGuardar = datosActuales();
       var conteoGuardar = conteoRanuras(datosGuardar);
       if (!conteoGuardar.completo) {
@@ -59552,13 +59633,20 @@ abrirMenuTrajes(null, null, true);
       abrirPanelCuenta("vincular", boton);
       return;
     }
-    if (modo !== "editar-meta" && !(puente && puente.hayArmado())) {
+    if (modo !== "editar-meta" && modo !== "editar-etiqueta" &&
+        !(puente && puente.hayArmado())) {
       mostrarAviso("<b>Primero elige personaje y traje</b> para " +
         "guardar un T.U.N.I.N.G.");
       if (vistaApartado) window.scrollTo(0, 0);
       return;
     }
     modoGuardar = modo;
+    filaEditarEtiqueta = modo === "editar-etiqueta"
+      ? { id: opciones.id || null,
+          nombre: opciones.nombre || "",
+          publico: !!opciones.publico,
+          prestado: !!opciones.prestado }
+      : null;
     idEditarMeta = opciones.id || null;
     datosEditarMeta = opciones.datos
       ? clonarDatos(opciones.datos) : null;
@@ -59582,14 +59670,24 @@ abrirMenuTrajes(null, null, true);
     if (modo === "editar-meta") {
       seleccionEtiquetas = null;
       $("seccionEtiquetas").hidden = true;
+    } else if (modo === "editar-etiqueta") {
+      variantesVisibles = prepararEtiquetas(opciones,
+        opciones.datos || null, true);
+      if (!variantesVisibles || !seleccionEtiquetas) {
+        mostrarAviso("<b>No se pudo editar la etiqueta.</b> " +
+          "Ese personaje ya no está en el catálogo actual.");
+        return;
+      }
     } else {
       variantesVisibles = prepararEtiquetas(opciones);
     }
-    if (modo !== "editar-meta" && !variantesVisibles) {
+    if (modo !== "editar-meta" && modo !== "editar-etiqueta" &&
+        !variantesVisibles) {
       ejecutarGuardar(boton);
       return;
     }
-    var nombreFinal = modo === "editar-meta"
+    var nombreFinal = modo === "editar-meta" ||
+        modo === "editar-etiqueta"
       ? "" : nombreParaGuardar();
     $("textoGuardar").textContent =
       modo === "cambios" && tuningCargado && tuningCargado.prestado
@@ -59609,6 +59707,18 @@ abrirMenuTrajes(null, null, true);
               "publicarlo.")
         : modo === "editar-meta"
           ? "Cambia la visibilidad; el armado guardado no se toca."
+          : modo === "editar-etiqueta"
+          ? (filaEditarEtiqueta && filaEditarEtiqueta.prestado
+              ? "Marca para qué variantes es este T.U.N.I.N.G. " +
+                "Solo cambia la etiqueta de tu copia prestada; " +
+                "el publicado original, el armado y la " +
+                "visibilidad no se tocan."
+              : "Marca para qué variantes es este T.U.N.I.N.G. " +
+                "Solo cambia la etiqueta de personaje; el " +
+                "armado, el nombre y la visibilidad (" +
+                (filaEditarEtiqueta && filaEditarEtiqueta.publico
+                  ? "público" : "privado") +
+                ") no se tocan.")
           : "Se guardará como «" + nombreFinal + "», privado " +
             "en tu cuenta; después de guardarlo podrás " +
             "publicarlo.";
@@ -59616,6 +59726,8 @@ abrirMenuTrajes(null, null, true);
     abrirPanelCuenta("guardar", boton);
     if (modo === "editar-meta")
       $("tituloPanelCuenta").textContent = "Editar visibilidad";
+    if (modo === "editar-etiqueta")
+      $("tituloPanelCuenta").textContent = "Editar etiqueta";
     var primeraVariante = $("opcionesEtiquetas")
       .querySelector("[data-variante-etiqueta]");
     if (variantesVisibles && primeraVariante)
@@ -59694,7 +59806,8 @@ abrirMenuTrajes(null, null, true);
         // Re-publicar no pregunta de nuevo: conserva la
         // etiqueta guardada (normalizada a la entrada actual;
         // un guardado viejo deriva solo su set armado). Para
-        // cambiarla está «Guardar cambios» con su pestañita.
+        // cambiarla está «Editar etiqueta» en la tarjeta o
+        // «Guardar cambios» con su pestañita.
         var etiquetaActual = puente.etiqueta({
           personajeId: datos.personajeId,
           etiquetasPersonaje:
@@ -59790,7 +59903,9 @@ abrirMenuTrajes(null, null, true);
     // Última guarda antes de escribir en la base: guardar el
     // armado (nuevo/cambios) exige las 12 ranuras; publicar
     // desde editar-meta exige completo el armado guardado.
-    if (modoGuardar !== "editar-meta") {
+    // Editar solo la etiqueta no exige rehacer el tuning.
+    if (modoGuardar !== "editar-meta" &&
+        modoGuardar !== "editar-etiqueta") {
       var conteoEnvio = conteoRanuras(datosActuales());
       if (!conteoEnvio.completo) {
         errorGuardar(textoFaltanRanuras(conteoEnvio, "guardar"));
@@ -59805,7 +59920,8 @@ abrirMenuTrajes(null, null, true);
         return;
       }
     }
-    var nombre = modoGuardar === "editar-meta"
+    var nombre = modoGuardar === "editar-meta" ||
+        modoGuardar === "editar-etiqueta"
       ? "" : nombreParaGuardar();
     var etiquetasElegidas = modoGuardar === "editar-meta"
       ? null : datosEtiquetasElegidas();
@@ -59833,16 +59949,25 @@ abrirMenuTrajes(null, null, true);
       // aspecto/especiales no se autobloquea.
       var eraPrestado = modoGuardar === "cambios" &&
         !!(tuningCargado && tuningCargado.prestado);
+      var esEditarEtiqueta = modoGuardar === "editar-etiqueta";
       var datosCandidato = modoGuardar === "editar-meta"
-        ? datosEditarMeta : datosActuales();
+        ? datosEditarMeta
+        : esEditarEtiqueta ? clonarDatos(datosEditarMeta)
+        : datosActuales();
       if (datosCandidato && etiquetasElegidas)
         datosCandidato.etiquetasPersonaje = etiquetasElegidas;
-      var idCandidato = modoGuardar === "editar-meta"
+      var idCandidato = modoGuardar === "editar-meta" ||
+          esEditarEtiqueta
         ? idEditarMeta
         : (tuningCargado && tuningCargado.propio
             ? tuningCargado.id : null);
       var comprobarDuplicado = false;
-      if (modoGuardar === "editar-meta") {
+      // Editar solo la etiqueta nunca dispara anti-duplicados
+      // ni cambia publicado/privado: comprobarDuplicado queda
+      // en false y abajo solo se actualiza datos.
+      if (esEditarEtiqueta) {
+        comprobarDuplicado = false;
+      } else if (modoGuardar === "editar-meta") {
         comprobarDuplicado = publicoElegido &&
           !publicoOriginalEditarMeta;
       } else if (modoGuardar === "cambios" && tuningCargado &&
@@ -59861,7 +59986,21 @@ abrirMenuTrajes(null, null, true);
         return;
       }
       var fila = null;
-      if (modoGuardar === "editar-meta") {
+      if (esEditarEtiqueta) {
+        // Solo datos.etiquetasPersonaje dentro de datos: el
+        // resto de datos va clonado tal cual (ranuras,
+        // especiales, cartas, aliados, PU y marcas de
+        // prestado) y no se mandan nombre ni publico.
+        var respEtiqueta = await cliente.from("tunings")
+          .update({ datos: datosCandidato })
+          .eq("id", idEditarMeta).eq("usuario_id", usuario.id)
+          .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
+          .maybeSingle();
+        if (respEtiqueta.error) throw respEtiqueta.error;
+        if (!respEtiqueta.data)
+          throw new Error("row-level security");
+        fila = respEtiqueta.data;
+      } else if (modoGuardar === "editar-meta") {
         // Solo visibilidad: el nombre guardado no se toca.
         var respMeta = await cliente.from("tunings")
           .update({ publico: publicoElegido })
@@ -59892,7 +60031,19 @@ abrirMenuTrajes(null, null, true);
         fila = respNuevo.data;
       }
       sincronizarFilaEnListas(fila);
-      if (modoGuardar === "editar-meta") {
+      if (esEditarEtiqueta) {
+        // Si es el cargado en pantalla, su etiqueta guardada
+        // se actualiza para precargarla al guardar cambios;
+        // el armado y su estado prestado/público no cambian.
+        if (tuningCargado && tuningCargado.propio &&
+            tuningCargado.id === fila.id) {
+          tuningCargado.nombre = fila.nombre;
+          tuningCargado.publico = fila.publico;
+          tuningCargado.etiquetasGuardadas = fila.datos &&
+            fila.datos.etiquetasPersonaje
+            ? clonarDatos(fila.datos.etiquetasPersonaje) : null;
+        }
+      } else if (modoGuardar === "editar-meta") {
         // Solo visibilidad: si es el cargado, se actualiza
         // sin marcar como guardados cambios del armado pendientes.
         if (tuningCargado && tuningCargado.propio &&
@@ -59917,7 +60068,18 @@ abrirMenuTrajes(null, null, true);
       if (panelAbierto) cerrarPanelCuenta();
       pintarMis();
       pintarPublicados();
-      mostrarAviso(eraPrestado
+      mostrarAviso(esEditarEtiqueta
+        ? "<b>Etiqueta actualizada.</b> «" +
+          escapar(fila.nombre) + "»" +
+          (filaEditarEtiqueta && filaEditarEtiqueta.prestado
+            ? " sigue prestado; solo cambió la etiqueta de " +
+              "tu copia, el publicado original no se tocó."
+            : fila.publico
+            ? " sigue público; solo cambió su etiqueta de " +
+              "personaje."
+            : " sigue privado; solo cambió su etiqueta de " +
+              "personaje.")
+        : eraPrestado
         ? "<b>Guardado en «Mis T.U.N.I.N.G.».</b> «" +
           escapar(fila.nombre) + "» dejó de ser prestado y " +
           "quedó privado en tu cuenta. Ya puedes publicarlo " +
@@ -60199,7 +60361,8 @@ abrirMenuTrajes(null, null, true);
       return;
     }
     if (!cliente || !usuario) return;
-    if (prestado && accion !== "confirmar-borrado") {
+    if (prestado && accion !== "confirmar-borrado" &&
+        accion !== "editar-etiqueta") {
       mostrarEstadoPanel(estadoId,
         "Mientras siga prestado no se puede publicar, " +
         "duplicar ni editar visibilidad. Cárgalo, " +
@@ -60227,6 +60390,28 @@ abrirMenuTrajes(null, null, true);
         abrirGuardar("editar-meta", {
           id: fila.id, publico: fila.publico,
           datos: fila.datos
+        }, boton);
+      } else if (accion === "editar-etiqueta") {
+        // Solo filas propias: en Mis (incluida la copia
+        // prestada) y en Publicados propio. Un publicado
+        // ajeno nunca se edita desde aquí.
+        if (!esPropio) return;
+        if (!puente || !puente.variantesEtiqueta ||
+            !puente.variantesEtiqueta(
+              fila.datos && fila.datos.personajeId)) {
+          mostrarEstadoPanel(estadoId,
+            "Ese personaje ya no está en el catálogo actual " +
+            "y no se puede editar su etiqueta.", "error");
+          return;
+        }
+        abrirGuardar("editar-etiqueta", {
+          id: fila.id, publico: fila.publico,
+          datos: fila.datos, nombre: fila.nombre,
+          prestado: prestado,
+          etiquetas: fila.datos &&
+            fila.datos.etiquetasPersonaje
+            ? clonarDatos(fila.datos.etiquetasPersonaje)
+            : null
         }, boton);
       } else if (accion === "duplicar") {
         var nombreCopia = (fila.nombre + " (copia)").slice(0, 80);
