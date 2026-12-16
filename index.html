@@ -1814,10 +1814,19 @@
   /* Confirmación de borrado: encima del panel de guardar y del
      apartado, sin confundirse con él. */
   .panel-ayuda-fondo.modal-cuenta-fondo{z-index:90}
-  /* Aviso temporal centrado (guardado y duplicado publicado):
-     mismo estilo de tarjeta que el modal, pero sin fondo que
-     bloquee ni botón; no captura toques y se desvanece solo
-     tras unos instantes para no interrumpir la fluidez. */
+  /* Aviso temporal centrado: formato único de los avisos de
+     acción (guardar, publicar/despublicar, cargar, duplicar,
+     borrar ya confirmado, prestados, compartir, reporte
+     enviado, sesión, errores de una acción) y de activar o
+     desactivar interruptores. Mismo estilo de tarjeta que el
+     modal, pero sin fondo que bloquee ni botón; no captura
+     toques y se desvanece solo tras unos instantes para no
+     interrumpir la fluidez. Regla para avisos futuros: si es
+     el resultado de una acción, va en este formato; quedan
+     fuera las confirmaciones destructivas (modal y «¿Borrar?»
+     de la tarjeta, que piden decidir), los estados de carga o
+     progreso, la validación dentro de un panel/formulario y
+     las notas persistentes que explican un estado. */
   .aviso-temporal{position:fixed;inset:0;z-index:95;display:grid;
     place-items:center;padding:16px 14px
     calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -2037,6 +2046,36 @@
   .cuenta-conteo{margin-top:10px;color:var(--suave);
     font-size:.88rem;font-weight:800}
   .cuenta-conteo:empty{display:none}
+  /* Paginación de Guardados y Publicados: 24 tarjetas por
+     página, con Anterior/Siguiente y números (elipsis si hay
+     muchas). Va arriba y abajo de cada lista; en celular los
+     controles se acomodan en dos renglones sin desbordar. */
+  .paginacion-cuenta{display:flex;flex-wrap:wrap;gap:6px;
+    align-items:center;justify-content:center;margin-top:14px}
+  .paginacion-cuenta[hidden]{display:none !important}
+  .paginacion-cuenta button{min-width:44px;min-height:44px;
+    padding:8px 12px;border-radius:10px;background:#1d1a16;
+    color:var(--texto);border:1.5px solid var(--borde);
+    font-size:.92rem;font-weight:900;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .paginacion-cuenta button:hover:not(:disabled){
+    border-color:var(--acento)}
+  .paginacion-cuenta button:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .paginacion-cuenta button:disabled{opacity:.42;
+    cursor:not-allowed}
+  .paginacion-cuenta button[aria-current="page"]{
+    background:var(--acento);color:#241a05;
+    border-color:rgba(0,0,0,.45)}
+  .paginacion-cuenta .paginacion-elipsis{
+    min-width:24px;text-align:center;color:var(--suave);
+    font-weight:900}
+  @media(max-width:520px){
+    .paginacion-cuenta{gap:5px}
+    .paginacion-cuenta button{min-width:40px;padding:8px 9px;
+      font-size:.88rem}
+    .paginacion-cuenta .paginacion-elipsis{min-width:18px}
+  }
   button.marcador-prestado{position:absolute;top:7px;right:7px;
     z-index:4;width:44px;height:44px;min-height:44px;padding:9px;
     display:grid;place-items:center;border-radius:10px;
@@ -2495,9 +2534,13 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </div>
       </div>
       <div class="cuenta-conteo" id="conteoMis"></div>
+      <nav class="paginacion-cuenta" id="paginacionMisArriba"
+        aria-label="Páginas de T.U.N.I.N.G. guardados" hidden></nav>
       <div class="cuenta-estado" id="estadoMis" role="status"
         aria-live="polite" hidden></div>
       <div class="lista-tunings" id="listaMis"></div>
+      <nav class="paginacion-cuenta" id="paginacionMisAbajo"
+        aria-label="Páginas de T.U.N.I.N.G. guardados" hidden></nav>
     </div>
 
     <div id="vistaPublicados" hidden>
@@ -2582,9 +2625,13 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </div>
       </div>
       <div class="cuenta-conteo" id="conteoPublicados"></div>
+      <nav class="paginacion-cuenta" id="paginacionPublicadosArriba"
+        aria-label="Páginas de T.U.N.I.N.G. publicados" hidden></nav>
       <div class="cuenta-estado" id="estadoPublicados" role="status"
         aria-live="polite" hidden></div>
       <div class="lista-tunings" id="listaPublicados"></div>
+      <nav class="paginacion-cuenta" id="paginacionPublicadosAbajo"
+        aria-label="Páginas de T.U.N.I.N.G. publicados" hidden></nav>
     </div>
 
     <!-- Guardar ya no pide nombre: se guarda directo con nombre
@@ -56063,6 +56110,11 @@ function pintarPU(){
     pintar();
     const btn = $("btnPUActivo");
     if (btn) btn.focus();
+    if (window.__avisoTemporal) window.__avisoTemporal.mostrar(
+      pu.nombre + (puActivo ? " activado" : " desactivado"),
+      puActivo
+        ? "Sumando en dorado mientras esté activo."
+        : "Ya no suma en dorado.");
   });
 }
 
@@ -57298,7 +57350,9 @@ async function compartirImagen(modo, boton){
         await navigator.clipboard.write([
           new ClipboardItem({ "image/png": promesaBlob })
         ]);
-        estadoTexto.textContent = "Imagen copiada. Pégala donde quieras.";
+        estadoTexto.textContent = "";
+        if (window.__avisoTemporal) window.__avisoTemporal
+          .mostrar("Imagen copiada", "Pégala donde quieras.");
         return;
       } catch (err) {
         // Sin permiso de portapapeles: se intenta compartir/descargar
@@ -57318,11 +57372,15 @@ async function compartirImagen(modo, boton){
                    completo: `T.U.N.I.N.G. y estadísticas de ${personaje.nombre}` }[modo],
           text: `${personaje.nombre} · ${traje.nombre}`
         });
-        estadoTexto.textContent = "Imagen compartida.";
+        estadoTexto.textContent = "";
+        if (window.__avisoTemporal) window.__avisoTemporal
+          .mostrar("Imagen compartida", "");
         return;
       } catch (err) {
         if (err && err.name === "AbortError") {
-          estadoTexto.textContent = "Compartir cancelado.";
+          estadoTexto.textContent = "";
+          if (window.__avisoTemporal) window.__avisoTemporal
+            .mostrar("Compartir cancelado", "");
           return;
         }
         // Si la hoja de compartir falla, se descarga la imagen
@@ -57336,9 +57394,14 @@ async function compartirImagen(modo, boton){
     enlace.click();
     enlace.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    estadoTexto.textContent = "Imagen descargada.";
+    estadoTexto.textContent = "";
+    if (window.__avisoTemporal) window.__avisoTemporal
+      .mostrar("Imagen descargada", "");
   } catch (err) {
-    estadoTexto.textContent = "No se pudo generar la imagen. Inténtalo de nuevo.";
+    estadoTexto.textContent = "";
+    if (window.__avisoTemporal) window.__avisoTemporal
+      .mostrar("No se pudo generar la imagen",
+        "Inténtalo de nuevo.", true);
   } finally {
     botones.forEach(b => { b.disabled = false; });
     boton.textContent = textoOriginal;
@@ -57380,6 +57443,12 @@ document.querySelectorAll("[data-compartir]").forEach(boton => {
 $("btnEspecialActivo").addEventListener("click", () => {
   verEspecialActivo = !verEspecialActivo;
   pintar();
+  if (window.__avisoTemporal) window.__avisoTemporal.mostrar(
+    "T.U.N.I.N.G. especial " +
+      (verEspecialActivo ? "activado" : "desactivado"),
+    verEspecialActivo
+      ? "Su efecto suma en azul cuando esté activo."
+      : "Su efecto ya no suma en azul.");
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -57666,12 +57735,66 @@ abrirMenuTrajes(null, null, true);
     document.getElementById("btnMisTunings"),
     document.getElementById("btnVincularPrincipal")
   ];
-  function mostrarAviso(html, boton) {
-    avisoTexto.innerHTML = html;
-    aviso.hidden = false;
-    botonesAviso.forEach(function (b) {
-      b.setAttribute("aria-expanded", String(b === boton));
+  // Núcleo único del aviso temporal centrado, para toda la
+  // calculadora (compartir, reporte, cuenta e interruptores):
+  // aparece unos instantes y se desvanece solo, sin botón ni
+  // fondo que bloquee; como no captura toques, quien opera
+  // sigue sin interrupción. Si llega otro aviso encima,
+  // reinicia el tiempo. Sin duración explícita, los cuerpos
+  // largos se quedan un poco más para poder leerse.
+  var temporizadoresAvisoTemporal = [];
+  function mostrarAvisoTemporal(titulo, cuerpo, esAlerta,
+      duracion) {
+    var caja = document.getElementById("avisoTemporal");
+    if (!caja) return;
+    temporizadoresAvisoTemporal.forEach(function (t) {
+      clearTimeout(t);
     });
+    temporizadoresAvisoTemporal = [];
+    document.getElementById("tituloAvisoTemporal")
+      .textContent = titulo;
+    document.getElementById("cuerpoAvisoTemporal")
+      .textContent = cuerpo || "";
+    document.getElementById("avisoTemporalTarjeta")
+      .setAttribute("role", esAlerta ? "alert" : "status");
+    caja.hidden = false;
+    caja.classList.remove("visible");
+    // Reflujo para que la entrada también se desvanezca suave
+    // cuando el aviso anterior aún estaba en pantalla.
+    void caja.offsetWidth;
+    caja.classList.add("visible");
+    var espera = duracion || Math.min(7500, Math.max(
+      esAlerta ? 3800 : 2800,
+      1800 + String(cuerpo || "").length * 26));
+    temporizadoresAvisoTemporal.push(setTimeout(function () {
+      caja.classList.remove("visible");
+      temporizadoresAvisoTemporal.push(setTimeout(function () {
+        caja.hidden = true;
+      }, 500));
+    }, espera));
+  }
+  window.__avisoTemporal = { mostrar: mostrarAvisoTemporal };
+  // Los avisos de acción que antes iban a la caja fija superior
+  // («<b>Título.</b> cuerpo») ahora van al temporal centrado:
+  // el <b> inicial es el título y el resto, el cuerpo. La caja
+  // superior ya no se muestra.
+  function mostrarAviso(html, boton) {
+    aviso.hidden = true;
+    avisoTexto.innerHTML = "";
+    botonesAviso.forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+    });
+    var temporal = document.createElement("div");
+    temporal.innerHTML = html;
+    var negrita = temporal.querySelector("b");
+    var titulo = negrita ? negrita.textContent.trim() : "";
+    if (negrita) negrita.remove();
+    var cuerpo = temporal.textContent.trim()
+      .replace(/\s+/g, " ");
+    if (!titulo) { titulo = cuerpo; cuerpo = ""; }
+    var esAlerta = /^(No se|Armado incompleto|Primero|Sin cambios|Guarda primero|Es una copia|Ya está|Vinculación no)/.test(titulo);
+    mostrarAvisoTemporal(titulo.replace(/\.$/, ""), cuerpo,
+      esAlerta);
   }
   window.__avisoCuenta = { mostrar: mostrarAviso };
   document.getElementById("btnCerrarAvisoCuenta")
@@ -57829,7 +57952,9 @@ abrirMenuTrajes(null, null, true);
       websiteReporte.value = "";
       intentoEnvioReporte = false;
       actualizarContadorReporte();
-      mostrarEstadoReporte("Reporte enviado. ¡Gracias por avisar!", "exito");
+      limpiarEstadoReporte();
+      mostrarAvisoTemporal("Reporte enviado",
+        "¡Gracias por avisar!");
     } catch (error) {
       mostrarEstadoReporte(
         error && error.name === "AbortError"
@@ -58041,6 +58166,14 @@ abrirMenuTrajes(null, null, true);
   var marcandoPrestado = false;
   // Pestaña de guardados: todos | mis | prestados.
   var pestanaMis = "todos";
+  // Paginación de Guardados y Publicados: 24 tarjetas por
+  // página en cada lista, con su página actual independiente.
+  // Cambiar pestaña, buscador, filtro u orden vuelve a la
+  // página 1; si los resultados bajan (borrar, quitar prestado,
+  // despublicar), la página se ajusta a la última disponible.
+  var TARJETAS_POR_PAGINA = 24;
+  var paginaMis = 1;
+  var paginaPublicados = 1;
   var accionModalCuenta = null;
   var botonQueAbrioModalCuenta = null;
 
@@ -58411,34 +58544,24 @@ abrirMenuTrajes(null, null, true);
     (opciones.cancelar ? cancelar : confirmar)
       .focus({ preventScroll: true });
   }
-  // Aviso temporal centrado: aparece unos instantes y se
-  // desvanece solo, sin botón ni fondo que bloquee; como no
-  // captura toques, quien opera sigue sin interrupción. Si
-  // llega otro aviso encima, reinicia el tiempo.
-  var temporizadoresAvisoTemporal = [];
-  function mostrarAvisoTemporal(titulo, cuerpo, esAlerta, duracion) {
-    var aviso = $("avisoTemporal");
-    if (!aviso) return;
-    temporizadoresAvisoTemporal.forEach(function (t) {
-      clearTimeout(t);
-    });
-    temporizadoresAvisoTemporal = [];
-    $("tituloAvisoTemporal").textContent = titulo;
-    $("cuerpoAvisoTemporal").textContent = cuerpo;
-    $("avisoTemporalTarjeta").setAttribute("role",
-      esAlerta ? "alert" : "status");
-    aviso.hidden = false;
-    aviso.classList.remove("visible");
-    // Reflujo para que la entrada también se desvanezca suave
-    // cuando el aviso anterior aún estaba en pantalla.
-    void aviso.offsetWidth;
-    aviso.classList.add("visible");
-    temporizadoresAvisoTemporal.push(setTimeout(function () {
-      aviso.classList.remove("visible");
-      temporizadoresAvisoTemporal.push(setTimeout(function () {
-        aviso.hidden = true;
-      }, 500));
-    }, duracion || (esAlerta ? 3800 : 2800)));
+  // Aviso temporal centrado: el núcleo vive en el script de
+  // la previa (window.__avisoTemporal) para que toda la
+  // calculadora use el mismo formato. Regla: el resultado de
+  // una acción y activar/desactivar van en este formato; las
+  // confirmaciones destructivas, la carga/progreso y la
+  // validación dentro de un panel no cambian.
+  function mostrarAvisoTemporal(titulo, cuerpo, esAlerta,
+      duracion) {
+    if (window.__avisoTemporal)
+      window.__avisoTemporal.mostrar(titulo, cuerpo, esAlerta,
+        duracion);
+  }
+  // Resultado de una acción en las listas: temporal centrado y
+  // sin dejar caja fija en Guardados/Publicados.
+  function mostrarAvisoAccionLista(estadoId, titulo, cuerpo,
+      esAlerta) {
+    if (estadoId) mostrarEstadoPanel(estadoId, "", "");
+    mostrarAvisoTemporal(titulo, cuerpo, esAlerta);
   }
   function mostrarDuplicadoPublicado(boton) {
     // Texto exacto pedido por Noe, también cuando el
@@ -59678,6 +59801,83 @@ abrirMenuTrajes(null, null, true);
         });
       });
   }
+  // Recorta las filas ya filtradas y ordenadas a la página
+  // pedida, ajustándola si quedó fuera de rango porque los
+  // resultados bajaron. Devuelve la página efectiva y el
+  // rango 1-based que se muestra (0–0 si no hay filas).
+  function paginarFilas(filas, pagina) {
+    var totalPaginas = Math.max(1,
+      Math.ceil(filas.length / TARJETAS_POR_PAGINA));
+    var efectiva = Math.min(Math.max(1, pagina || 1),
+      totalPaginas);
+    var inicio = (efectiva - 1) * TARJETAS_POR_PAGINA;
+    var paginaFilas = filas.slice(inicio,
+      inicio + TARJETAS_POR_PAGINA);
+    return {
+      filas: paginaFilas,
+      pagina: efectiva,
+      totalPaginas: totalPaginas,
+      desde: paginaFilas.length ? inicio + 1 : 0,
+      hasta: inicio + paginaFilas.length
+    };
+  }
+  // Números de página a mostrar, con "…" donde se saltan:
+  // siempre la primera, la última y la ventana alrededor de
+  // la actual (p. ej. 1 … 4 5 6 … 12).
+  function numerosPagina(actual, totalPaginas) {
+    if (totalPaginas <= 7) {
+      var todas = [];
+      for (var i = 1; i <= totalPaginas; i++) todas.push(i);
+      return todas;
+    }
+    var numeros = [1];
+    var desde = Math.max(2, actual - 1);
+    var hasta = Math.min(totalPaginas - 1, actual + 1);
+    if (desde > 2) numeros.push("…");
+    for (var n = desde; n <= hasta; n++) numeros.push(n);
+    if (hasta < totalPaginas - 1) numeros.push("…");
+    numeros.push(totalPaginas);
+    return numeros;
+  }
+  // Pinta Anterior/Siguiente y los números en los dos
+  // contenedores de una lista (arriba y abajo). Con una sola
+  // página no se muestra ningún control.
+  function pintarPaginacion(ids, paginacion, lista) {
+    var html = "";
+    if (paginacion.totalPaginas > 1) {
+      var actual = paginacion.pagina;
+      html += '<button type="button" data-pagina-lista="' +
+        lista + '" data-pagina="' + (actual - 1) + '"' +
+        (actual <= 1 ? " disabled" : "") +
+        ' aria-label="Página anterior">‹ Anterior</button>';
+      numerosPagina(actual, paginacion.totalPaginas)
+        .forEach(function (numero) {
+          if (numero === "…") {
+            html += '<span class="paginacion-elipsis"' +
+              ' aria-hidden="true">…</span>';
+          } else {
+            html += '<button type="button"' +
+              ' data-pagina-lista="' + lista +
+              '" data-pagina="' + numero + '"' +
+              (numero === actual
+                ? ' aria-current="page"' : "") +
+              ' aria-label="Página ' + numero + '">' +
+              numero + "</button>";
+          }
+        });
+      html += '<button type="button" data-pagina-lista="' +
+        lista + '" data-pagina="' + (actual + 1) + '"' +
+        (actual >= paginacion.totalPaginas
+          ? " disabled" : "") +
+        ' aria-label="Página siguiente">Siguiente ›</button>';
+    }
+    ids.forEach(function (id) {
+      var contenedor = $(id);
+      if (!contenedor) return;
+      contenedor.innerHTML = html;
+      contenedor.hidden = !html;
+    });
+  }
   function pintarLista(idLista, filas, origen, vacioHTML) {
     var lista = $(idLista);
     if (!filas.length) {
@@ -59736,9 +59936,18 @@ abrirMenuTrajes(null, null, true);
     var etiqueta = pestanaMis === "prestados"
       ? "T.U.N.I.N.G. prestados"
       : pestanaMis === "mis" ? "Mis T.U.N.I.N.G." : "Todos";
+    var paginacion = paginarFilas(filas, paginaMis);
+    paginaMis = paginacion.pagina;
     $("conteoMis").textContent = base.length
-      ? "Mostrando " + filas.length + " de " + base.length +
-        " en " + etiqueta + (orden === "recientes"
+      ? "Mostrando " + paginacion.desde + "–" +
+        paginacion.hasta + " de " + filas.length +
+        (filas.length !== base.length
+          ? " que coinciden, de " + base.length : "") +
+        " en " + etiqueta +
+        (paginacion.totalPaginas > 1
+          ? " · Página " + paginacion.pagina + " de " +
+            paginacion.totalPaginas : "") +
+        (orden === "recientes"
           ? ", por añadidos recientes."
           : ", en orden de la colección.")
       : "";
@@ -59760,7 +59969,10 @@ abrirMenuTrajes(null, null, true);
       vacio = "Ningún T.U.N.I.N.G. coincide con la búsqueda " +
         "o los filtros elegidos.";
     }
-    pintarLista("listaMis", filas, "mis", vacio);
+    pintarLista("listaMis", paginacion.filas, "mis", vacio);
+    pintarPaginacion(
+      ["paginacionMisArriba", "paginacionMisAbajo"],
+      paginacion, "mis");
   }
   function pintarPublicados() {
     var texto = textoBusqueda("buscadorPublicados");
@@ -59775,19 +59987,33 @@ abrirMenuTrajes(null, null, true);
           statsId, utilidadId) &&
         coincideCreador(f, textoCreador);
     }), orden);
+    var paginacion = paginarFilas(filas, paginaPublicados);
+    paginaPublicados = paginacion.pagina;
     $("conteoPublicados").textContent = publicados.length
-      ? "Mostrando " + filas.length + " de " + publicados.length +
-        " publicados" + (orden === "recientes"
+      ? "Mostrando " + paginacion.desde + "–" +
+        paginacion.hasta + " de " + filas.length +
+        (filas.length !== publicados.length
+          ? " que coinciden, de " + publicados.length : "") +
+        " publicados" +
+        (paginacion.totalPaginas > 1
+          ? " · Página " + paginacion.pagina + " de " +
+            paginacion.totalPaginas : "") +
+        (orden === "recientes"
           ? ", por añadidos recientes."
           : ", en orden de la colección.")
       : "";
-    pintarLista("listaPublicados", filas, "publicados",
+    pintarLista("listaPublicados", paginacion.filas,
+      "publicados",
       publicados.length
         ? "Ningún T.U.N.I.N.G. publicado coincide con la " +
           "búsqueda, el creador o los filtros elegidos."
         : "<b>Todavía no hay T.U.N.I.N.G. publicados.</b><br>" +
           "Cuando alguien publique uno, aparecerá aquí. Si " +
           "vinculas Discord, puedes publicar el tuyo.");
+    pintarPaginacion(
+      ["paginacionPublicadosArriba",
+       "paginacionPublicadosAbajo"],
+      paginacion, "publicados");
   }
   function restablecerFiltrosPublicados() {
     $("buscadorPublicados").value = "";
@@ -59797,6 +60023,7 @@ abrirMenuTrajes(null, null, true);
     $("filtroStatsPublicados").value = "";
     $("filtroUtilidadPublicados").value = "";
     $("ordenPublicados").value = "personajes";
+    paginaPublicados = 1;
     pintarPublicados();
   }
   function sincronizarFilaEnListas(fila) {
@@ -59946,6 +60173,14 @@ abrirMenuTrajes(null, null, true);
       }
     }
     fijarPublico(!publicoElegido);
+    mostrarAvisoTemporal(
+      "Publicar para todos " +
+        (publicoElegido ? "activado" : "desactivado"),
+      publicoElegido
+        ? "Al guardar quedará público: cualquiera puede " +
+          "verlo y cargarlo como copia."
+        : "Al guardar quedará privado: solo tú lo ves en " +
+          "«Mis T.U.N.I.N.G.»." );
   });
   // Pestañita de etiqueta de personaje al guardar: si la
   // entrada tiene más de una variante, se marca para cuáles es
@@ -60663,10 +60898,11 @@ abrirMenuTrajes(null, null, true);
   function cargarFila(fila, esMio, origen) {
     var resultado = puente ? puente.aplicar(fila.datos) : null;
     if (!resultado) {
-      mostrarEstadoPanel(origen === "mis"
+      mostrarAvisoAccionLista(origen === "mis"
           ? "estadoMis" : "estadoPublicados",
-        "Este T.U.N.I.N.G. ya no es compatible con el catálogo " +
-        "actual y no se pudo cargar.", "error");
+        "No se pudo cargar",
+        "Este T.U.N.I.N.G. ya no es compatible con el " +
+        "catálogo actual.", true);
       return;
     }
     var prestado = !!(esMio && esPrestado(fila));
@@ -60785,10 +61021,9 @@ abrirMenuTrajes(null, null, true);
         "prestados. Entra desde «Mis T.U.N.I.N.G.» → " +
         "«T.U.N.I.N.G. prestados» para editarlo.", false, 4200);
     } catch (error) {
-      mostrarEstadoPanel("estadoPublicados",
-        mensajeError(error,
-          "No se pudo agregar a prestados. Inténtalo de nuevo."),
-        "error");
+      mostrarAvisoAccionLista("estadoPublicados",
+        "No se pudo agregar a prestados",
+        mensajeError(error, "Inténtalo de nuevo."), true);
     } finally {
       marcandoPrestado = false;
       boton.disabled = false;
@@ -60839,9 +61074,10 @@ abrirMenuTrajes(null, null, true);
       cerrarModalCuenta(false);
       pintarMis();
       pintarPublicados();
-      mostrarEstadoPanel(estadoId,
+      mostrarAvisoAccionLista(estadoId,
+        "Quitado de prestados",
         "«" + filaPrestado.nombre +
-        "» se quitó de tus prestados.", "exito");
+        "» se quitó de tus prestados.");
     } catch (error) {
       var cajaError = $("errorModalCuenta");
       cajaError.textContent = mensajeError(error,
@@ -60874,8 +61110,8 @@ abrirMenuTrajes(null, null, true);
       $(esMioLista
         ? "filtroStatsMis" : "filtroStatsPublicados")
         .value = boton.dataset.stats || "";
-      if (esMioLista) pintarMis();
-      else pintarPublicados();
+      if (esMioLista) { paginaMis = 1; pintarMis(); }
+      else { paginaPublicados = 1; pintarPublicados(); }
       return;
     }
     if (accion === "etiqueta-utilidad") {
@@ -60884,8 +61120,8 @@ abrirMenuTrajes(null, null, true);
       $(esMioLista
         ? "filtroUtilidadMis" : "filtroUtilidadPublicados")
         .value = boton.dataset.utilidad || "";
-      if (esMioLista) pintarMis();
-      else pintarPublicados();
+      if (esMioLista) { paginaMis = 1; pintarMis(); }
+      else { paginaPublicados = 1; pintarPublicados(); }
       return;
     }
     if (accion === "etiqueta") {
@@ -60894,8 +61130,8 @@ abrirMenuTrajes(null, null, true);
       $(esMioLista
         ? "filtroPersonajeMis" : "filtroPersonajePublicados")
         .value = boton.dataset.personaje || "";
-      if (esMioLista) pintarMis();
-      else pintarPublicados();
+      if (esMioLista) { paginaMis = 1; pintarMis(); }
+      else { paginaPublicados = 1; pintarPublicados(); }
       return;
     }
     if (accion === "marcador") {
@@ -60918,25 +61154,26 @@ abrirMenuTrajes(null, null, true);
     if (!cliente || !usuario) return;
     if (prestado && accion !== "confirmar-borrado" &&
         accion !== "editar-etiqueta") {
-      mostrarEstadoPanel(estadoId,
+      mostrarAvisoAccionLista(estadoId,
+        "Sigue prestado",
         "Mientras siga prestado no se puede publicar, " +
         "duplicar ni editar visibilidad. Cárgalo, " +
         "haz un cambio y guarda para pasarlo a " +
-        "«Mis T.U.N.I.N.G.».", "error");
+        "«Mis T.U.N.I.N.G.»." , true);
       return;
     }
     if (accion === "duplicar" &&
         !conteoRanuras(fila.datos).completo) {
-      mostrarEstadoPanel(estadoId,
+      mostrarAvisoAccionLista(estadoId, "Armado incompleto",
         textoFaltanRanuras(conteoRanuras(fila.datos),
-          "duplicar"), "error");
+          "duplicar"), true);
       return;
     }
     if (accion === "publicar" && !fila.publico &&
         !conteoRanuras(fila.datos).completo) {
-      mostrarEstadoPanel(estadoId,
+      mostrarAvisoAccionLista(estadoId, "Armado incompleto",
         textoFaltanRanuras(conteoRanuras(fila.datos),
-          "publicar"), "error");
+          "publicar"), true);
       return;
     }
     boton.disabled = true;
@@ -60954,9 +61191,10 @@ abrirMenuTrajes(null, null, true);
         if (!puente || !puente.variantesEtiqueta ||
             !puente.variantesEtiqueta(
               fila.datos && fila.datos.personajeId)) {
-          mostrarEstadoPanel(estadoId,
-            "Ese personaje ya no está en el catálogo actual " +
-            "y no se puede editar su etiqueta.", "error");
+          mostrarAvisoAccionLista(estadoId,
+            "No se pudo editar la etiqueta",
+            "Ese personaje ya no está en el catálogo actual.",
+            true);
           return;
         }
         abrirGuardar("editar-etiqueta", {
@@ -60978,8 +61216,8 @@ abrirMenuTrajes(null, null, true);
         if (respDup.error) throw respDup.error;
         misTunings.unshift(respDup.data);
         pintarMis();
-        mostrarEstadoPanel("estadoMis",
-          "Duplicado como «" + nombreCopia + "» (privado).", "exito");
+        mostrarAvisoAccionLista("estadoMis", "Duplicado",
+          "Duplicado como «" + nombreCopia + "» (privado).");
       } else if (accion === "publicar") {
         if (!fila.publico &&
             await existeDuplicadoPublicado(fila.datos, fila.id)) {
@@ -61008,10 +61246,11 @@ abrirMenuTrajes(null, null, true);
         actualizarBotonesGuardar();
         pintarMis();
         pintarPublicados();
-        mostrarEstadoPanel(estadoId,
-          fila.publico
-            ? "«" + fila.nombre + "» ahora es público."
-            : "«" + fila.nombre + "» ahora es privado.", "exito");
+        mostrarAvisoAccionLista(estadoId,
+          fila.publico ? "Ahora es público"
+            : "Ahora es privado",
+          "«" + fila.nombre + "» ahora es " +
+            (fila.publico ? "público." : "privado."));
       } else if (accion === "confirmar-borrado") {
         var respBorrar = await cliente.from("tunings")
           .delete().eq("id", fila.id).eq("usuario_id", usuario.id)
@@ -61032,12 +61271,16 @@ abrirMenuTrajes(null, null, true);
         }
         pintarMis();
         pintarPublicados();
-        mostrarEstadoPanel(estadoId, prestado
-          ? "«" + fila.nombre + "» se quitó de tus prestados."
-          : "«" + fila.nombre + "» se borró.", "exito");
+        mostrarAvisoAccionLista(estadoId,
+          prestado ? "Quitado de prestados"
+            : "T.U.N.I.N.G. borrado",
+          prestado
+            ? "«" + fila.nombre + "» se quitó de tus prestados."
+            : "«" + fila.nombre + "» se borró.");
       }
     } catch (error) {
-      mostrarEstadoPanel(estadoId, mensajeError(error), "error");
+      mostrarAvisoAccionLista(estadoId, "No se pudo completar",
+        mensajeError(error), true);
     } finally {
       boton.disabled = false;
     }
@@ -61048,30 +61291,71 @@ abrirMenuTrajes(null, null, true);
   $("listaPublicados").addEventListener("click", function (e) {
     accionLista(e, false);
   });
-  $("buscadorMis").addEventListener("input", pintarMis);
-  $("buscadorCreadorMis").addEventListener("input", pintarMis);
-  $("buscadorPublicados").addEventListener("input", pintarPublicados);
+  // Buscadores, filtros, orden y pestañas siempre vuelven a
+  // la página 1 de su lista; los demás repintados (cargar,
+  // borrar, publicar…) conservan la página y solo la ajustan
+  // si los resultados bajaron.
+  function repintarMisDesdePrimera() {
+    paginaMis = 1;
+    pintarMis();
+  }
+  function repintarPublicadosDesdePrimera() {
+    paginaPublicados = 1;
+    pintarPublicados();
+  }
+  $("buscadorMis")
+    .addEventListener("input", repintarMisDesdePrimera);
+  $("buscadorCreadorMis")
+    .addEventListener("input", repintarMisDesdePrimera);
+  $("buscadorPublicados")
+    .addEventListener("input", repintarPublicadosDesdePrimera);
   $("buscadorCreadorPublicados")
-    .addEventListener("input", pintarPublicados);
+    .addEventListener("input", repintarPublicadosDesdePrimera);
   $("btnRestablecerPublicados")
     .addEventListener("click", restablecerFiltrosPublicados);
   document.querySelectorAll("[data-pestana-mis]")
     .forEach(function (boton) {
       boton.addEventListener("click", function () {
         pestanaMis = boton.dataset.pestanaMis;
-        pintarMis();
+        repintarMisDesdePrimera();
       });
     });
   ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis",
    "filtroUtilidadMis", "ordenMis"]
     .forEach(function (id) {
-      $(id).addEventListener("change", pintarMis);
+      $(id).addEventListener("change",
+        repintarMisDesdePrimera);
     });
   ["filtroPersonajePublicados", "filtroRolPublicados",
    "filtroStatsPublicados", "filtroUtilidadPublicados",
    "ordenPublicados"]
     .forEach(function (id) {
-      $(id).addEventListener("change", pintarPublicados);
+      $(id).addEventListener("change",
+        repintarPublicadosDesdePrimera);
+    });
+  // Anterior/Siguiente y números (arriba y abajo de cada
+  // lista): cambia solo la página de esa lista y sube al
+  // conteo para ver la página nueva desde su inicio.
+  ["paginacionMisArriba", "paginacionMisAbajo",
+   "paginacionPublicadosArriba", "paginacionPublicadosAbajo"]
+    .forEach(function (id) {
+      $(id).addEventListener("click", function (e) {
+        var boton = e.target.closest("[data-pagina]");
+        if (!boton || boton.disabled) return;
+        var destino = parseInt(boton.dataset.pagina, 10);
+        if (!destino) return;
+        if (boton.dataset.paginaLista === "mis") {
+          paginaMis = destino;
+          pintarMis();
+          $("conteoMis").scrollIntoView(
+            { block: "start", behavior: "smooth" });
+        } else {
+          paginaPublicados = destino;
+          pintarPublicados();
+          $("conteoPublicados").scrollIntoView(
+            { block: "start", behavior: "smooth" });
+        }
+      });
     });
   poblarFiltrosPersonaje();
 
@@ -61288,6 +61572,12 @@ abrirMenuTrajes(null, null, true);
     misTunings: function () { return misTunings; },
     publicados: function () { return publicados; },
     pestanaMis: function () { return pestanaMis; },
+    paginaMis: function () { return paginaMis; },
+    paginaPublicados: function () {
+      return paginaPublicados;
+    },
+    tarjetasPorPagina: TARJETAS_POR_PAGINA,
+    mostrarAvisoTemporal: mostrarAvisoTemporal,
     etiquetaHTML: etiquetaHTML,
     datosEtiquetasElegidas: datosEtiquetasElegidas,
     claveBorradorLocal: CLAVE_BORRADOR_LOCAL,
