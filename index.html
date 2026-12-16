@@ -2352,6 +2352,12 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="fixer">🧩 Fixer</option>
           </select>
         </div>
+        <div class="filtro-cuenta" id="filtroCreadorMisWrap" hidden>
+          <label for="buscadorCreadorMis">Creador</label>
+          <input id="buscadorCreadorMis" type="search"
+            placeholder="Buscar por creador" autocomplete="off"
+            aria-label="Buscar T.U.N.I.N.G. prestados por creador original">
+        </div>
         <div class="filtro-cuenta">
           <label for="ordenMis">Orden</label>
           <select id="ordenMis">
@@ -57960,12 +57966,27 @@ abrirMenuTrajes(null, null, true);
       typeof fila.datos.prestadoAutor === "string" &&
       fila.datos.prestadoAutor) || "otro usuario";
   }
+  function creadorOriginalPrestado(fila) {
+    var p = fila && fila.perfilOriginal ? fila.perfilOriginal : null;
+    return {
+      nombre: nombreLimpio(p && p.nombre) ||
+        ((fila && fila.datos &&
+          typeof fila.datos.prestadoAutor === "string" &&
+          fila.datos.prestadoAutor) || ""),
+      avatar: (p && typeof p.avatar_url === "string" &&
+        p.avatar_url) ||
+        ((fila && fila.datos &&
+          typeof fila.datos.prestadoAutorAvatar === "string" &&
+          fila.datos.prestadoAutorAvatar) || "")
+    };
+  }
   function datosSinMarca(datos) {
     if (!datos || typeof datos !== "object") return datos;
     var copia = JSON.parse(JSON.stringify(datos));
     delete copia.prestadoDe;
     delete copia.prestadoAutor;
     delete copia.prestadoAutorId;
+    delete copia.prestadoAutorAvatar;
     return copia;
   }
   // Foto para detectar cambios del armado: sin marcas de
@@ -58174,7 +58195,7 @@ abrirMenuTrajes(null, null, true);
   // captura toques, quien opera sigue sin interrupción. Si
   // llega otro aviso encima, reinicia el tiempo.
   var temporizadoresAvisoTemporal = [];
-  function mostrarAvisoTemporal(titulo, cuerpo, esAlerta) {
+  function mostrarAvisoTemporal(titulo, cuerpo, esAlerta, duracion) {
     var aviso = $("avisoTemporal");
     if (!aviso) return;
     temporizadoresAvisoTemporal.forEach(function (t) {
@@ -58196,7 +58217,7 @@ abrirMenuTrajes(null, null, true);
       temporizadoresAvisoTemporal.push(setTimeout(function () {
         aviso.hidden = true;
       }, 500));
-    }, esAlerta ? 3800 : 2800));
+    }, duracion || (esAlerta ? 3800 : 2800)));
   }
   function mostrarDuplicadoPublicado(boton) {
     // Texto exacto pedido por Noe, también cuando el
@@ -59116,8 +59137,19 @@ abrirMenuTrajes(null, null, true);
             : "Márcalo para guardarlo como prestado") + "</div>"
         : "";
     } else if (prestado) {
-      autor = '<div class="tarjeta-tuning-meta">Prestado de ' +
-        "<b>" + escapar(autorPrestado(fila)) + "</b></div>";
+      var creadorOriginal = creadorOriginalPrestado(fila);
+      autor = '<div class="tarjeta-tuning-meta ' +
+        'tarjeta-tuning-creador">por ' +
+        '<span class="tarjeta-tuning-autor">' +
+        (creadorOriginal.avatar
+          ? '<img src="' + escapar(creadorOriginal.avatar) +
+            '" alt="" referrerpolicy="no-referrer">'
+          : "") +
+        (creadorOriginal.nombre
+          ? "<b>" + escapar(creadorOriginal.nombre) + "</b>"
+          : '<span class="tarjeta-tuning-creador-falta">' +
+            "Creador no disponible</span>") +
+        "</span></div>";
     }
     // Etiquetas de personaje (naranja), de stats (morada) y de
     // utilidad del especial (celestes) en la misma fila con
@@ -59138,7 +59170,7 @@ abrirMenuTrajes(null, null, true);
         ? info.etiquetasUtilidad
         : (puente && puente.etiquetasUtilidad
             ? puente.etiquetasUtilidad(fila.datos) : []));
-    var bloqueEtiqueta = origen === "publicados"
+    var bloqueEtiqueta = origen === "publicados" || prestado
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
     // Duplicar y publicar desde la lista también exigen las
@@ -59311,6 +59343,13 @@ abrirMenuTrajes(null, null, true);
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     return !!nombre && nombre.includes(texto);
   }
+  function coincideCreadorPrestado(fila, texto) {
+    if (!texto) return true;
+    if (!esPrestado(fila)) return false;
+    var nombre = creadorOriginalPrestado(fila).nombre.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return !!nombre && nombre.includes(texto);
+  }
   // Orden como la colección completa: personaje agrupado en
   // orden del juego y traje dentro del personaje; desempate
   // estable por fecha (reciente primero) y nombre.
@@ -59454,12 +59493,15 @@ abrirMenuTrajes(null, null, true);
   }
   function pintarMis() {
     actualizarPestanasMis();
+    $("filtroCreadorMisWrap").hidden = pestanaMis !== "prestados";
     var base = misTunings.filter(function (f) {
       if (pestanaMis === "mis") return !esPrestado(f);
       if (pestanaMis === "prestados") return esPrestado(f);
       return true;
     });
     var texto = textoBusqueda("buscadorMis");
+    var textoCreadorMis = pestanaMis === "prestados"
+      ? textoBusqueda("buscadorCreadorMis") : "";
     var personajeId = $("filtroPersonajeMis").value;
     var rol = $("filtroRolMis").value;
     var statsId = $("filtroStatsMis").value;
@@ -59467,7 +59509,8 @@ abrirMenuTrajes(null, null, true);
     var orden = $("ordenMis").value;
     var filas = ordenarFilas(base.filter(function (f) {
       return pasaFiltros(f, texto, true, personajeId, rol, statsId,
-        utilidadId);
+          utilidadId) &&
+        coincideCreadorPrestado(f, textoCreadorMis);
     }), orden);
     var etiqueta = pestanaMis === "prestados"
       ? "T.U.N.I.N.G. prestados"
@@ -59539,8 +59582,14 @@ abrirMenuTrajes(null, null, true);
     var indiceMis = misTunings.findIndex(function (f) {
       return f.id === fila.id;
     });
-    if (indiceMis >= 0) misTunings[indiceMis] = fila;
-    else misTunings.unshift(fila);
+    if (indiceMis >= 0) {
+      // Al actualizar la fila (p. ej. editar etiqueta de un
+      // prestado) no perder el perfil del creador original.
+      if (!fila.perfilOriginal)
+        fila.perfilOriginal =
+          misTunings[indiceMis].perfilOriginal || null;
+      misTunings[indiceMis] = fila;
+    } else misTunings.unshift(fila);
     var indicePub = publicados.findIndex(function (f) {
       return f.id === fila.id;
     });
@@ -59561,6 +59610,25 @@ abrirMenuTrajes(null, null, true);
       .limit(200);
     if (respuesta.error) throw respuesta.error;
     misTunings = respuesta.data || [];
+    var idsOriginales = [];
+    misTunings.forEach(function (f) {
+      var id = f.datos && f.datos.prestadoAutorId;
+      if (id && !idsOriginales.includes(id)) idsOriginales.push(id);
+    });
+    if (idsOriginales.length) {
+      var perfilesOriginales = await cliente.from("perfiles")
+        .select("id,nombre,avatar_url").in("id", idsOriginales);
+      if (!perfilesOriginales.error && perfilesOriginales.data) {
+        var porIdOriginal = {};
+        perfilesOriginales.data.forEach(function (perfilOriginal) {
+          porIdOriginal[perfilOriginal.id] = perfilOriginal;
+        });
+        misTunings.forEach(function (f) {
+          var id = f.datos && f.datos.prestadoAutorId;
+          f.perfilOriginal = id ? porIdOriginal[id] || null : null;
+        });
+      }
+    }
     return misTunings;
   }
   async function cargarMis() {
@@ -60476,19 +60544,25 @@ abrirMenuTrajes(null, null, true);
       datos.prestadoAutor = creadorPublicado(fila).nombre ||
         "Usuario de Discord";
       datos.prestadoAutorId = fila.usuario_id;
+      datos.prestadoAutorAvatar = creadorPublicado(fila).avatar || "";
       var respuesta = await cliente.from("tunings")
         .insert({ usuario_id: usuario.id, nombre: fila.nombre,
           publico: false, datos: datos })
         .select("id,usuario_id,nombre,datos,publico,creado_en,actualizado_en")
         .single();
       if (respuesta.error) throw respuesta.error;
+      respuesta.data.perfilOriginal = fila.perfil || null;
       misTunings.unshift(respuesta.data);
       pintarPublicados();
       pintarMis();
-      mostrarEstadoPanel("estadoPublicados",
+      // Sin caja fija: se limpia cualquier estado anterior de
+      // Publicados y el aviso va temporal centrado, como el de
+      // guardado/duplicado, y se desvanece solo.
+      mostrarEstadoPanel("estadoPublicados", "", "");
+      mostrarAvisoTemporal("Agregado a prestados",
         "«" + fila.nombre + "» se agregó a tus T.U.N.I.N.G. " +
         "prestados. Entra desde «Mis T.U.N.I.N.G.» → " +
-        "«T.U.N.I.N.G. prestados» para editarlo.", "exito");
+        "«T.U.N.I.N.G. prestados» para editarlo.", false, 4200);
     } catch (error) {
       mostrarEstadoPanel("estadoPublicados",
         mensajeError(error,
@@ -60754,6 +60828,7 @@ abrirMenuTrajes(null, null, true);
     accionLista(e, false);
   });
   $("buscadorMis").addEventListener("input", pintarMis);
+  $("buscadorCreadorMis").addEventListener("input", pintarMis);
   $("buscadorPublicados").addEventListener("input", pintarPublicados);
   $("buscadorCreadorPublicados")
     .addEventListener("input", pintarPublicados);
