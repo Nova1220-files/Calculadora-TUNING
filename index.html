@@ -2070,11 +2070,22 @@
   .paginacion-cuenta .paginacion-elipsis{
     min-width:24px;text-align:center;color:var(--suave);
     font-weight:900}
+  .paginacion-ir{display:inline-flex;align-items:center;gap:6px;
+    color:var(--suave);font-size:.9rem;font-weight:900}
+  .paginacion-ir input{width:64px;min-height:44px;padding:8px;
+    border-radius:10px;background:#1d1a16;color:var(--texto);
+    border:1.5px solid var(--borde);font:inherit;font-weight:900;
+    text-align:center}
+  .paginacion-ir input:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .paginacion-ir button{min-width:48px}
   @media(max-width:520px){
     .paginacion-cuenta{gap:5px}
     .paginacion-cuenta button{min-width:40px;padding:8px 9px;
       font-size:.88rem}
     .paginacion-cuenta .paginacion-elipsis{min-width:18px}
+    .paginacion-ir{gap:5px;font-size:.86rem}
+    .paginacion-ir input{width:58px;padding:8px 5px}
   }
   button.marcador-prestado{position:absolute;top:7px;right:7px;
     z-index:4;width:44px;height:44px;min-height:44px;padding:9px;
@@ -59839,9 +59850,10 @@ abrirMenuTrajes(null, null, true);
     numeros.push(totalPaginas);
     return numeros;
   }
-  // Pinta Anterior/Siguiente y los números en los dos
-  // contenedores de una lista (arriba y abajo). Con una sola
-  // página no se muestra ningún control.
+  // Pinta Anterior/Siguiente, los números y el salto directo
+  // (escribir página + «Ir») en los dos contenedores de una
+  // lista (arriba y abajo). Con una sola página no se muestra
+  // ningún control.
   function pintarPaginacion(ids, paginacion, lista) {
     var html = "";
     if (paginacion.totalPaginas > 1) {
@@ -59870,6 +59882,16 @@ abrirMenuTrajes(null, null, true);
         (actual >= paginacion.totalPaginas
           ? " disabled" : "") +
         ' aria-label="Página siguiente">Siguiente ›</button>';
+      html += '<form class="paginacion-ir" novalidate ' +
+        'data-ir-pagina-lista="' +
+        lista + '" data-total-paginas="' +
+        paginacion.totalPaginas + '">' +
+        '<label>Ir a <input type="number" inputmode="numeric" ' +
+        'min="1" max="' + paginacion.totalPaginas + '" step="1" ' +
+        'value="' + actual + '" aria-label="Número de página ' +
+        (lista === "mis" ? "de T.U.N.I.N.G. guardados" :
+          "de T.U.N.I.N.G. publicados") + '"></label>' +
+        '<button type="submit">Ir</button></form>';
     }
     ids.forEach(function (id) {
       var contenedor = $(id);
@@ -61333,9 +61355,22 @@ abrirMenuTrajes(null, null, true);
       $(id).addEventListener("change",
         repintarPublicadosDesdePrimera);
     });
-  // Anterior/Siguiente y números (arriba y abajo de cada
-  // lista): cambia solo la página de esa lista y sube al
-  // conteo para ver la página nueva desde su inicio.
+  // Anterior/Siguiente, números y salto directo (arriba y
+  // abajo de cada lista): cambia solo la página de esa lista
+  // y sube al conteo para ver la página nueva desde su inicio.
+  function irAPaginaLista(lista, destino) {
+    if (lista === "mis") {
+      paginaMis = destino;
+      pintarMis();
+      $("conteoMis").scrollIntoView(
+        { block: "start", behavior: "smooth" });
+    } else {
+      paginaPublicados = destino;
+      pintarPublicados();
+      $("conteoPublicados").scrollIntoView(
+        { block: "start", behavior: "smooth" });
+    }
+  }
   ["paginacionMisArriba", "paginacionMisAbajo",
    "paginacionPublicadosArriba", "paginacionPublicadosAbajo"]
     .forEach(function (id) {
@@ -61344,17 +61379,25 @@ abrirMenuTrajes(null, null, true);
         if (!boton || boton.disabled) return;
         var destino = parseInt(boton.dataset.pagina, 10);
         if (!destino) return;
-        if (boton.dataset.paginaLista === "mis") {
-          paginaMis = destino;
-          pintarMis();
-          $("conteoMis").scrollIntoView(
-            { block: "start", behavior: "smooth" });
-        } else {
-          paginaPublicados = destino;
-          pintarPublicados();
-          $("conteoPublicados").scrollIntoView(
-            { block: "start", behavior: "smooth" });
+        irAPaginaLista(boton.dataset.paginaLista, destino);
+      });
+      $(id).addEventListener("submit", function (e) {
+        var formulario = e.target.closest("[data-ir-pagina-lista]");
+        if (!formulario) return;
+        e.preventDefault();
+        var campo = formulario.querySelector("input");
+        var total = parseInt(formulario.dataset.totalPaginas, 10);
+        var texto = campo.value.trim();
+        var destino = /^\d+$/.test(texto)
+          ? parseInt(texto, 10) : NaN;
+        if (!destino || destino < 1 || destino > total) {
+          mostrarAvisoTemporal("Página no válida",
+            "Escribe un número entre 1 y " + total + ".", true);
+          campo.focus();
+          campo.select();
+          return;
         }
+        irAPaginaLista(formulario.dataset.irPaginaLista, destino);
       });
     });
   poblarFiltrosPersonaje();
