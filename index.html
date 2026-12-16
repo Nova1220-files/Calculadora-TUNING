@@ -2050,8 +2050,10 @@
      página, con Anterior/Siguiente y números (elipsis si hay
      muchas). Va arriba y abajo de cada lista; en celular los
      controles se acomodan en dos renglones sin desbordar. */
-  .paginacion-cuenta{display:flex;flex-wrap:wrap;gap:6px;
+  .paginacion-cuenta{display:flex;flex-direction:column;gap:8px;
     align-items:center;justify-content:center;margin-top:14px}
+  .paginacion-fila{display:flex;flex-wrap:nowrap;gap:6px;
+    align-items:center;justify-content:center;max-width:100%}
   .paginacion-cuenta[hidden]{display:none !important}
   .paginacion-cuenta button{min-width:44px;min-height:44px;
     padding:8px 12px;border-radius:10px;background:#1d1a16;
@@ -2070,8 +2072,8 @@
   .paginacion-cuenta .paginacion-elipsis{
     min-width:24px;text-align:center;color:var(--suave);
     font-weight:900}
-  .paginacion-ir{display:inline-flex;align-items:center;gap:6px;
-    color:var(--suave);font-size:.9rem;font-weight:900}
+  .paginacion-ir{display:flex;align-items:center;justify-content:center;
+    gap:6px;color:var(--suave);font-size:.9rem;font-weight:900}
   .paginacion-ir input{width:64px;min-height:44px;padding:8px;
     border-radius:10px;background:#1d1a16;color:var(--texto);
     border:1.5px solid var(--borde);font:inherit;font-weight:900;
@@ -2080,10 +2082,10 @@
     outline:2px solid var(--acento);outline-offset:2px}
   .paginacion-ir button{min-width:48px}
   @media(max-width:520px){
-    .paginacion-cuenta{gap:5px}
-    .paginacion-cuenta button{min-width:40px;padding:8px 9px;
-      font-size:.88rem}
-    .paginacion-cuenta .paginacion-elipsis{min-width:18px}
+    .paginacion-fila{gap:4px;width:100%}
+    .paginacion-cuenta button{min-width:34px;padding:8px 6px;
+      font-size:.82rem;white-space:nowrap}
+    .paginacion-cuenta .paginacion-elipsis{min-width:14px}
     .paginacion-ir{gap:5px;font-size:.86rem}
     .paginacion-ir input{width:58px;padding:8px 5px}
   }
@@ -59836,14 +59838,16 @@ abrirMenuTrajes(null, null, true);
   // siempre la primera, la última y la ventana alrededor de
   // la actual (p. ej. 1 … 4 5 6 … 12).
   function numerosPagina(actual, totalPaginas) {
-    if (totalPaginas <= 7) {
+    var limite = window.matchMedia("(max-width:520px)").matches ? 5 : 7;
+    if (totalPaginas <= limite) {
       var todas = [];
       for (var i = 1; i <= totalPaginas; i++) todas.push(i);
       return todas;
     }
     var numeros = [1];
-    var desde = Math.max(2, actual - 1);
-    var hasta = Math.min(totalPaginas - 1, actual + 1);
+    var vecinos = limite <= 5 ? 0 : 1;
+    var desde = Math.max(2, actual - vecinos);
+    var hasta = Math.min(totalPaginas - 1, actual + vecinos);
     if (desde > 2) numeros.push("…");
     for (var n = desde; n <= hasta; n++) numeros.push(n);
     if (hasta < totalPaginas - 1) numeros.push("…");
@@ -59858,6 +59862,7 @@ abrirMenuTrajes(null, null, true);
     var html = "";
     if (paginacion.totalPaginas > 1) {
       var actual = paginacion.pagina;
+      html += '<div class="paginacion-fila">';
       html += '<button type="button" data-pagina-lista="' +
         lista + '" data-pagina="' + (actual - 1) + '"' +
         (actual <= 1 ? " disabled" : "") +
@@ -59881,7 +59886,7 @@ abrirMenuTrajes(null, null, true);
         lista + '" data-pagina="' + (actual + 1) + '"' +
         (actual >= paginacion.totalPaginas
           ? " disabled" : "") +
-        ' aria-label="Página siguiente">Siguiente ›</button>';
+        ' aria-label="Página siguiente">Siguiente ›</button></div>';
       html += '<form class="paginacion-ir" novalidate ' +
         'data-ir-pagina-lista="' +
         lista + '" data-total-paginas="' +
@@ -61400,6 +61405,14 @@ abrirMenuTrajes(null, null, true);
         irAPaginaLista(formulario.dataset.irPaginaLista, destino);
       });
     });
+  var paginacionMovil = window.matchMedia("(max-width:520px)").matches;
+  window.addEventListener("resize", function () {
+    var ahora = window.matchMedia("(max-width:520px)").matches;
+    if (ahora === paginacionMovil) return;
+    paginacionMovil = ahora;
+    if (!$("paginacionMisArriba").hidden) pintarMis();
+    if (!$("paginacionPublicadosArriba").hidden) pintarPublicados();
+  });
   poblarFiltrosPersonaje();
 
   // ---------- Botones principales ----------
