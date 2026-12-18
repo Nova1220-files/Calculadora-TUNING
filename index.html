@@ -1930,6 +1930,117 @@
     outline:2px solid var(--acento);outline-offset:2px}
   .filtro-cuenta-accion{display:flex;align-items:flex-end}
   .filtro-cuenta-accion button{width:100%;min-height:48px}
+  /* Filtro de utilidad triestado (Guardados, Publicados y el
+     panel de bonos de Información): botón con el resumen y
+     panel de etiquetas como el del Catálogo de especiales.
+     Cada etiqueta cicla al tocarla: apagada neutra → normal
+     celeste (al menos uno de los dos especiales la tiene) →
+     solo mejorada/repetida verde lima con dos chevrones
+     (ambos especiales la tienen) → desmarcada. Varias a la
+     vez se combinan con AND. */
+  .filtro-cuenta .filtro-utilidad-nombre{display:block;
+    font-weight:900}
+  .panel-cuenta .filtro-cuenta .filtro-utilidad-nombre{
+    margin-top:0}
+  .utilidad-tri{position:relative;margin-top:6px}
+  .utilidad-tri-toggle{width:100%;min-height:48px;
+    display:flex;align-items:center;gap:8px;
+    background:#1d1a16;color:var(--texto);
+    border:1.5px solid var(--borde);border-radius:10px;
+    padding:10px;font:inherit;font-size:.95rem;font-weight:700;
+    text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .utilidad-tri-toggle:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .utilidad-tri-resumen{flex:1;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .utilidad-tri-chevron{flex:none;display:inline-block}
+  .utilidad-tri-toggle[aria-expanded="true"]{
+    border-color:var(--aporte-especial);color:#9fdcff}
+  .utilidad-tri-toggle[aria-expanded="true"]
+    .utilidad-tri-chevron{transform:rotate(180deg)}
+  .utilidad-tri-toggle.con-normal{
+    background:var(--aporte-especial);
+    border-color:var(--aporte-especial);color:#06222f}
+  .utilidad-tri-toggle.con-mejorada{
+    background:rgba(132,204,22,.22);border-color:#84cc16;
+    color:#d9f99d}
+  .utilidad-tri-toggle.con-normal.con-mejorada{
+    box-shadow:inset 0 -5px 0 #84cc16}
+  .utilidad-tri-panel{position:absolute;top:calc(100% + 8px);
+    left:0;right:0;z-index:40;
+    max-height:min(56vh,500px);overflow-y:auto;padding:10px;
+    background:var(--panel);border:1.5px solid var(--borde);
+    border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .utilidad-tri-panel[hidden]{display:none !important}
+  .utilidad-tri-cabecera{display:flex;gap:10px;
+    align-items:flex-start;justify-content:space-between;
+    flex-wrap:wrap;margin-bottom:10px}
+  .utilidad-tri-cabecera p{flex:1 1 220px;margin:0;
+    color:var(--suave);font-size:.86rem;font-weight:600;
+    line-height:1.45}
+  .utilidad-tri-quitar{min-height:44px;padding:7px 13px;
+    border-radius:999px;
+    border:1.5px solid rgba(94,200,255,.65);
+    background:transparent;color:#9fdcff;font:inherit;
+    font-weight:900;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .utilidad-tri-quitar[hidden]{display:none !important}
+  .utilidad-tri-quitar:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .utilidad-tri-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .utilidad-tri-chip{min-height:44px;padding:7px 13px;
+    display:inline-flex;align-items:center;gap:7px;
+    border:1.5px solid var(--borde);border-radius:999px;
+    background:var(--panel2);color:var(--suave);
+    font:inherit;font-weight:800;font-size:.92rem;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .utilidad-tri-chip:hover{
+    border-color:rgba(94,200,255,.65);color:#9fdcff}
+  .utilidad-tri-chip:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  .utilidad-tri-chip[data-estado="1"]{
+    background:var(--aporte-especial);
+    border-color:var(--aporte-especial);color:#06222f}
+  .utilidad-tri-chip[data-estado="1"]:hover{color:#06222f}
+  .utilidad-tri-chip[data-estado="2"]{
+    background:rgba(132,204,22,.22);border-color:#84cc16;
+    color:#d9f99d}
+  .utilidad-tri-chip[data-estado="2"]:hover{color:#d9f99d}
+  .utilidad-tri-chevrones{flex:none;width:16px;height:14px;
+    display:none}
+  .utilidad-tri-chip[data-estado="2"]
+    .utilidad-tri-chevrones{display:block}
+  /* En Información, la regla general de botones del apartado
+     (#apartadoInfo button) pisaría estos estados: se repiten
+     acotados para que normal celeste y mejorada verde se
+     vean igual que en Guardados y Publicados. */
+  #apartadoInfo .utilidad-tri-toggle{min-height:48px;
+    background:#1d1a16;color:var(--texto);
+    border:1.5px solid var(--borde);padding:10px}
+  #apartadoInfo .utilidad-tri-toggle[aria-expanded="true"]{
+    border-color:var(--aporte-especial);color:#9fdcff}
+  #apartadoInfo .utilidad-tri-toggle.con-normal{
+    background:var(--aporte-especial);
+    border-color:var(--aporte-especial);color:#06222f}
+  #apartadoInfo .utilidad-tri-toggle.con-mejorada{
+    background:rgba(132,204,22,.22);border-color:#84cc16;
+    color:#d9f99d}
+  #apartadoInfo .utilidad-tri-quitar{
+    border:1.5px solid rgba(94,200,255,.65);
+    background:transparent;color:#9fdcff;padding:7px 13px}
+  #apartadoInfo .utilidad-tri-chip{
+    border:1.5px solid var(--borde);
+    background:var(--panel2);color:var(--suave);
+    padding:7px 13px}
+  #apartadoInfo .utilidad-tri-chip:hover{
+    border-color:rgba(94,200,255,.65);color:#9fdcff}
+  #apartadoInfo .utilidad-tri-chip[data-estado="1"]{
+    background:var(--aporte-especial);
+    border-color:var(--aporte-especial);color:#06222f}
+  #apartadoInfo .utilidad-tri-chip[data-estado="2"]{
+    background:rgba(132,204,22,.22);border-color:#84cc16;
+    color:#d9f99d}
   .tarjeta-tuning-creador b{color:var(--texto)}
   .tarjeta-tuning-creador-falta{font-weight:700}
   /* Etiqueta de personaje: minimalista naranja por defecto
@@ -3057,7 +3168,8 @@
   #apartadoInfo .cuenta-buscador:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
   #apartadoInfo .filtros-cuenta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
   #apartadoInfo .filtro-cuenta{min-width:0}
-  #apartadoInfo .filtro-cuenta label{display:block;font-weight:900;font-size:.92rem}
+  #apartadoInfo .filtro-cuenta label,
+  #apartadoInfo .filtro-cuenta .filtro-utilidad-nombre{display:block;font-weight:900;font-size:.92rem}
   #apartadoInfo .filtro-cuenta select{width:100%;min-height:48px;margin-top:6px;background:var(--panel3);
     color:var(--texto);border:1.5px solid var(--borde);border-radius:10px;
     padding:10px;font:inherit;font-size:.95rem;font-weight:700}
@@ -3698,8 +3810,13 @@
   #apartadoEspeciales .filtro[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#241a05}
   #apartadoEspeciales .filtro.rol[aria-pressed="true"]{background:var(--rol);border-color:#f7f2e6;color:#fff}
   #apartadoEspeciales .filtro.rol-tanque[aria-pressed="true"]{color:#241a05}
-  #apartadoEspeciales .filtro.etiqueta{border-color:rgba(94,200,255,.65);
-    background:rgba(94,200,255,.10);color:#9fdcff}
+  /* Apagada neutra y marcada normal celeste, como el filtro
+     triestado de los demás apartados; aquí no hay mejorada
+     porque cada ficha es un solo especial. */
+  #apartadoEspeciales .filtro.etiqueta{border-color:var(--borde);
+    background:var(--panel2);color:var(--suave)}
+  #apartadoEspeciales .filtro.etiqueta:hover{
+    border-color:rgba(94,200,255,.65);color:#9fdcff}
   #apartadoEspeciales .filtro.etiqueta[aria-pressed="true"]{background:var(--celeste);
     border-color:var(--celeste);color:#06222f}
   #apartadoEspeciales .filtro .cantidad{font-size:.8rem;font-weight:800;opacity:.75}
@@ -4209,13 +4326,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </select>
       </div>
       <div class="filtro-cuenta">
-        <label for="filtroUtilidadBonos">Utilidad</label>
-        <select id="filtroUtilidadBonos">
-          <!-- Opciones desde la fuente única de
-               etiquetas de utilidad (script
-               __etiquetasUtilidadTuning). -->
-          <option value="">Todas</option>
-        </select>
+        <span class="filtro-utilidad-nombre"
+          id="nombreUtilidadBonos">Utilidad</span>
+        <!-- Triestado por etiqueta (script
+             __etiquetasUtilidadTuning): tocar una vez
+             normal, otra solo mejorada/repetida y otra
+             desmarca; varias se combinan con AND. -->
+        <div class="utilidad-tri" id="filtroUtilidadBonos">
+          <button type="button" class="utilidad-tri-toggle"
+            aria-expanded="false" aria-haspopup="true"
+            aria-controls="panelUtilidadBonos"
+            aria-labelledby="nombreUtilidadBonos resumenUtilidadBonos"
+            title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+            <span class="utilidad-tri-resumen"
+              id="resumenUtilidadBonos">Todas</span>
+            <span class="utilidad-tri-chevron"
+              aria-hidden="true">▾</span>
+          </button>
+          <div class="utilidad-tri-panel"
+            id="panelUtilidadBonos" role="group"
+            aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+            hidden></div>
+        </div>
       </div>
       <div class="filtro-cuenta">
         <label for="ordenBonos">Orden</label>
@@ -4530,13 +4662,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </select>
         </div>
         <div class="filtro-cuenta">
-          <label for="filtroUtilidadMis">Utilidad</label>
-          <select id="filtroUtilidadMis">
-            <!-- Opciones desde la fuente única de
-                 etiquetas de utilidad (script
-                 __etiquetasUtilidadTuning). -->
-            <option value="">Todas</option>
-          </select>
+          <span class="filtro-utilidad-nombre"
+            id="nombreUtilidadMis">Utilidad</span>
+          <!-- Triestado por etiqueta (script
+               __etiquetasUtilidadTuning): tocar una vez
+               normal, otra solo mejorada/repetida y otra
+               desmarca; varias se combinan con AND. -->
+          <div class="utilidad-tri" id="filtroUtilidadMis">
+            <button type="button" class="utilidad-tri-toggle"
+              aria-expanded="false" aria-haspopup="true"
+              aria-controls="panelUtilidadMis"
+              aria-labelledby="nombreUtilidadMis resumenUtilidadMis"
+              title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+              <span class="utilidad-tri-resumen"
+                id="resumenUtilidadMis">Todas</span>
+              <span class="utilidad-tri-chevron"
+                aria-hidden="true">▾</span>
+            </button>
+            <div class="utilidad-tri-panel"
+              id="panelUtilidadMis" role="group"
+              aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+              hidden></div>
+          </div>
         </div>
         <div class="filtro-cuenta" id="filtroCreadorMisWrap" hidden>
           <label for="buscadorCreadorMis">Creador</label>
@@ -4610,13 +4757,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </select>
         </div>
         <div class="filtro-cuenta">
-          <label for="filtroUtilidadPublicados">Utilidad</label>
-          <select id="filtroUtilidadPublicados">
-            <!-- Opciones desde la fuente única de
-                 etiquetas de utilidad (script
-                 __etiquetasUtilidadTuning). -->
-            <option value="">Todas</option>
-          </select>
+          <span class="filtro-utilidad-nombre"
+            id="nombreUtilidadPublicados">Utilidad</span>
+          <!-- Triestado por etiqueta (script
+               __etiquetasUtilidadTuning): tocar una vez
+               normal, otra solo mejorada/repetida y otra
+               desmarca; varias se combinan con AND. -->
+          <div class="utilidad-tri" id="filtroUtilidadPublicados">
+            <button type="button" class="utilidad-tri-toggle"
+              aria-expanded="false" aria-haspopup="true"
+              aria-controls="panelUtilidadPublicados"
+              aria-labelledby="nombreUtilidadPublicados resumenUtilidadPublicados"
+              title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+              <span class="utilidad-tri-resumen"
+                id="resumenUtilidadPublicados">Todas</span>
+              <span class="utilidad-tri-chevron"
+                aria-hidden="true">▾</span>
+            </button>
+            <div class="utilidad-tri-panel"
+              id="panelUtilidadPublicados" role="group"
+              aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+              hidden></div>
+          </div>
         </div>
         <div class="filtro-cuenta">
           <label for="buscadorCreadorPublicados">Creador</label>
@@ -4939,22 +5101,250 @@ window.__etiquetasUtilidadTuning = (function () {
     return etiquetas;
   }
   // Filtros de utilidad de Guardados, Publicados y el panel de
-  // bonos de Información: sus opciones salen de DEFINICIONES,
-  // para que nombre y emoji tampoco se dupliquen en el HTML.
+  // bonos de Información: triestado por etiqueta, con las
+  // opciones saliendo de DEFINICIONES para que nombre y emoji
+  // tampoco se dupliquen en el HTML. Cada etiqueta cicla al
+  // tocarla (en el panel del filtro o en la etiqueta celeste
+  // de una tarjeta): 0 apagada neutra → 1 normal celeste (al
+  // menos uno de los dos especiales del T.U.N.I.N.G. la tiene)
+  // → 2 solo mejorada/repetida verde con dos chevrones (ambos
+  // especiales la tienen) → 0 desmarcada. Varias etiquetas a
+  // la vez se combinan con AND entre condiciones y con el
+  // resto de filtros y el buscador de cada apartado, que se
+  // entera del cambio con alCambiar(). El Catálogo de
+  // especiales no usa este control: ahí cada ficha es un solo
+  // especial y no existe repetida, así que su filtro sigue
+  // normal/desmarcar.
+  var controlesTri = {};
+  function textoCondicion(e, nivel) {
+    return e.emoji + " " + e.nombre +
+      (nivel === 2 ? " (mejorada)" : "");
+  }
+  function descripcionChip(e, nivel) {
+    if (nivel === 1)
+      return "Etiqueta " + e.texto + ", marcada normal: al " +
+        "menos uno de los dos especiales la tiene. Tocar otra " +
+        "vez para buscar solo mejorada: ambos especiales la " +
+        "tienen.";
+    if (nivel === 2)
+      return "Etiqueta " + e.texto + ", marcada solo " +
+        "mejorada: ambos especiales la tienen, repetida. " +
+        "Tocar otra vez para desmarcar.";
+    return "Etiqueta " + e.texto + ", sin marcar. Tocar para " +
+      "buscar normal: al menos uno de los dos especiales la " +
+      "tiene.";
+  }
+  function tituloChip(e, nivel) {
+    if (nivel === 1)
+      return e.nombre + " normal · tocar para solo mejorada";
+    if (nivel === 2)
+      return e.nombre + " solo mejorada · tocar para desmarcar";
+    return "Filtrar por " + e.nombre + " normal";
+  }
+  function pintarControlTri(c) {
+    var hayNormal = false, hayMejorada = false;
+    DEFINICIONES.forEach(function (e) {
+      var nivel = c.niveles[e.id] || 0;
+      if (nivel === 1) hayNormal = true;
+      if (nivel === 2) hayMejorada = true;
+      var chip = c.chips[e.id];
+      if (!chip) return;
+      chip.setAttribute("data-estado", String(nivel));
+      chip.setAttribute("aria-pressed",
+        nivel ? "true" : "false");
+      chip.setAttribute("aria-label",
+        descripcionChip(
+          { texto: e.emoji + " " + e.nombre }, nivel));
+      chip.title = tituloChip(e, nivel);
+    });
+    var textos = c.orden.map(function (id) {
+      return textoCondicion(porId[id], c.niveles[id]);
+    });
+    c.resumen.textContent = !textos.length ? "Todas"
+      : textos.length <= 2 ? textos.join(" + ")
+      : textos.length + " etiquetas";
+    c.toggle.title = textos.length
+      ? "Utilidad: " + textos.join(" + ") +
+        ". Tocar para cambiar el filtro."
+      : "Filtrar por utilidad: normal, solo mejorada o " +
+        "desmarcar";
+    c.toggle.setAttribute("aria-label", textos.length
+      ? "Utilidad: " + textos.join(" + ") +
+        ". Tocar para cambiar el filtro de utilidad."
+      : "Utilidad: todas. Tocar para filtrar por utilidad: " +
+        "normal, solo mejorada o desmarcar.");
+    c.toggle.classList.toggle("con-normal", hayNormal);
+    c.toggle.classList.toggle("con-mejorada", hayMejorada);
+    c.quitar.hidden = !textos.length;
+  }
+  function notificarTri(c) {
+    c.oyentes.slice().forEach(function (fn) { fn(); });
+  }
+  function cerrarPanelesTri(excepto) {
+    Object.keys(controlesTri).forEach(function (id) {
+      var c = controlesTri[id];
+      if (c === excepto) return;
+      c.panel.hidden = true;
+      c.toggle.setAttribute("aria-expanded", "false");
+    });
+  }
+  function ciclarTri(idFiltro, etiquetaId) {
+    var c = controlesTri[idFiltro];
+    if (!c || !porId[etiquetaId]) return 0;
+    var nivel = ((c.niveles[etiquetaId] || 0) + 1) % 3;
+    if (nivel) {
+      if (!c.niveles[etiquetaId]) c.orden.push(etiquetaId);
+      c.niveles[etiquetaId] = nivel;
+    } else {
+      delete c.niveles[etiquetaId];
+      c.orden = c.orden.filter(function (id) {
+        return id !== etiquetaId;
+      });
+    }
+    pintarControlTri(c);
+    notificarTri(c);
+    return nivel;
+  }
+  function limpiarTri(idFiltro) {
+    var c = controlesTri[idFiltro];
+    if (!c) return;
+    var habia = c.orden.length > 0;
+    c.orden = [];
+    c.niveles = {};
+    pintarControlTri(c);
+    if (habia) notificarTri(c);
+  }
   ["filtroUtilidadBonos", "filtroUtilidadMis",
    "filtroUtilidadPublicados"].forEach(function (id) {
-    var select = document.getElementById(id);
-    if (!select) return;
-    select.innerHTML = '<option value="">Todas</option>' +
-      DEFINICIONES.map(function (e) {
-        return '<option value="' + e.id + '">' + e.emoji + " " +
-          e.nombre + "</option>";
-      }).join("");
+    var raiz = document.getElementById(id);
+    if (!raiz) return;
+    var toggle = raiz.querySelector(".utilidad-tri-toggle");
+    var panel = raiz.querySelector(".utilidad-tri-panel");
+    var resumen = raiz.querySelector(".utilidad-tri-resumen");
+    if (!toggle || !panel || !resumen) return;
+    var cabecera = document.createElement("div");
+    cabecera.className = "utilidad-tri-cabecera";
+    var ayuda = document.createElement("p");
+    ayuda.textContent = "Toca una etiqueta una vez para " +
+      "buscar normal (al menos uno de los dos especiales la " +
+      "tiene), otra vez para solo mejorada (ambos la tienen, " +
+      "verde con chevrones) y una tercera para desmarcar. " +
+      "Puedes marcar varias: deben cumplirse todas.";
+    var quitar = document.createElement("button");
+    quitar.type = "button";
+    quitar.className = "utilidad-tri-quitar";
+    quitar.textContent = "Quitar etiquetas";
+    quitar.hidden = true;
+    cabecera.appendChild(ayuda);
+    cabecera.appendChild(quitar);
+    var chips = document.createElement("div");
+    chips.className = "utilidad-tri-chips";
+    var control = { id: id, raiz: raiz, toggle: toggle,
+      panel: panel, resumen: resumen, quitar: quitar,
+      chips: {}, orden: [], niveles: {}, oyentes: [] };
+    DEFINICIONES.forEach(function (e) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "utilidad-tri-chip";
+      chip.setAttribute("data-utilidad-tri", e.id);
+      chip.innerHTML =
+        '<svg class="utilidad-tri-chevrones" ' +
+        'viewBox="0 0 24 18" aria-hidden="true" ' +
+        'focusable="false" fill="none" stroke="#a3e635" ' +
+        'stroke-width="3.8" stroke-linecap="round" ' +
+        'stroke-linejoin="round">' +
+        '<path d="M4.5 8 12 2.5 19.5 8"/>' +
+        '<path d="M4.5 15 12 9.5 19.5 15"/></svg>';
+      var texto = document.createElement("span");
+      texto.textContent = e.emoji + " " + e.nombre;
+      chip.appendChild(texto);
+      chip.addEventListener("click", function () {
+        ciclarTri(id, e.id);
+      });
+      control.chips[e.id] = chip;
+      chips.appendChild(chip);
+    });
+    panel.appendChild(cabecera);
+    panel.appendChild(chips);
+    toggle.addEventListener("click", function () {
+      var abrir = panel.hidden;
+      cerrarPanelesTri(control);
+      panel.hidden = !abrir;
+      toggle.setAttribute("aria-expanded", String(abrir));
+      if (abrir) panel.scrollTop = 0;
+    });
+    quitar.addEventListener("click", function () {
+      limpiarTri(id);
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus({ preventScroll: true });
+    });
+    controlesTri[id] = control;
+    pintarControlTri(control);
   });
+  document.addEventListener("click", function (evento) {
+    var dentro = evento.target &&
+      evento.target.closest
+      ? evento.target.closest(".utilidad-tri") : null;
+    if (!dentro) cerrarPanelesTri(null);
+  });
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key !== "Escape") return;
+    Object.keys(controlesTri).forEach(function (id) {
+      var c = controlesTri[id];
+      if (c.panel.hidden) return;
+      c.panel.hidden = true;
+      c.toggle.setAttribute("aria-expanded", "false");
+      c.toggle.focus({ preventScroll: true });
+    });
+  });
+  var filtroTri = {
+    ciclar: ciclarTri,
+    limpiar: limpiarTri,
+    alCambiar: function (idFiltro, fn) {
+      var c = controlesTri[idFiltro];
+      if (c && typeof fn === "function") c.oyentes.push(fn);
+    },
+    estadoDe: function (idFiltro, etiquetaId) {
+      var c = controlesTri[idFiltro];
+      return c ? (c.niveles[etiquetaId] || 0) : 0;
+    },
+    hay: function (idFiltro) {
+      var c = controlesTri[idFiltro];
+      return !!(c && c.orden.length);
+    },
+    condiciones: function (idFiltro) {
+      var c = controlesTri[idFiltro];
+      return c ? c.orden.map(function (id) {
+        return { id: id, nivel: c.niveles[id] };
+      }) : [];
+    },
+    // AND entre condiciones sobre la unión de etiquetas de
+    // ambos especiales: normal exige que la etiqueta esté;
+    // solo mejorada exige además repetida (ambos especiales).
+    cumple: function (idFiltro, etiquetas) {
+      var c = controlesTri[idFiltro];
+      if (!c || !c.orden.length) return true;
+      var porEtiqueta = {};
+      (etiquetas || []).forEach(function (e) {
+        if (e && e.id) porEtiqueta[e.id] = e;
+      });
+      return c.orden.every(function (id) {
+        var e = porEtiqueta[id];
+        if (!e) return false;
+        return c.niveles[id] !== 2 || !!e.repetida;
+      });
+    },
+    enfocar: function (idFiltro) {
+      var c = controlesTri[idFiltro];
+      if (c) c.toggle.focus({ preventScroll: true });
+    }
+  };
   return { definiciones: DEFINICIONES,
     porEspecial: POR_ESPECIAL, definicion: definicion,
     idsDeEspecial: idsDeEspecial,
-    unionDeEspeciales: unionDeEspeciales };
+    unionDeEspeciales: unionDeEspeciales,
+    filtroTri: filtroTri };
 })();
 </script>
 
@@ -61572,7 +61962,8 @@ abrirMenuTrajes(null, null, true);
     return iconos + "<span>" + escapar(etiqueta.nombreCorto) +
       "</span>";
   }
-  function etiquetaHTML(etiqueta, stats, utilidades, aportes) {
+  function etiquetaHTML(etiqueta, stats, utilidades, aportes,
+      origen) {
     var botones = "";
     if (etiqueta && etiqueta.variantes.length) {
       var roles = etiqueta.variantes.map(function (v) {
@@ -61621,8 +62012,9 @@ abrirMenuTrajes(null, null, true);
     // con dos chevrones verdes gruesos hacia arriba montados
     // sobre su borde lateral izquierdo, sobresaliendo hacia la
     // izquierda (SVG absoluto, nunca un símbolo de texto, ni
-    // arriba ni dentro junto al texto). Tocarla
-    // filtra esta lista por utilidad sin cargar el T.U.N.I.N.G.
+    // arriba ni dentro junto al texto). Tocarla cicla el
+    // filtro triestado de esta lista sin cargar el
+    // T.U.N.I.N.G.: normal → solo mejorada → desmarcar.
     (utilidades || []).forEach(function (utilidad) {
       if (!utilidad || !utilidad.id) return;
       var repetida = !!utilidad.repetida;
@@ -61634,6 +62026,27 @@ abrirMenuTrajes(null, null, true);
           '<path d="M4.5 8 12 2.5 19.5 8"/>' +
           '<path d="M4.5 15 12 9.5 19.5 15"/></svg>'
         : "";
+      var tri = window.__etiquetasUtilidadTuning &&
+        window.__etiquetasUtilidadTuning.filtroTri;
+      var nivelFiltro = tri ? tri.estadoDe(
+        origen === "publicados"
+          ? "filtroUtilidadPublicados" : "filtroUtilidadMis",
+        utilidad.id) : 0;
+      var accionFiltro = nivelFiltro === 1
+        ? ". Filtro " + utilidad.nombre + " normal activo. " +
+          "Tocar para buscar solo mejorada; otra vez para " +
+          "desmarcar"
+        : nivelFiltro === 2
+        ? ". Filtro " + utilidad.nombre + " solo mejorada " +
+          "activo. Tocar para desmarcar"
+        : ". Tocar para buscar utilidad " + utilidad.nombre +
+          " normal; tocar otra vez, solo mejorada; otra, " +
+          "desmarcar";
+      var tituloFiltro = nivelFiltro === 1
+        ? utilidad.nombre + " normal · tocar para solo mejorada"
+        : nivelFiltro === 2
+        ? utilidad.nombre + " solo mejorada · tocar para desmarcar"
+        : "Filtrar por utilidad " + utilidad.nombre + " normal";
       botones += '<button type="button" class="etiqueta-utilidad' +
         (repetida ? " etiqueta-utilidad-repetida" : "") + '" ' +
         'data-accion="etiqueta-utilidad" data-utilidad="' +
@@ -61642,9 +62055,8 @@ abrirMenuTrajes(null, null, true);
         (repetida
           ? ", repetida en ambos especiales, enfoque principal"
           : "") +
-        ". Tocar para filtrar por utilidad " +
-        escapar(utilidad.nombre) + '" title="Filtrar por utilidad ' +
-        escapar(utilidad.nombre) +
+        escapar(accionFiltro) + '" title="' +
+        escapar(tituloFiltro) +
         (repetida ? " (enfoque principal)" : "") + '">' +
         escapar(utilidad.texto) + chevrones + "</button>";
     });
@@ -61824,7 +62236,8 @@ abrirMenuTrajes(null, null, true);
       info && info.etiquetasAporte
         ? info.etiquetasAporte
         : (puente && puente.etiquetasAporte
-            ? puente.etiquetasAporte(fila.datos) : []));
+            ? puente.etiquetasAporte(fila.datos) : []),
+      origen);
     var bloqueEtiqueta = origen === "publicados" || prestado
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
@@ -62072,21 +62485,23 @@ abrirMenuTrajes(null, null, true);
       : ordenarComoColeccion(filas);
   }
   function pasaFiltros(fila, texto, esMio, personajeId, rol,
-      statsId, utilidadId, aporteId) {
+      statsId, utilidadFiltro, aporteId) {
     if (!coincideBusqueda(fila, texto, esMio)) return false;
-    // Utilidad se combina con personaje, rol, stats, creador y
-    // pestañas: solo pasa si alguna de sus etiquetas de
-    // utilidad (unión de ambos especiales) es la elegida (sin
-    // especial, o con id que ya no resuelve, no pasa ningún
-    // filtro de utilidad concreto). Se deriva de
-    // datos.especiales, sin depender de que el personaje/traje
-    // del armado siga en el catálogo.
-    if (utilidadId) {
+    // Utilidad triestado se combina con personaje, rol, stats,
+    // creador y pestañas, con AND entre etiquetas marcadas:
+    // normal exige que al menos uno de los dos especiales la
+    // tenga y solo mejorada exige que la tengan ambos
+    // (repetida en la unión). Sin especial, o con id que ya no
+    // resuelve, no pasa ninguna condición de utilidad. Se
+    // deriva de datos.especiales, sin depender de que el
+    // personaje/traje del armado siga en el catálogo.
+    var triUtilidad = window.__etiquetasUtilidadTuning &&
+      window.__etiquetasUtilidadTuning.filtroTri;
+    if (triUtilidad && triUtilidad.hay(utilidadFiltro)) {
       var utilidades = puente && puente.etiquetasUtilidad
         ? puente.etiquetasUtilidad(fila.datos) : [];
-      if (!utilidades.some(function (u) {
-        return u.id === utilidadId;
-      })) return false;
+      if (!triUtilidad.cumple(utilidadFiltro, utilidades))
+        return false;
     }
     // Aporte se combina con personaje, rol, stats, utilidad,
     // creador y pestañas: solo pasa si alguna de sus (hasta
@@ -62308,12 +62723,11 @@ abrirMenuTrajes(null, null, true);
     var personajeId = $("filtroPersonajeMis").value;
     var rol = $("filtroRolMis").value;
     var statsId = $("filtroStatsMis").value;
-    var utilidadId = $("filtroUtilidadMis").value;
     var aporteId = $("filtroAporteMis").value;
     var orden = $("ordenMis").value;
     var filas = ordenarFilas(base.filter(function (f) {
       return pasaFiltros(f, texto, true, personajeId, rol, statsId,
-          utilidadId, aporteId) &&
+          "filtroUtilidadMis", aporteId) &&
         coincideCreadorPrestado(f, textoCreadorMis);
     }), orden);
     var etiqueta = pestanaMis === "prestados"
@@ -62363,12 +62777,11 @@ abrirMenuTrajes(null, null, true);
     var personajeId = $("filtroPersonajePublicados").value;
     var rol = $("filtroRolPublicados").value;
     var statsId = $("filtroStatsPublicados").value;
-    var utilidadId = $("filtroUtilidadPublicados").value;
     var aporteId = $("filtroAportePublicados").value;
     var orden = $("ordenPublicados").value;
     var filas = ordenarFilas(publicados.filter(function (f) {
       return pasaFiltros(f, texto, false, personajeId, rol,
-          statsId, utilidadId, aporteId) &&
+          statsId, "filtroUtilidadPublicados", aporteId) &&
         coincideCreador(f, textoCreador);
     }), orden);
     var paginacion = paginarFilas(filas, paginaPublicados);
@@ -62405,7 +62818,10 @@ abrirMenuTrajes(null, null, true);
     $("filtroPersonajePublicados").value = "";
     $("filtroRolPublicados").value = "";
     $("filtroStatsPublicados").value = "";
-    $("filtroUtilidadPublicados").value = "";
+    if (window.__etiquetasUtilidadTuning &&
+        window.__etiquetasUtilidadTuning.filtroTri)
+      window.__etiquetasUtilidadTuning.filtroTri
+        .limpiar("filtroUtilidadPublicados");
     $("filtroAportePublicados").value = "";
     $("ordenPublicados").value = "personajes";
     paginaPublicados = 1;
@@ -63510,13 +63926,22 @@ abrirMenuTrajes(null, null, true);
       return;
     }
     if (accion === "etiqueta-utilidad") {
-      // Aplica el filtro Utilidad de esta lista, sin cargar el
-      // T.U.N.I.N.G. ni tocar la sesión.
-      $(esMioLista
-        ? "filtroUtilidadMis" : "filtroUtilidadPublicados")
-        .value = boton.dataset.utilidad || "";
-      if (esMioLista) { paginaMis = 1; pintarMis(); }
-      else { paginaPublicados = 1; pintarPublicados(); }
+      // Cicla el filtro Utilidad triestado de esta lista
+      // (normal → solo mejorada → desmarcar), sin cargar el
+      // T.U.N.I.N.G. ni tocar la sesión. El oyente registrado
+      // repinta desde la primera página.
+      var filtroTriId = esMioLista
+        ? "filtroUtilidadMis" : "filtroUtilidadPublicados";
+      var tri = window.__etiquetasUtilidadTuning &&
+        window.__etiquetasUtilidadTuning.filtroTri;
+      if (tri) {
+        tri.ciclar(filtroTriId, boton.dataset.utilidad || "");
+        // Si al pasar a solo mejorada esta tarjeta salió de la
+        // lista, el foco no se pierde: va al botón del filtro.
+        if (!document.activeElement ||
+            document.activeElement === document.body)
+          tri.enfocar(filtroTriId);
+      }
       return;
     }
     if (accion === "etiqueta") {
@@ -63716,18 +64141,30 @@ abrirMenuTrajes(null, null, true);
       });
     });
   ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis",
-   "filtroUtilidadMis", "filtroAporteMis", "ordenMis"]
+   "filtroAporteMis", "ordenMis"]
     .forEach(function (id) {
       $(id).addEventListener("change",
         repintarMisDesdePrimera);
     });
   ["filtroPersonajePublicados", "filtroRolPublicados",
-   "filtroStatsPublicados", "filtroUtilidadPublicados",
-   "filtroAportePublicados", "ordenPublicados"]
+   "filtroStatsPublicados", "filtroAportePublicados",
+   "ordenPublicados"]
     .forEach(function (id) {
       $(id).addEventListener("change",
         repintarPublicadosDesdePrimera);
     });
+  // Utilidad triestado: cada ciclo (panel o etiqueta de una
+  // tarjeta) y cada limpieza repintan su lista desde la
+  // primera página, igual que los demás filtros.
+  if (window.__etiquetasUtilidadTuning &&
+      window.__etiquetasUtilidadTuning.filtroTri) {
+    window.__etiquetasUtilidadTuning.filtroTri
+      .alCambiar("filtroUtilidadMis",
+        repintarMisDesdePrimera);
+    window.__etiquetasUtilidadTuning.filtroTri
+      .alCambiar("filtroUtilidadPublicados",
+        repintarPublicadosDesdePrimera);
+  }
   // Anterior/Siguiente, números y salto directo (arriba y
   // abajo de cada lista): cambia solo la página de esa lista
   // y sube al conteo para ver la página nueva desde su inicio.
@@ -67009,8 +67446,10 @@ abrirMenuTrajes(null, null, true);
     return normalizar(partes.join(" "));
   }
 
+  // Utilidad no va aquí: su estado triestado vive en el
+  // filtro compartido de la fuente única (filtroTri).
   var filtroBonos = { pestana: "todos", texto: "", rol: "", stats: "",
-                      utilidad: "", aporte: "", orden: "personajes" };
+                      aporte: "", orden: "personajes" };
 
   // Grupo del personaje que se está viendo: Midoriya
   // (Tanque/Agresor, trajes compartidos) o Midoriya OFA
@@ -67031,7 +67470,14 @@ abrirMenuTrajes(null, null, true);
       if (filtroBonos.pestana !== "todos" && g.origen !== filtroBonos.pestana) return false;
       if (filtroBonos.rol && g.variantes.indexOf(filtroBonos.rol) === -1) return false;
       if (filtroBonos.stats && !etiquetasStats(g).some(function (e) { return e.id === filtroBonos.stats; })) return false;
-      if (filtroBonos.utilidad && !etiquetasUtilidad(g).some(function (e) { return e.id === filtroBonos.utilidad; })) return false;
+      // Utilidad triestado con AND, igual que en Guardados y
+      // Publicados: normal = al menos un especial la tiene;
+      // solo mejorada = ambos (repetida en la unión).
+      var triBonos = window.__etiquetasUtilidadTuning &&
+        window.__etiquetasUtilidadTuning.filtroTri;
+      if (triBonos && triBonos.hay("filtroUtilidadBonos") &&
+          !triBonos.cumple("filtroUtilidadBonos",
+            etiquetasUtilidad(g))) return false;
       if (filtroBonos.aporte && !etiquetasAporte(g).some(function (e) { return e.id === filtroBonos.aporte; })) return false;
       if (filtroBonos.texto && textoBuscable(g).indexOf(normalizar(filtroBonos.texto)) === -1) return false;
       return true;
@@ -67093,12 +67539,34 @@ abrirMenuTrajes(null, null, true);
         var titulo = e.repetida
           ? ' title="Enfoque principal: repetida en ambos especiales"'
           : "";
+        // Tocarla cicla el filtro triestado sin colocar el
+        // traje: normal → solo mejorada → desmarcar.
+        var tri = window.__etiquetasUtilidadTuning &&
+          window.__etiquetasUtilidadTuning.filtroTri;
+        var nivelFiltro = tri
+          ? tri.estadoDe("filtroUtilidadBonos", e.id) : 0;
+        var accionFiltro = nivelFiltro === 1
+          ? ". Filtro " + e.nombre + " normal activo. Tocar " +
+            "para buscar solo mejorada; otra vez para desmarcar"
+          : nivelFiltro === 2
+          ? ". Filtro " + e.nombre + " solo mejorada activo. " +
+            "Tocar para desmarcar"
+          : ". Tocar para buscar utilidad " + e.nombre +
+            " normal; tocar otra vez, solo mejorada; otra, " +
+            "desmarcar";
+        var tituloFiltro = nivelFiltro === 1
+          ? e.nombre + " normal · tocar para solo mejorada"
+          : nivelFiltro === 2
+          ? e.nombre + " solo mejorada · tocar para desmarcar"
+          : "Filtrar por utilidad " + e.nombre + " normal";
         return interactiva
           ? '<button type="button" class="' + clase + '" data-filtrar-utilidad="' + e.id +
-            '" aria-label="Filtrar por utilidad ' + escapar(e.texto) +
+            '" aria-label="Utilidad ' + escapar(e.texto) +
             (e.repetida
               ? ", repetida en ambos especiales, enfoque principal"
-              : "") + '"' + titulo + ">" +
+              : "") + escapar(accionFiltro) + '" title="' +
+            escapar(tituloFiltro) +
+            (e.repetida ? " (enfoque principal)" : "") + '">' +
             escapar(e.texto) + chevrones + "</button>"
           : '<span class="' + clase + '"' + titulo + ">" +
             escapar(e.texto) + chevrones + "</span>";
@@ -69051,20 +69519,27 @@ abrirMenuTrajes(null, null, true);
     pintarListaBonos();
   });
   [["filtroRolBonos", "rol"], ["filtroStatsBonos", "stats"],
-   ["filtroUtilidadBonos", "utilidad"], ["filtroAporteBonos", "aporte"],
+   ["filtroAporteBonos", "aporte"],
    ["ordenBonos", "orden"]].forEach(function (par) {
     document.getElementById(par[0]).addEventListener("change", function (evento) {
       filtroBonos[par[1]] = evento.target.value;
       pintarListaBonos();
     });
   });
+  if (window.__etiquetasUtilidadTuning &&
+      window.__etiquetasUtilidadTuning.filtroTri)
+    window.__etiquetasUtilidadTuning.filtroTri
+      .alCambiar("filtroUtilidadBonos", pintarListaBonos);
   document.getElementById("btnRestablecerBonos").addEventListener("click", function () {
     filtroBonos = { pestana: "todos", texto: "", rol: "", stats: "",
-                    utilidad: "", aporte: "", orden: "personajes" };
+                    aporte: "", orden: "personajes" };
     document.getElementById("buscadorBonos").value = "";
     document.getElementById("filtroRolBonos").value = "";
     document.getElementById("filtroStatsBonos").value = "";
-    document.getElementById("filtroUtilidadBonos").value = "";
+    if (window.__etiquetasUtilidadTuning &&
+        window.__etiquetasUtilidadTuning.filtroTri)
+      window.__etiquetasUtilidadTuning.filtroTri
+        .limpiar("filtroUtilidadBonos");
     document.getElementById("filtroAporteBonos").value = "";
     document.getElementById("ordenBonos").value = "personajes";
     raizApartado.querySelectorAll("[data-pestana]").forEach(function (b) {
@@ -69093,9 +69568,17 @@ abrirMenuTrajes(null, null, true);
         document.getElementById("filtroAporteBonos").value = filtroBonos.aporte;
         pintarListaBonos();
       } else if (boton.hasAttribute("data-filtrar-utilidad")) {
-        filtroBonos.utilidad = boton.getAttribute("data-filtrar-utilidad");
-        document.getElementById("filtroUtilidadBonos").value = filtroBonos.utilidad;
-        pintarListaBonos();
+        // Cicla el triestado sin colocar el traje; el oyente
+        // repinta la lista.
+        var tri = window.__etiquetasUtilidadTuning &&
+          window.__etiquetasUtilidadTuning.filtroTri;
+        if (tri) {
+          tri.ciclar("filtroUtilidadBonos",
+            boton.getAttribute("data-filtrar-utilidad"));
+          if (!document.activeElement ||
+              document.activeElement === document.body)
+            tri.enfocar("filtroUtilidadBonos");
+        }
       }
       return;
     }
@@ -69663,14 +70146,23 @@ function pintarFiltros(){
   const scrollPanel = panel.scrollTop;
   panel.hidden = !estado.etiquetasAbierto;
   panel.innerHTML = `<div class="panel-pie">
-      <p>Se muestran los especiales que tienen todas las etiquetas elegidas.</p>
+      <p>Se muestran los especiales que tienen todas las etiquetas elegidas. Aquí cada ficha es un solo especial, así que no hay etiqueta mejorada/repetida: tocar marca normal y tocar otra vez desmarca.</p>
       <button type="button" class="quitar-etiquetas" id="quitar-etiquetas"
         ${estado.etiquetas.length ? "" : "hidden"}>Quitar etiquetas</button>
     </div>
-    <div class="chips">${ETIQUETAS.map(t =>
-    `<button type="button" class="filtro etiqueta" data-etiqueta="${escapar(t.id)}"
-       aria-pressed="${estado.etiquetas.includes(t.id)}">${t.emoji} ${escapar(t.nombre)}
-       <span class="cantidad">${t.cantidad}</span></button>`).join("")}</div>`;
+    <div class="chips">${ETIQUETAS.map(t => {
+      const marcada = estado.etiquetas.includes(t.id);
+      const descripcion = marcada
+        ? `Etiqueta ${t.emoji} ${t.nombre}, marcada normal. Tocar para desmarcar. En el catálogo no hay mejorada: cada ficha es un solo especial.`
+        : `Etiqueta ${t.emoji} ${t.nombre}, sin marcar. Tocar para filtrar normal; tocar otra vez desmarca. En el catálogo no hay mejorada: cada ficha es un solo especial.`;
+      const titulo = marcada
+        ? `${t.nombre} normal · tocar para desmarcar`
+        : `Filtrar por ${t.nombre} normal`;
+      return `<button type="button" class="filtro etiqueta" data-etiqueta="${escapar(t.id)}"
+       aria-pressed="${marcada}" aria-label="${escapar(descripcion)}"
+       title="${escapar(titulo)}">${t.emoji} ${escapar(t.nombre)}
+       <span class="cantidad">${t.cantidad}</span></button>`;
+    }).join("")}</div>`;
   panel.scrollTop = scrollPanel;
   raizApartado.querySelectorAll("[data-bando]").forEach(b =>
     b.addEventListener("click", () => { estado.bando = b.dataset.bando; pintarFiltros(); pintarLista(); }));
