@@ -1965,6 +1965,25 @@
   button.etiqueta-stats:hover{background:rgba(168,85,247,.28)}
   button.etiqueta-stats:focus-visible{
     outline:2px solid var(--acento);outline-offset:2px}
+  /* Etiquetas de aporte: hasta dos, automáticas, minimalistas
+     doradas (texto y borde dorados, interior dorado
+     translúcido), en la misma fila que la de personaje y las
+     moradas de stats, con wrap. Dicen en qué aporta más el
+     T.U.N.I.N.G.: 💥 daño o ⏱️ recarga de α, β o γ, 💥 PV,
+     💥 PG, 💥 Melee, ⏱️ Acción especial o 🔋 Carga PU/PC.
+     Tocarla filtra esa lista por aporte sin cargar el
+     T.U.N.I.N.G. */
+  .etiqueta-aporte{display:inline-flex;align-items:center;gap:5px;
+    max-width:100%;min-height:30px;padding:3px 10px;
+    border:1.5px solid var(--acento);border-radius:999px;
+    background:rgba(242,194,48,.14);color:#ffd94d;
+    font-size:.84rem;font-weight:900;line-height:1.2;
+    overflow-wrap:anywhere}
+  button.etiqueta-aporte{cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.etiqueta-aporte:hover{background:rgba(242,194,48,.26)}
+  button.etiqueta-aporte:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
   /* Etiquetas de utilidad del T.U.N.I.N.G. especial: minimalistas
      celestes (texto y borde celestes, interior celeste
      translúcido, el celeste del Tuning especial), en la misma
@@ -3086,12 +3105,15 @@
   #apartadoInfo .etiqueta-rol{flex:none;width:19px;height:19px;border-radius:5px;background:var(--rol,var(--panel2));
     border:1px solid rgba(0,0,0,.4);display:grid;place-items:center}
   #apartadoInfo .etiqueta-rol img{width:84%;height:84%;object-fit:contain;display:block}
-  #apartadoInfo .etiqueta-stats, #apartadoInfo .etiqueta-utilidad{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  #apartadoInfo .etiqueta-stats, #apartadoInfo .etiqueta-aporte,
+  #apartadoInfo .etiqueta-utilidad{display:inline-flex;align-items:center;gap:5px;max-width:100%;
     min-height:30px;padding:3px 10px;border-radius:999px;font-size:.84rem;font-weight:900;line-height:1.2;
     background:transparent}
   #apartadoInfo .etiqueta-stats{border:1.5px solid var(--aporte-fixer);background:rgba(168,85,247,.16);color:#d8b4fe}
+  #apartadoInfo .etiqueta-aporte{border:1.5px solid var(--acento);background:rgba(242,194,48,.14);color:#ffd94d}
   #apartadoInfo .etiqueta-utilidad{border:1.5px solid var(--aporte-especial);background:rgba(94,200,255,.14);color:#9fdcff}
   #apartadoInfo button.etiqueta-stats:hover{background:rgba(168,85,247,.28)}
+  #apartadoInfo button.etiqueta-aporte:hover{background:rgba(242,194,48,.26)}
   #apartadoInfo button.etiqueta-utilidad:hover{background:rgba(94,200,255,.26)}
   /* Utilidad repetida en ambos especiales, igual que en
      Guardados/Publicados: verde lima, con los dos chevrones
@@ -4178,6 +4200,15 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </select>
       </div>
       <div class="filtro-cuenta">
+        <label for="filtroAporteBonos">Aporte</label>
+        <select id="filtroAporteBonos">
+          <!-- Opciones desde la fuente única de
+               etiquetas de aporte (script
+               __etiquetasAporteTuning). -->
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="filtro-cuenta">
         <label for="filtroUtilidadBonos">Utilidad</label>
         <select id="filtroUtilidadBonos">
           <!-- Opciones desde la fuente única de
@@ -4490,6 +4521,15 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </select>
         </div>
         <div class="filtro-cuenta">
+          <label for="filtroAporteMis">Aporte</label>
+          <select id="filtroAporteMis">
+            <!-- Opciones desde la fuente única de
+                 etiquetas de aporte (script
+                 __etiquetasAporteTuning). -->
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="filtro-cuenta">
           <label for="filtroUtilidadMis">Utilidad</label>
           <select id="filtroUtilidadMis">
             <!-- Opciones desde la fuente única de
@@ -4558,6 +4598,15 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             <option value="mitigacion">🛡️ Mitigación</option>
             <option value="agilidad">⚡ Agilidad</option>
             <option value="menos-cooldown">⏱️ -Cooldown</option>
+          </select>
+        </div>
+        <div class="filtro-cuenta">
+          <label for="filtroAportePublicados">Aporte</label>
+          <select id="filtroAportePublicados">
+            <!-- Opciones desde la fuente única de
+                 etiquetas de aporte (script
+                 __etiquetasAporteTuning). -->
+            <option value="">Todas</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -4906,6 +4955,92 @@ window.__etiquetasUtilidadTuning = (function () {
     porEspecial: POR_ESPECIAL, definicion: definicion,
     idsDeEspecial: idsDeEspecial,
     unionDeEspeciales: unionDeEspeciales };
+})();
+</script>
+
+<script>
+// ============================================================
+// FUENTE ÚNICA de etiquetas de aporte (doradas, automáticas):
+// en qué aporta más el T.U.N.I.N.G. según solo daño y recarga.
+// De aquí derivan Guardados (Todos/Mis/Prestados), Publicados
+// y el panel de bonos de Información de personajes, incluidos
+// sus filtros de aporte, el buscador por etiqueta y el click
+// en una etiqueta que filtra. El orden de DEFINICIONES es el
+// desempate cuando dos aportes puntúan igual. No hay recarga
+// de PV ni de PG: PV/PG solo llevan 💥 daño. Los ids llevan
+// prefijo «aporte-» para no confundirse con los de utilidad
+// (melee, carga-pu-pc y dano existen también allá).
+// ============================================================
+window.__etiquetasAporteTuning = (function () {
+  var DEFINICIONES = [
+    { id: "aporte-dano-alfa", nombre: "α", emoji: "💥",
+      descripcion: "daño α", alias: "daño alfa alpha dano alfa" },
+    { id: "aporte-recarga-alfa", nombre: "α", emoji: "⏱️",
+      descripcion: "recarga α",
+      alias: "recarga alfa alpha cooldown alfa" },
+    { id: "aporte-dano-beta", nombre: "β", emoji: "💥",
+      descripcion: "daño β", alias: "daño beta dano beta" },
+    { id: "aporte-recarga-beta", nombre: "β", emoji: "⏱️",
+      descripcion: "recarga β",
+      alias: "recarga beta cooldown beta" },
+    { id: "aporte-dano-gamma", nombre: "γ", emoji: "💥",
+      descripcion: "daño γ", alias: "daño gamma dano gamma" },
+    { id: "aporte-recarga-gamma", nombre: "γ", emoji: "⏱️",
+      descripcion: "recarga γ",
+      alias: "recarga gamma cooldown gamma" },
+    { id: "aporte-dano-pv", nombre: "PV", emoji: "💥",
+      descripcion: "daño PV", alias: "daño pv dano pv hp" },
+    { id: "aporte-dano-pg", nombre: "PG", emoji: "💥",
+      descripcion: "daño PG", alias: "daño pg dano pg gp" },
+    { id: "aporte-dano-melee", nombre: "Melee", emoji: "💥",
+      descripcion: "daño Melee",
+      alias: "daño melee dano melee cuerpo a cuerpo" },
+    { id: "aporte-recarga-especial", nombre: "Acción especial",
+      emoji: "⏱️", descripcion: "recarga de acción especial",
+      alias: "recarga acción especial recarga accion especial " +
+        "cooldown especial" },
+    { id: "aporte-carga-pu-pc", nombre: "Carga PU/PC",
+      emoji: "🔋", descripcion: "carga PU/PC",
+      alias: "carga pu pc carga pu/pc" }
+  ];
+  // Qué etiqueta puntúa cada efecto de T.U.N.I.N.G. normal.
+  // Solo daño y recarga: defensa, velocidad, salto y vida no
+  // aparecen. El daño general a PV/PG (atkHP/atkGP) cuenta
+  // solo en 💥 PV / 💥 PG, sin replicarse en α, β, γ ni
+  // Melee; la recarga de acción especial y la carga de PU/PC
+  // son etiquetas propias. No existe efecto normal de daño o
+  // recarga «general» más allá de estos, ni recarga de PV/PG.
+  var MAPA_POR_EFECTO = {
+    atkAlfa: "aporte-dano-alfa",
+    recAlfa: "aporte-recarga-alfa",
+    atkBeta: "aporte-dano-beta",
+    recBeta: "aporte-recarga-beta",
+    atkGamma: "aporte-dano-gamma",
+    recGamma: "aporte-recarga-gamma",
+    atkHP: "aporte-dano-pv",
+    atkGP: "aporte-dano-pg",
+    atkMelee: "aporte-dano-melee",
+    recEspecial: "aporte-recarga-especial",
+    recPU: "aporte-carga-pu-pc"
+  };
+  var porId = {};
+  DEFINICIONES.forEach(function (e) { porId[e.id] = e; });
+  function definicion(id) { return porId[id] || null; }
+  // Filtros de aporte de Guardados, Publicados y el panel de
+  // bonos de Información: sus opciones salen de DEFINICIONES,
+  // para que nombre y emoji tampoco se dupliquen en el HTML.
+  ["filtroAporteBonos", "filtroAporteMis",
+   "filtroAportePublicados"].forEach(function (id) {
+    var select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '<option value="">Todas</option>' +
+      DEFINICIONES.map(function (e) {
+        return '<option value="' + e.id + '">' + e.emoji + " " +
+          e.nombre + "</option>";
+      }).join("");
+  });
+  return { definiciones: DEFINICIONES,
+    mapaPorEfecto: MAPA_POR_EFECTO, definicion: definicion };
 })();
 </script>
 
@@ -55345,7 +55480,14 @@ const CATEGORIA_STATS_POR_EFECTO = {
   recPU: "menos-cooldown"
   // hpCaido no aparece a propósito: PV derribado vale 0.
 };
-function etiquetasStatsDeDatos(datos){
+// Puntaje compartido de las etiquetas automáticas (stats
+// moradas y aporte doradas): suma por categoría según el mapa
+// efecto → categoría que se le pase, con la fórmula exacta
+// descrita arriba (efecto normal único normalizado por patrón
+// y nivel, Fixer multiplicando su columna completa, fuera
+// rol/aliados, cartas, PU/PC activo y especiales salvo Fixer
+// como multiplicador).
+function puntosEtiquetasDeDatos(datos, categoriaPorEfecto, ids){
   const d = datos && typeof datos === "object" ? datos : {};
   const normales = Array.isArray(d.normales) ? d.normales : [];
   const especiales = Array.isArray(d.especiales) ? d.especiales : [];
@@ -55365,8 +55507,8 @@ function etiquetasStatsDeDatos(datos){
     return factorFixer(Number.isFinite(nivel)
       ? Math.min(Math.max(nivel, 1), 11) : 1);
   });
-  const puntos = { dps: 0, mitigacion: 0, agilidad: 0,
-    "menos-cooldown": 0 };
+  const puntos = {};
+  ids.forEach(id => { puntos[id] = 0; });
   const contadas = new Set();
   normales.slice(0, 10).forEach((entrada, i) => {
     const id = idDe(entrada);
@@ -55379,12 +55521,19 @@ function etiquetasStatsDeDatos(datos){
       ? Math.min(Math.max(nivelCrudo, 1), 4) : 1;
     const factor = factorColumna[i < 5 ? 0 : 1];
     mem.efectos.forEach(([stat, patron]) => {
-      const categoria = CATEGORIA_STATS_POR_EFECTO[stat];
+      const categoria = categoriaPorEfecto[stat];
       const tabla = PUNTOS_PATRON_STATS[patron];
-      if (!categoria || !tabla) return;
+      if (!categoria || !tabla ||
+          !(categoria in puntos)) return;
       puntos[categoria] += tabla[nivel - 1] * factor;
     });
   });
+  return puntos;
+}
+function etiquetasStatsDeDatos(datos){
+  const puntos = puntosEtiquetasDeDatos(datos,
+    CATEGORIA_STATS_POR_EFECTO,
+    ETIQUETAS_STATS.map(etiqueta => etiqueta.id));
   // Los dos puntajes positivos más altos, de mayor a menor; el
   // orden de ETIQUETAS_STATS desempata (sort estable en JS).
   return ETIQUETAS_STATS
@@ -55393,6 +55542,41 @@ function etiquetasStatsDeDatos(datos){
     .slice(0, 2)
     .map(etiqueta => ({ id: etiqueta.id, nombre: etiqueta.nombre,
       emoji: etiqueta.emoji, alias: etiqueta.alias,
+      texto: etiqueta.emoji + " " + etiqueta.nombre,
+      puntaje: puntos[etiqueta.id], puntos }));
+}
+
+// ---------- Etiquetas de aporte (automáticas, doradas) ----------
+// Hasta dos por T.U.N.I.N.G. guardado/publicado, derivadas al
+// pintar desde datos.normales/especiales: sin SQL ni campo
+// guardado, así los armados ya subidos, guardados y prestados
+// se actualizan solos sin re-guardar. Mismo criterio que las
+// moradas de stats (ver fórmula arriba): solo T.U.N.I.N.G.
+// normal + Fixer activo con su columna completa; fuera bono
+// de rol/aliados, cartas, PU/PC activo y Tuning especial
+// salvo Fixer como multiplicador. Aquí solo puntúan daño y
+// recarga, según el mapa de la fuente única
+// window.__etiquetasAporteTuning: 💥/⏱️ α, β y γ, 💥 PV,
+// 💥 PG, 💥 Melee, ⏱️ Acción especial y 🔋 Carga PU/PC (esta
+// última una vez por efecto, sin la acumulación cuadrática
+// de totales). No hay recarga de PV ni de PG. Se muestran
+// los dos puntajes positivos más altos, de mayor a menor; en
+// empate manda el orden de la lista de la fuente única.
+const ETIQUETAS_APORTE = window.__etiquetasAporteTuning
+  ? window.__etiquetasAporteTuning.definiciones : [];
+const APORTE_POR_EFECTO = window.__etiquetasAporteTuning
+  ? window.__etiquetasAporteTuning.mapaPorEfecto : {};
+function etiquetasAporteDeDatos(datos){
+  const puntos = puntosEtiquetasDeDatos(datos,
+    APORTE_POR_EFECTO,
+    ETIQUETAS_APORTE.map(etiqueta => etiqueta.id));
+  return ETIQUETAS_APORTE
+    .filter(etiqueta => puntos[etiqueta.id] > 0)
+    .sort((a, b) => puntos[b.id] - puntos[a.id])
+    .slice(0, 2)
+    .map(etiqueta => ({ id: etiqueta.id, nombre: etiqueta.nombre,
+      emoji: etiqueta.emoji, alias: etiqueta.alias,
+      descripcion: etiqueta.descripcion,
       texto: etiqueta.emoji + " " + etiqueta.nombre,
       puntaje: puntos[etiqueta.id], puntos }));
 }
@@ -59581,6 +59765,7 @@ window.__armadoTuning = {
     if (!p || !t) return { disponible: false, especiales,
       etiqueta: etiquetaDeDatos(d),
       etiquetasStats: etiquetasStatsDeDatos(d),
+      etiquetasAporte: etiquetasAporteDeDatos(d),
       etiquetasUtilidad: etiquetasUtilidadDeDatos(d) };
     const rareza = rarezaCodigo(t);
     const proximo = esProximoTraje(t);
@@ -59598,6 +59783,7 @@ window.__armadoTuning = {
       especiales,
       etiqueta: etiquetaDeDatos(d),
       etiquetasStats: etiquetasStatsDeDatos(d),
+      etiquetasAporte: etiquetasAporteDeDatos(d),
       etiquetasUtilidad: etiquetasUtilidadDeDatos(d)
     };
   },
@@ -59608,6 +59794,12 @@ window.__armadoTuning = {
   // etiquetasStatsDeDatos): 0, 1 o 2, de mayor a menor puntaje.
   etiquetasStats: function (datos) {
     return etiquetasStatsDeDatos(datos);
+  },
+  // Etiquetas de aporte derivadas al pintar (ver fórmula junto
+  // a etiquetasAporteDeDatos): 0, 1 o 2, de mayor a menor
+  // puntaje, solo daño y recarga.
+  etiquetasAporte: function (datos) {
+    return etiquetasAporteDeDatos(datos);
   },
   // Etiquetas de utilidad del especial derivadas al pintar
   // desde la fuente única __etiquetasUtilidadTuning: unión de ambos
@@ -59634,6 +59826,7 @@ window.__armadoTuning = {
       ? grupo.base.trajes.findIndex(t => t.id === d.trajeId) : -1;
     const etiqueta = etiquetaDeDatos(d);
     const etiquetasStats = etiquetasStatsDeDatos(d);
+    const etiquetasAporte = etiquetasAporteDeDatos(d);
     return {
       grupoId: grupo ? grupo.id : p.id,
       indiceGrupo: grupo ? GRUPOS_PERSONAJE.indexOf(grupo) : 9999,
@@ -59646,7 +59839,9 @@ window.__armadoTuning = {
       rolesEtiqueta: etiqueta ? etiqueta.roles : [],
       nombreCorto: etiqueta ? etiqueta.nombreCorto : "",
       statsIds: etiquetasStats.map(e => e.id),
-      nombresStats: etiquetasStats.map(e => e.nombre)
+      nombresStats: etiquetasStats.map(e => e.nombre),
+      aporteIds: etiquetasAporte.map(e => e.id),
+      nombresAporte: etiquetasAporte.map(e => e.descripcion)
     };
   },
   conteos: function () {
@@ -61377,7 +61572,7 @@ abrirMenuTrajes(null, null, true);
     return iconos + "<span>" + escapar(etiqueta.nombreCorto) +
       "</span>";
   }
-  function etiquetaHTML(etiqueta, stats, utilidades) {
+  function etiquetaHTML(etiqueta, stats, utilidades, aportes) {
     var botones = "";
     if (etiqueta && etiqueta.variantes.length) {
       var roles = etiqueta.variantes.map(function (v) {
@@ -61405,6 +61600,20 @@ abrirMenuTrajes(null, null, true);
         escapar(unaStats.nombre) + '" title="Filtrar por stats ' +
         escapar(unaStats.nombre) + '">' +
         escapar(unaStats.texto) + "</button>";
+    });
+    // Etiquetas de aporte doradas (hasta dos, de mayor a menor
+    // puntaje, solo daño y recarga), junto a las de personaje y
+    // stats en la misma fila con wrap: tocar una filtra esta
+    // lista por aporte sin cargar el T.U.N.I.N.G.
+    (aportes || []).forEach(function (aporte) {
+      if (!aporte || !aporte.id) return;
+      botones += '<button type="button" class="etiqueta-aporte" ' +
+        'data-accion="etiqueta-aporte" data-aporte="' +
+        escapar(aporte.id) + '" aria-label="Aporte ' +
+        escapar(aporte.texto) + ". Tocar para filtrar por " +
+        escapar(aporte.descripcion) + '" title="Filtrar por ' +
+        escapar(aporte.descripcion) + '">' +
+        escapar(aporte.texto) + "</button>";
     });
     // Etiquetas de utilidad del especial, celestes, en la misma
     // fila con wrap: unión de ambos especiales sin duplicar. La
@@ -61591,12 +61800,14 @@ abrirMenuTrajes(null, null, true);
             "Creador no disponible</span>") +
         "</span></div>";
     }
-    // Etiquetas de personaje (naranja), de stats (morada) y de
-    // utilidad del especial (celestes) en la misma fila con
-    // wrap: en Guardados bajo el título/subtítulo personaje ·
-    // set · traje; en Publicados bajo el
-    // creador/publicador. Stats y utilidad se derivan al pintar
-    // de datos.normales/especiales, sin campo guardado.
+    // Etiquetas de personaje (naranja), de stats (moradas), de
+    // aporte (doradas) y de utilidad del especial (celestes)
+    // en la misma fila con wrap: en Guardados bajo el
+    // título/subtítulo personaje · set · traje; en Publicados
+    // bajo el creador/publicador. Stats, aporte y utilidad se
+    // derivan al pintar de datos.normales/especiales, sin
+    // campo guardado, así los ya subidos y guardados se
+    // actualizan solos.
     var etiqueta = etiquetaHTML(
       info && info.etiqueta
         ? info.etiqueta
@@ -61609,7 +61820,11 @@ abrirMenuTrajes(null, null, true);
       info && info.etiquetasUtilidad
         ? info.etiquetasUtilidad
         : (puente && puente.etiquetasUtilidad
-            ? puente.etiquetasUtilidad(fila.datos) : []));
+            ? puente.etiquetasUtilidad(fila.datos) : []),
+      info && info.etiquetasAporte
+        ? info.etiquetasAporte
+        : (puente && puente.etiquetasAporte
+            ? puente.etiquetasAporte(fila.datos) : []));
     var bloqueEtiqueta = origen === "publicados" || prestado
       ? autor + etiqueta + notaPublicado
       : etiqueta + autor;
@@ -61734,6 +61949,8 @@ abrirMenuTrajes(null, null, true);
       ? puente.etiquetasStats(fila.datos) : [];
     var utilidadesBusqueda = puente && puente.etiquetasUtilidad
       ? puente.etiquetasUtilidad(fila.datos) : [];
+    var aportesBusqueda = puente && puente.etiquetasAporte
+      ? puente.etiquetasAporte(fila.datos) : [];
     // Texto libre parcial, sin acentos ni mayúsculas: nombre del
     // T.U.N.I.N.G., personaje, nombre del traje y etiquetas
     // (también estilo y rol de cada variante marcada en la
@@ -61755,6 +61972,13 @@ abrirMenuTrajes(null, null, true);
       // formas como «menos cooldown» o «carga pu pc».
       statsBusqueda.map(function (e) {
         return e.texto + " " + (e.alias || "");
+      }).join(" "),
+      // Y por las doradas de aporte, con su emoji o por su
+      // descripción y alias («daño alfa», «recarga gamma»,
+      // «daño pv», «recarga acción especial», «carga pu pc»).
+      aportesBusqueda.map(function (e) {
+        return e.texto + " " + (e.descripcion || "") + " " +
+          (e.alias || "");
       }).join(" "),
       utilidadesBusqueda.map(function (u) {
         return u.texto + " " + (u.alias || "");
@@ -61848,7 +62072,7 @@ abrirMenuTrajes(null, null, true);
       : ordenarComoColeccion(filas);
   }
   function pasaFiltros(fila, texto, esMio, personajeId, rol,
-      statsId, utilidadId) {
+      statsId, utilidadId, aporteId) {
     if (!coincideBusqueda(fila, texto, esMio)) return false;
     // Utilidad se combina con personaje, rol, stats, creador y
     // pestañas: solo pasa si alguna de sus etiquetas de
@@ -61862,6 +62086,18 @@ abrirMenuTrajes(null, null, true);
         ? puente.etiquetasUtilidad(fila.datos) : [];
       if (!utilidades.some(function (u) {
         return u.id === utilidadId;
+      })) return false;
+    }
+    // Aporte se combina con personaje, rol, stats, utilidad,
+    // creador y pestañas: solo pasa si alguna de sus (hasta
+    // dos) etiquetas doradas derivadas es la elegida. Se
+    // deriva de datos.normales/especiales, sin depender de
+    // que el personaje/traje del armado siga en el catálogo.
+    if (aporteId) {
+      var aportes = puente && puente.etiquetasAporte
+        ? puente.etiquetasAporte(fila.datos) : [];
+      if (!aportes.some(function (e) {
+        return e.id === aporteId;
       })) return false;
     }
     if (!personajeId && !rol && !statsId) return true;
@@ -62073,10 +62309,11 @@ abrirMenuTrajes(null, null, true);
     var rol = $("filtroRolMis").value;
     var statsId = $("filtroStatsMis").value;
     var utilidadId = $("filtroUtilidadMis").value;
+    var aporteId = $("filtroAporteMis").value;
     var orden = $("ordenMis").value;
     var filas = ordenarFilas(base.filter(function (f) {
       return pasaFiltros(f, texto, true, personajeId, rol, statsId,
-          utilidadId) &&
+          utilidadId, aporteId) &&
         coincideCreadorPrestado(f, textoCreadorMis);
     }), orden);
     var etiqueta = pestanaMis === "prestados"
@@ -62127,10 +62364,11 @@ abrirMenuTrajes(null, null, true);
     var rol = $("filtroRolPublicados").value;
     var statsId = $("filtroStatsPublicados").value;
     var utilidadId = $("filtroUtilidadPublicados").value;
+    var aporteId = $("filtroAportePublicados").value;
     var orden = $("ordenPublicados").value;
     var filas = ordenarFilas(publicados.filter(function (f) {
       return pasaFiltros(f, texto, false, personajeId, rol,
-          statsId, utilidadId) &&
+          statsId, utilidadId, aporteId) &&
         coincideCreador(f, textoCreador);
     }), orden);
     var paginacion = paginarFilas(filas, paginaPublicados);
@@ -62168,6 +62406,7 @@ abrirMenuTrajes(null, null, true);
     $("filtroRolPublicados").value = "";
     $("filtroStatsPublicados").value = "";
     $("filtroUtilidadPublicados").value = "";
+    $("filtroAportePublicados").value = "";
     $("ordenPublicados").value = "personajes";
     paginaPublicados = 1;
     pintarPublicados();
@@ -63260,6 +63499,16 @@ abrirMenuTrajes(null, null, true);
       else { paginaPublicados = 1; pintarPublicados(); }
       return;
     }
+    if (accion === "etiqueta-aporte") {
+      // Aplica el filtro Aporte de esta lista, sin cargar el
+      // T.U.N.I.N.G. ni tocar la sesión.
+      $(esMioLista
+        ? "filtroAporteMis" : "filtroAportePublicados")
+        .value = boton.dataset.aporte || "";
+      if (esMioLista) { paginaMis = 1; pintarMis(); }
+      else { paginaPublicados = 1; pintarPublicados(); }
+      return;
+    }
     if (accion === "etiqueta-utilidad") {
       // Aplica el filtro Utilidad de esta lista, sin cargar el
       // T.U.N.I.N.G. ni tocar la sesión.
@@ -63467,14 +63716,14 @@ abrirMenuTrajes(null, null, true);
       });
     });
   ["filtroPersonajeMis", "filtroRolMis", "filtroStatsMis",
-   "filtroUtilidadMis", "ordenMis"]
+   "filtroUtilidadMis", "filtroAporteMis", "ordenMis"]
     .forEach(function (id) {
       $(id).addEventListener("change",
         repintarMisDesdePrimera);
     });
   ["filtroPersonajePublicados", "filtroRolPublicados",
    "filtroStatsPublicados", "filtroUtilidadPublicados",
-   "ordenPublicados"]
+   "filtroAportePublicados", "ordenPublicados"]
     .forEach(function (id) {
       $(id).addEventListener("change",
         repintarPublicadosDesdePrimera);
@@ -66091,6 +66340,14 @@ abrirMenuTrajes(null, null, true);
     { id: "agilidad", nombre: "Agilidad", emoji: "⚡" },
     { id: "menos-cooldown", nombre: "-Cooldown", emoji: "⏱️" }
   ];
+  // Etiquetas de aporte doradas: definiciones y mapa efecto →
+  // etiqueta desde la fuente única
+  // window.__etiquetasAporteTuning, la misma de Guardados y
+  // Publicados, para que ningún apartado incongruya.
+  var ETIQUETAS_APORTE = window.__etiquetasAporteTuning
+    ? window.__etiquetasAporteTuning.definiciones : [];
+  var APORTE_POR_EFECTO = window.__etiquetasAporteTuning
+    ? window.__etiquetasAporteTuning.mapaPorEfecto : {};
 
 
   // Trajes de Midoriya del catálogo de la calculadora, para
@@ -66627,6 +66884,44 @@ abrirMenuTrajes(null, null, true);
       .sort(function (a, b) { return puntos[b.id] - puntos[a.id]; })
       .slice(0, 2);
   }
+  // Etiquetas de aporte doradas automáticas: las dos más
+  // altas según los puntos de cada efecto de daño y recarga,
+  // como en la calculadora (solo T.U.N.I.N.G. normal + Fixer
+  // con su columna completa; fuera rol, cartas, PU/PC activo
+  // y especiales salvo Fixer como multiplicador). Sin recarga
+  // de PV/PG; la carga de PU/PC cuenta una vez por efecto.
+  function etiquetasAporte(armado) {
+    var puntos = {};
+    ETIQUETAS_APORTE.forEach(function (e) { puntos[e.id] = 0; });
+    var contadas = {};
+    (armado.normales || []).slice(0, 10)
+      .forEach(function (entrada, i) {
+        if (!entrada || !entrada.memoria ||
+            contadas[entrada.memoria]) return;
+        contadas[entrada.memoria] = true;
+        var mem = MEMORIAS[entrada.memoria];
+        if (!mem) return;
+        var nivelCrudo = Math.round(+entrada.nivel);
+        var nivel = isFinite(nivelCrudo)
+          ? Math.min(Math.max(nivelCrudo, 1), 4) : 1;
+        var fixer = factorFixerColumna(armado, i < 5 ? 0 : 1);
+        mem.efectos.forEach(function (efecto) {
+          var id = APORTE_POR_EFECTO[efecto[0]];
+          if (!id || !(id in puntos)) return;
+          puntos[id] += PUNTOS_PATRON[efecto[1]][nivel - 1] * fixer;
+        });
+      });
+    return ETIQUETAS_APORTE
+      .filter(function (e) { return puntos[e.id] > 0; })
+      .sort(function (a, b) { return puntos[b.id] - puntos[a.id]; })
+      .slice(0, 2)
+      .map(function (e) {
+        return { id: e.id, nombre: e.nombre, emoji: e.emoji,
+          alias: e.alias, descripcion: e.descripcion,
+          texto: e.emoji + " " + e.nombre,
+          puntaje: puntos[e.id], puntos: puntos };
+      });
+  }
   function etiquetasUtilidad(armado) {
     // Unión de ambos especiales desde la fuente única, sin
     // duplicar; la repetida va una sola vez, primero y
@@ -66703,6 +66998,9 @@ abrirMenuTrajes(null, null, true);
                   armado.origen === "prestados" ? "prestado prestados" : "mis guardado"];
     armado.variantes.forEach(function (rol) { partes.push(NOMBRE_ROL[rol]); });
     etiquetasStats(armado).forEach(function (e) { partes.push(e.nombre); });
+    etiquetasAporte(armado).forEach(function (e) {
+      partes.push(e.texto, e.descripcion, e.alias || "");
+    });
     etiquetasUtilidad(armado).forEach(function (e) { partes.push(e.texto); });
     armado.normales.concat(armado.especiales).forEach(function (entrada) {
       var mem = entrada && MEMORIAS[entrada.memoria];
@@ -66712,7 +67010,7 @@ abrirMenuTrajes(null, null, true);
   }
 
   var filtroBonos = { pestana: "todos", texto: "", rol: "", stats: "",
-                      utilidad: "", orden: "personajes" };
+                      utilidad: "", aporte: "", orden: "personajes" };
 
   // Grupo del personaje que se está viendo: Midoriya
   // (Tanque/Agresor, trajes compartidos) o Midoriya OFA
@@ -66734,6 +67032,7 @@ abrirMenuTrajes(null, null, true);
       if (filtroBonos.rol && g.variantes.indexOf(filtroBonos.rol) === -1) return false;
       if (filtroBonos.stats && !etiquetasStats(g).some(function (e) { return e.id === filtroBonos.stats; })) return false;
       if (filtroBonos.utilidad && !etiquetasUtilidad(g).some(function (e) { return e.id === filtroBonos.utilidad; })) return false;
+      if (filtroBonos.aporte && !etiquetasAporte(g).some(function (e) { return e.id === filtroBonos.aporte; })) return false;
       if (filtroBonos.texto && textoBuscable(g).indexOf(normalizar(filtroBonos.texto)) === -1) return false;
       return true;
     });
@@ -66767,6 +67066,13 @@ abrirMenuTrajes(null, null, true);
           ? '<button type="button" class="etiqueta-stats" data-filtrar-stats="' + e.id +
             '" aria-label="Filtrar por stats ' + e.nombre + '">' + e.emoji + " " + e.nombre + "</button>"
           : '<span class="etiqueta-stats">' + e.emoji + " " + e.nombre + "</span>";
+      }).join("") +
+      etiquetasAporte(g).map(function (e) {
+        return interactiva
+          ? '<button type="button" class="etiqueta-aporte" data-filtrar-aporte="' + e.id +
+            '" aria-label="Filtrar por ' + escapar(e.descripcion) + '">' +
+            escapar(e.texto) + "</button>"
+          : '<span class="etiqueta-aporte">' + escapar(e.texto) + "</span>";
       }).join("") +
       etiquetasUtilidad(g).map(function (e) {
         // Repetida en ambos especiales: una sola, primero (la
@@ -68745,7 +69051,8 @@ abrirMenuTrajes(null, null, true);
     pintarListaBonos();
   });
   [["filtroRolBonos", "rol"], ["filtroStatsBonos", "stats"],
-   ["filtroUtilidadBonos", "utilidad"], ["ordenBonos", "orden"]].forEach(function (par) {
+   ["filtroUtilidadBonos", "utilidad"], ["filtroAporteBonos", "aporte"],
+   ["ordenBonos", "orden"]].forEach(function (par) {
     document.getElementById(par[0]).addEventListener("change", function (evento) {
       filtroBonos[par[1]] = evento.target.value;
       pintarListaBonos();
@@ -68753,11 +69060,12 @@ abrirMenuTrajes(null, null, true);
   });
   document.getElementById("btnRestablecerBonos").addEventListener("click", function () {
     filtroBonos = { pestana: "todos", texto: "", rol: "", stats: "",
-                    utilidad: "", orden: "personajes" };
+                    utilidad: "", aporte: "", orden: "personajes" };
     document.getElementById("buscadorBonos").value = "";
     document.getElementById("filtroRolBonos").value = "";
     document.getElementById("filtroStatsBonos").value = "";
     document.getElementById("filtroUtilidadBonos").value = "";
+    document.getElementById("filtroAporteBonos").value = "";
     document.getElementById("ordenBonos").value = "personajes";
     raizApartado.querySelectorAll("[data-pestana]").forEach(function (b) {
       b.setAttribute("aria-pressed",
@@ -68779,6 +69087,10 @@ abrirMenuTrajes(null, null, true);
       } else if (boton.hasAttribute("data-filtrar-stats")) {
         filtroBonos.stats = boton.getAttribute("data-filtrar-stats");
         document.getElementById("filtroStatsBonos").value = filtroBonos.stats;
+        pintarListaBonos();
+      } else if (boton.hasAttribute("data-filtrar-aporte")) {
+        filtroBonos.aporte = boton.getAttribute("data-filtrar-aporte");
+        document.getElementById("filtroAporteBonos").value = filtroBonos.aporte;
         pintarListaBonos();
       } else if (boton.hasAttribute("data-filtrar-utilidad")) {
         filtroBonos.utilidad = boton.getAttribute("data-filtrar-utilidad");
