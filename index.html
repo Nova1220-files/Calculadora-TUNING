@@ -61125,50 +61125,49 @@ abrirMenuTrajes(null, null, true);
     actualizarBotonesGuardar();
   }
   // Identidad para anti-duplicados publicados: mismo traje
-  // (trajeId, aunque cambie el set de dones), los DOS especiales
-  // elegidos sin importar en qué ranura especial quedó cada uno
-  // ni los niveles o ranuras normales, y el mismo conjunto
-  // exacto de variantes marcadas en la etiqueta de personaje
-  // (datos.etiquetasPersonaje; en armados viejos sin elección se
-  // deriva solo su set armado, igual que al pintar la etiqueta).
-  // Si falta un especial, no hay dos especiales que coincidan:
-  // se permite publicar. La regla es solo hacia adelante, al
-  // publicar/re-publicar: los publicados que ya existan no se
-  // borran ni se modifican por esto.
-  function claveEtiquetasPersonaje(datos) {
-    var etiqueta = puente && puente.etiqueta
-      ? puente.etiqueta(datos) : null;
-    if (etiqueta && Array.isArray(etiqueta.sets) &&
-        etiqueta.sets.length)
-      return (etiqueta.personajeId || "") + ":" +
-        etiqueta.sets.slice().sort().join(",");
-    // Personaje fuera del catálogo actual: se usa la elección
-    // guardada tal cual, o el set armado como derivación.
-    var cruda = datos && datos.etiquetasPersonaje;
-    if (cruda && Array.isArray(cruda.sets) && cruda.sets.length) {
-      var sets = cruda.sets.filter(function (id) {
-        return typeof id === "string" && id;
-      });
-      if (sets.length)
-        return (cruda.personajeId || "") + ":" +
-          sets.slice().sort().join(",");
-    }
-    return datos && typeof datos.personajeId === "string"
-      ? ":" + datos.personajeId : "";
+  // (trajeId, aunque cambie el set de dones) y el mismo
+  // conjunto exacto de etiquetas automáticas: stats moradas,
+  // aporte doradas y utilidad celeste, distinguiendo si una
+  // utilidad está repetida/mejorada (ambos especiales la
+  // tienen, chevrones verdes) de si va normal. La etiqueta de
+  // personaje (naranja, con sus variantes/roles) NO cuenta, y
+  // los T.U.N.I.N.G. especiales ya no son criterio directo:
+  // solo influyen vía las etiquetas de utilidad que derivan
+  // de ellos, así que dos especiales distintos con las mismas
+  // etiquetas en el mismo traje sí se consideran duplicado, y
+  // basta que difiera una sola etiqueta (o que una utilidad
+  // pase de normal a repetida) para permitir publicar. El
+  // orden en que se pintan las etiquetas no importa: es el
+  // conjunto. Las etiquetas se derivan con las mismas
+  // funciones del puente que pintan las tarjetas
+  // (etiquetasStats/etiquetasAporte/etiquetasUtilidad), para
+  // que la identidad coincida con lo que se ve. La regla es
+  // solo hacia adelante, al publicar/re-publicar: los
+  // publicados que ya existan no se borran ni se modifican
+  // por esto, y en privado repetir siempre se permite.
+  function claveEtiquetas(lista, conRepetida) {
+    return (Array.isArray(lista) ? lista : [])
+      .filter(function (e) {
+        return e && typeof e.id === "string" && e.id;
+      })
+      .map(function (e) {
+        return e.id + (conRepetida && e.repetida ? "+" : "");
+      })
+      .sort().join(",");
   }
   function clavePublicacion(datos) {
     if (!datos || typeof datos.trajeId !== "string" ||
-        !datos.trajeId || !Array.isArray(datos.especiales))
+        !datos.trajeId || !puente ||
+        !puente.etiquetasStats || !puente.etiquetasAporte ||
+        !puente.etiquetasUtilidad)
       return null;
-    var especiales = datos.especiales.map(function (entrada) {
-      return entrada && typeof entrada.memoria === "string"
-        ? entrada.memoria : null;
-    }).filter(Boolean);
-    if (especiales.length !== 2 ||
-        especiales[0] === especiales[1]) return null;
-    return datos.trajeId + "|" +
-      especiales.slice().sort().join("|") + "|" +
-      claveEtiquetasPersonaje(datos);
+    return datos.trajeId +
+      "|stats:" + claveEtiquetas(
+        puente.etiquetasStats(datos), false) +
+      "|aporte:" + claveEtiquetas(
+        puente.etiquetasAporte(datos), false) +
+      "|utilidad:" + claveEtiquetas(
+        puente.etiquetasUtilidad(datos), true);
   }
   // Contra TODOS los publicados, propios y de otros usuarios;
   // solo se excluye el mismo registro (idPropio) para que
@@ -63334,10 +63333,11 @@ abrirMenuTrajes(null, null, true);
           datosActuales();
       if (datos && puente && puente.etiqueta) {
         // Publicar/Re-publicar no pregunta de nuevo: conserva la
-        // etiqueta guardada (normalizada a la entrada actual;
-        // un guardado viejo deriva solo su set armado), porque
-        // la foto guardada no la trae y el anti-duplicados la
-        // necesita. Para cambiarla está «Editar etiqueta» en la
+        // etiqueta de personaje guardada (normalizada a la
+        // entrada actual; un guardado viejo deriva solo su set
+        // armado), porque la foto guardada no la trae. Esa
+        // etiqueta ya no entra en el anti-duplicados. Para
+        // cambiarla está «Editar etiqueta» en la
         // tarjeta o «Guardar cambios» con su pestañita.
         var etiquetaActual = puente.etiqueta({
           personajeId: datos.personajeId,
@@ -63351,8 +63351,9 @@ abrirMenuTrajes(null, null, true);
           };
       }
       // Anti-duplicados al publicar, y al re-publicar solo si
-      // cambió la identidad (traje, ambos especiales o
-      // etiquetas de rol marcadas): contra publicados propios
+      // cambió la identidad (traje y conjunto exacto de
+      // etiquetas stats/aporte/utilidad): contra publicados
+      // propios
       // y de otros, excluyendo este mismo registro. Re-publicar
       // con la misma identidad no se autobloquea por un
       // duplicado que ya existía, igual que «Guardar cambios»
@@ -63493,8 +63494,10 @@ abrirMenuTrajes(null, null, true);
     actualizarBotonesGuardar();
     try {
       // Anti-duplicados solo hacia adelante, al publicar:
-      // pasar de privado a público, o cambiar traje, especiales
-      // o etiqueta de variantes de uno que sigue público.
+      // pasar de privado a público, o cambiar la identidad
+      // (traje o etiquetas stats/aporte/utilidad) de uno que
+      // sigue público. Cambiar solo la etiqueta de personaje
+      // no cambia la identidad.
       // Guardar en privado siempre se permite, aunque sea
       // duplicado; uno público sin tocar esa identidad no se
       // autobloquea ni se modifica ningún publicado existente.
@@ -63514,11 +63517,12 @@ abrirMenuTrajes(null, null, true);
             ? tuningCargado.id : null);
       var comprobarDuplicado = false;
       if (esEditarEtiqueta) {
-        // Editar la etiqueta de un publicado propio cambia su
-        // identidad: si el conjunto nuevo coincide con otro
-        // publicado (propio o ajeno, excluyendo este registro)
-        // se bloquea y no se guarda. En privado o prestado, o
-        // sin cambiar el conjunto, se guarda como siempre.
+        // Editar la etiqueta de personaje ya no cambia la
+        // identidad anti-duplicados (esa etiqueta no cuenta),
+        // así que clavePublicacion no cambia y esto no bloquea;
+        // la comprobación queda por si la identidad derivada
+        // cambiara por otra vía. En privado o prestado se
+        // guarda como siempre.
         comprobarDuplicado = !!(filaEditarEtiqueta &&
           filaEditarEtiqueta.publico &&
           !filaEditarEtiqueta.prestado &&
@@ -63529,8 +63533,9 @@ abrirMenuTrajes(null, null, true);
           !publicoOriginalEditarMeta;
       } else if (modoGuardar === "cambios" && tuningCargado &&
           tuningCargado.propio && publicoElegido && !eraPrestado) {
-        // La foto guardada no trae la etiqueta: se reinyecta la
-        // guardada para comparar identidad contra identidad.
+        // La foto guardada no trae la etiqueta de personaje:
+        // se reinyecta la guardada para conservarla tal cual
+        // (ya no entra en la identidad anti-duplicados).
         var datosPrevios = tuningCargado.datosGuardados
           ? clonarDatos(tuningCargado.datosGuardados) : null;
         if (datosPrevios && tuningCargado.etiquetasGuardadas)
