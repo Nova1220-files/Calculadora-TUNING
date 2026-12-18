@@ -814,12 +814,13 @@
   .traje-filtro legend{padding:0 5px;color:var(--suave);font-size:.78rem;
     font-weight:900;letter-spacing:.06em;text-transform:uppercase}
   /* Como el tablero de referencia: orden|rareza|bando,
-     lanzamiento|plataforma, especial 1|especial 2 y las ranuras
-     normales a todo lo ancho al pie. */
+     lanzamiento|plataforma, especial 1|especial 2, el rol en
+     cualquiera de las dos especiales y las ranuras normales a
+     todo lo ancho al pie. */
   .filtro-orden,.filtro-rareza,.filtro-bando{grid-column:span 4}
   .filtro-lanzamiento,.filtro-plataforma,.filtro-especial-1,
   .filtro-especial-2{grid-column:span 6}
-  .filtro-normales{grid-column:span 12}
+  .filtro-especial-cualquiera,.filtro-normales{grid-column:span 12}
   /* Aviso cuando el catálogo se abre desde la ficha prefiltrado
      por el personaje puesto: sin desplegable, con forma clara
      de quitar ese filtro interno. */
@@ -1007,8 +1008,9 @@
       padding:5px 8px;font-size:.9rem}
     .aviso-personaje-trajes{margin:7px 8px 0;font-size:.82rem}
     /* Tablero móvil en filas aprovechadas: Orden|Rareza|Bando,
-       Lanzamiento|Plataforma, Especial 1|Especial 2 y Normales
-       a todo lo ancho, todo abierto por defecto. */
+       Lanzamiento|Plataforma, Especial 1|Especial 2, el rol en
+       cualquiera de las dos y Normales a todo lo ancho, todo
+       abierto por defecto. */
     .trajes-filtros-cuerpo{display:grid;
       grid-template-columns:repeat(12,minmax(0,1fr));
       gap:6px;padding:8px}
@@ -1016,7 +1018,7 @@
     .filtro-orden,.filtro-rareza,.filtro-bando{grid-column:span 4}
     .filtro-lanzamiento,.filtro-plataforma,
     .filtro-especial-1,.filtro-especial-2{grid-column:span 6}
-    .filtro-normales{grid-column:span 12}
+    .filtro-especial-cualquiera,.filtro-normales{grid-column:span 12}
     .traje-filtro{padding:6px 6px 7px;border-radius:9px}
     .traje-filtro legend{font-size:.62rem;padding:0 3px}
     .traje-filtro select{min-height:36px;padding:5px;
@@ -1057,8 +1059,10 @@
       flex-direction:column;gap:1px;min-height:40px;
       padding:3px 2px;font-size:.64rem;line-height:1.1}
     .traje-opciones-roles button img{width:16px;height:16px}
+    .filtro-especial-cualquiera .traje-opciones-roles button,
     .filtro-normales .traje-opciones-roles button{flex:1 1 17%;
       min-height:40px}
+    .filtro-especial-cualquiera .traje-opciones-roles button img,
     .filtro-normales .traje-opciones-roles button img{
       width:17px;height:17px}
     .traje-opciones-bando{margin-top:5px}
@@ -1115,8 +1119,9 @@
   }
 
   /* Tablero de skins sin bando: en computadora la primera fila
-     es orden|rareza|lanzamiento|plataforma, luego especial 1|2
-     y las ranuras normales a todo lo ancho, como el catálogo. */
+     es orden|rareza|lanzamiento|plataforma, luego especial 1|2,
+     el rol en cualquiera de las dos y las ranuras normales a
+     todo lo ancho, como el catálogo. */
   .skins-filtros-cuerpo .filtro-orden{grid-column:span 2}
   .skins-filtros-cuerpo .filtro-rareza,
   .skins-filtros-cuerpo .filtro-lanzamiento{grid-column:span 3}
@@ -1129,7 +1134,8 @@
   }
   /* Celular: tablero abierto y compacto sobre las tarjetas,
      orden|rareza en una fila (las rarezas en una sola línea),
-     lanzamiento|plataforma, especial 1|2 y normales. */
+     lanzamiento|plataforma, especial 1|2, el rol en cualquiera
+     de las dos y normales. */
   @media(max-width:760px){
     .skins-filtros-cuerpo .filtro-orden{grid-column:span 4}
     .skins-filtros-cuerpo .filtro-rareza{grid-column:span 8}
@@ -56339,6 +56345,12 @@ function pintarMenuSkins(){
             ${botonesBandoTrajes("especial2Bando")}
           </div>
         </fieldset>
+        <fieldset class="traje-filtro filtro-especial-cualquiera">
+          <legend>Rol en especial 1 o 2</legend>
+          <div class="traje-opciones traje-opciones-roles">
+            ${botonesRolTrajes("especialCualquieraRol")}
+          </div>
+        </fieldset>
         <fieldset class="traje-filtro filtro-normales">
           <legend>Ranuras normales de T.U.N.I.N.G.</legend>
           <div class="traje-opciones traje-opciones-roles">
@@ -56487,7 +56499,7 @@ function sincronizarControlesSkins(){
     `${entradasSkins.length.toLocaleString("es-MX")} mostrados`;
   const activos = [f.busqueda, f.lanzamiento, f.plataforma,
     f.especial1Rol, f.especial2Rol, f.especial2Bando,
-    f.normalRol, f.normalBando]
+    f.especialCualquieraRol, f.normalRol, f.normalBando]
     .filter(Boolean).length + f.rarezas.size;
   const alternar = caja.querySelector("[data-alternar-filtros-skins]");
   alternar.textContent =
@@ -56738,6 +56750,7 @@ function estadoInicialFiltrosTrajes(){
            rarezas:new Set(), bando:"", lanzamiento:"", plataforma:"",
            especial1Rol:"",
            especial2Rol:"", especial2Bando:"",
+           especialCualquieraRol:"",
            normalRol:"", normalBando:"", normalMinimo:3 };
 }
 function coincideEspecialFiltro(especial, rol, bando){
@@ -56767,6 +56780,11 @@ function coincideTrajeCatalogo(entrada, ignorar = "", f = filtrosTrajes){
       f.especial1Rol, "")) return false;
   if (!coincideEspecialFiltro(t.especiales[1],
       f.especial2Rol, f.especial2Bando)) return false;
+  // Rol en cualquiera de las dos especiales: se combina con los
+  // filtros de cada ranura y con el resto del tablero.
+  if (f.especialCualquieraRol &&
+      t.especiales[0].rol !== f.especialCualquieraRol &&
+      t.especiales[1].rol !== f.especialCualquieraRol) return false;
   if (f.normalRol || f.normalBando) {
     const cuantas = t.ranuras.filter(r =>
       (!f.normalRol || r.rol === f.normalRol) &&
@@ -56798,9 +56816,16 @@ function ordenarResultadosTrajes(lista,
   });
 }
 function botonesRolTrajes(campo){
+  const contexto = {
+    especial1Rol:"Especial 1",
+    especial2Rol:"Especial 2",
+    especialCualquieraRol:"Especial 1 o 2",
+    normalRol:"Ranuras normales"
+  }[campo] || "Rol";
   return ROLES_EQUIPO.map(rol => `
     <button type="button" class="${CLASE_ROL[rol]}"
-      data-filtro-rol="${campo}" data-valor="${rol}" aria-pressed="false">
+      data-filtro-rol="${campo}" data-valor="${rol}" aria-pressed="false"
+      aria-label="${contexto}: ${NOMBRE_ROL[rol]}">
       <img data-img="${ICONO_ROL[rol]}" alt="">${NOMBRE_ROL[rol]}
     </button>`).join("");
 }
@@ -56906,6 +56931,12 @@ function pintarMenuTrajes(){
           </div>
           <div class="traje-opciones traje-opciones-bando">
             ${botonesBandoTrajes("especial2Bando")}
+          </div>
+        </fieldset>
+        <fieldset class="traje-filtro filtro-especial-cualquiera">
+          <legend>Rol en especial 1 o 2</legend>
+          <div class="traje-opciones traje-opciones-roles">
+            ${botonesRolTrajes("especialCualquieraRol")}
           </div>
         </fieldset>
         <fieldset class="traje-filtro filtro-normales">
@@ -57075,7 +57106,8 @@ function sincronizarControlesTrajes(){
     `${CATALOGO_TRAJES.length.toLocaleString("es-MX")} mostrados`;
   const activos = [f.busqueda, f.personaje, f.bando, f.lanzamiento,
     f.plataforma, f.especial1Rol, f.especial2Rol,
-    f.especial2Bando, f.normalRol, f.normalBando]
+    f.especial2Bando, f.especialCualquieraRol,
+    f.normalRol, f.normalBando]
     .filter(Boolean).length + f.rarezas.size;
   const alternar = caja.querySelector("[data-alternar-filtros]");
   alternar.textContent =
@@ -57100,8 +57132,10 @@ function insigniaEspecialEsquina(especial, indice, filtros = filtrosTrajes){
   const f = filtros || {};
   const rolFiltro = indice === 0 ? f.especial1Rol : f.especial2Rol;
   const bandoFiltro = indice === 0 ? "" : f.especial2Bando;
-  const resaltada = !!(rolFiltro || bandoFiltro) &&
-    coincideEspecialFiltro(especial, rolFiltro, bandoFiltro);
+  const resaltada = (!!(rolFiltro || bandoFiltro) &&
+      coincideEspecialFiltro(especial, rolFiltro, bandoFiltro)) ||
+    (!!f.especialCualquieraRol &&
+      especial.rol === f.especialCualquieraRol);
   const rombo = especial.faccion
     ? `<span class="rombo-mini ${especial.faccion === "Heroe" ? "heroe" : "villano"}"><span>${especial.faccion === "Heroe" ? "H" : "V"}</span></span>`
     : `<span class="rombo-mini libre"><span>★</span></span>`;
