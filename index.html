@@ -66832,9 +66832,23 @@ abrirMenuTrajes(null, null, true);
   // Se usa igual al elegir el traje y una vez ya puesto.
   function fotoTrajeHTML(g) {
     var catalogo = TRAJES_POR_GRUPO[g.grupo] || {};
-    var conocido = g.trajeId && catalogo[g.trajeId] &&
-      GRUPOS_CON_FOTO_TRAJE[g.grupo];
-    var vistas = conocido
+    var conocido = g.trajeId && catalogo[g.trajeId];
+    var puente = window.__armadoTuning;
+    var tarjeta = conocido && puente && puente.tarjeta
+      ? puente.tarjeta({ personajeId: g.personajeId,
+          trajeId: g.trajeId, especiales: g.especiales }) : null;
+    var vistasCatalogo = tarjeta && tarjeta.disponible &&
+      tarjeta.vistas && tarjeta.vistas.length ? tarjeta.vistas : null;
+    var vistas = vistasCatalogo
+      ? vistasCatalogo.map(function (src, i) {
+          return '<img class="skin-vista ' +
+            (i === 0 ? "principal" : "alterna") +
+            '" data-img="' + escapar(src) + '" alt="' +
+            (i === 0 ? "Traje " + escapar(g.traje) + " de " +
+              escapar(g.personaje) + ", de cuerpo completo" : "") +
+            '" loading="lazy" decoding="async">';
+        }).join("")
+      : conocido && GRUPOS_CON_FOTO_TRAJE[g.grupo]
       ? '<img class="skin-vista principal" src="assets/info-personajes/trajes/' +
           escapar(g.trajeId) + '-principal.webp" alt="Traje ' +
           escapar(g.traje) + ' de ' + escapar(g.personaje) + ', de cuerpo completo"' +
@@ -68945,6 +68959,7 @@ abrirMenuTrajes(null, null, true);
     var fecha = new Date(fila.actualizado_en || fila.creado_en || "");
     return {
       id: fila.id,
+      personajeId: typeof datos.personajeId === "string" ? datos.personajeId : "",
       trajeId: typeof datos.trajeId === "string" ? datos.trajeId : "",
       origen: prestado ? "prestados" : "mis",
       personaje: info.etiqueta, grupo: grupo,
