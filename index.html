@@ -1919,9 +1919,15 @@
     border-color:var(--acento);color:var(--acento)}
   .filtros-cuenta{display:grid;grid-template-columns:1fr 1fr;
     gap:10px;margin-top:12px}
+  /* Columna flexible: si un rótulo largo (Característica de
+     T.U.N.I.N.G. especial) ocupa dos renglones, el control se
+     pega abajo y queda alineado con el de al lado. */
+  .filtro-cuenta{display:flex;flex-direction:column;
+    min-width:0;gap:6px}
+  .filtro-cuenta[hidden]{display:none}
   .panel-cuenta .filtro-cuenta label{margin-top:0}
   .filtro-cuenta select,.filtro-cuenta input[type="search"]{
-    width:100%;min-height:48px;margin-top:6px;
+    width:100%;min-height:48px;margin-top:auto;
     background:#1d1a16;color:var(--texto);
     border:1.5px solid var(--borde);border-radius:10px;
     padding:10px;font:inherit;font-size:.95rem;font-weight:700}
@@ -1942,7 +1948,7 @@
     font-weight:900}
   .panel-cuenta .filtro-cuenta .filtro-utilidad-nombre{
     margin-top:0}
-  .utilidad-tri{position:relative;margin-top:6px}
+  .utilidad-tri{position:relative;margin-top:auto}
   .utilidad-tri-toggle{width:100%;min-height:48px;
     display:flex;align-items:center;gap:8px;
     background:#1d1a16;color:var(--texto);
@@ -2141,6 +2147,114 @@
     border:1px solid rgba(0,0,0,.4)}
   .etiqueta-rol img{width:84%;height:84%;object-fit:contain;
     display:block}
+  /* Ventanita desplegable «Simbología de tags»: una sola
+     fuente (script __simbologiaTagsTuning) la pinta en
+     Guardados, Publicados, el panel de bonos de Información
+     y el Catálogo de especiales (ahí solo Característica de
+     T.U.N.I.N.G. especial, que es lo que se ve en sus
+     tarjetas). Cerrada es una barra;
+     abierta muestra cada categoría con sus tags en su color
+     de siempre, la descripción general debajo y, al tocar
+     un tag, su detalle individual en ese mismo recuadro
+     (tocarlo otra vez vuelve a la general). El prefijo con
+     :is() gana a las reglas generales de botones de
+     Información/Catálogo y a los párrafos del panel de
+     cuenta, para que se vea igual en los cuatro apartados. */
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-tags{margin-top:14px;border:1.5px solid var(--borde);
+    border-radius:12px;background:#1d1a16;overflow:hidden}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cabecera{width:100%;min-height:52px;
+    display:flex;align-items:center;gap:9px;padding:10px 14px;
+    background:transparent;color:var(--texto);border:0;
+    border-radius:0;font:inherit;font-size:1rem;font-weight:900;
+    text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cabecera:hover{color:var(--acento)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cabecera:focus-visible{
+    outline:2px solid var(--acento);outline-offset:-2px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cabecera[aria-expanded="true"]{
+    border-bottom:1.5px solid var(--borde)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-icono{flex:none}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-titulo{flex:1;min-width:0}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-chevron{flex:none;display:inline-block;
+    color:var(--acento);transition:transform .18s ease}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cabecera[aria-expanded="true"]
+    .simbologia-chevron{transform:rotate(180deg)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-cuerpo{padding:2px 14px 14px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria{padding-top:12px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria + .simbologia-categoria{
+    border-top:1px solid rgba(247,242,230,.14);margin-top:12px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria h3{margin:0 0 9px;font-size:.98rem;
+    font-weight:900;line-height:1.25}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria[data-categoria="personaje"] h3{
+    color:#ffa14f}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria[data-categoria="stats-base"] h3{
+    color:#d8b4fe}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria[data-categoria="stats-especificas"] h3{
+    color:#ffd94d}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-categoria[data-categoria="utilidad"] h3{
+    color:#9fdcff}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-fila-tags{display:flex;flex-wrap:wrap;gap:8px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag{min-height:44px;padding:7px 13px;
+    font:inherit;font-size:.92rem;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag:focus-visible{
+    outline:2px solid var(--acento);outline-offset:2px}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag[aria-pressed="true"]{
+    box-shadow:inset 0 0 0 1.5px currentColor}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag.etiqueta-personaje[aria-pressed="true"]{
+    background:rgba(245,138,42,.36)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag.etiqueta-stats[aria-pressed="true"]{
+    background:rgba(168,85,247,.40)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag.etiqueta-aporte[aria-pressed="true"]{
+    background:rgba(242,194,48,.36)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    button.simbologia-tag.etiqueta-utilidad[aria-pressed="true"]{
+    background:rgba(94,200,255,.36)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-descripcion{margin:10px 0 0;padding:10px 12px;
+    min-height:68px;border:1.5px solid var(--borde);
+    border-radius:10px;background:var(--panel);
+    color:var(--suave);font-size:.93rem;font-weight:700;
+    line-height:1.5;overflow-wrap:anywhere}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-descripcion strong{color:var(--texto)}
+  :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+    .simbologia-descripcion .simbologia-verde{
+    color:#a3e635;font-weight:900}
+  @media(max-width:560px){
+    :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+      .simbologia-cabecera{padding:10px 12px}
+    :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+      .simbologia-cuerpo{padding:2px 12px 12px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    :is(#apartadoInfo,#apartadoEspeciales,.panel-cuenta)
+      .simbologia-chevron{transition:none}
+  }
   /* Pestañita de variantes al guardar: marcar para qué variantes
      del personaje es el T.U.N.I.N.G., con la etiqueta de muestra
      actualizándose al marcar. */
@@ -3175,7 +3289,7 @@
   #apartadoInfo .filtro-cuenta{min-width:0}
   #apartadoInfo .filtro-cuenta label,
   #apartadoInfo .filtro-cuenta .filtro-utilidad-nombre{display:block;font-weight:900;font-size:.92rem}
-  #apartadoInfo .filtro-cuenta select{width:100%;min-height:48px;margin-top:6px;background:var(--panel3);
+  #apartadoInfo .filtro-cuenta select{width:100%;min-height:48px;margin-top:auto;background:var(--panel3);
     color:var(--texto);border:1.5px solid var(--borde);border-radius:10px;
     padding:10px;font:inherit;font-size:.95rem;font-weight:700}
   #apartadoInfo .filtro-cuenta select:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
@@ -4314,11 +4428,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <div class="filtro-cuenta">
         <label for="filtroStatsBonos">Stats</label>
         <select id="filtroStatsBonos">
+          <!-- Opciones desde la fuente única de
+               etiquetas de stats base (script
+               __etiquetasStatsTuning). -->
           <option value="">Todas</option>
-          <option value="dps">⚔️ DPS</option>
-          <option value="mitigacion">🛡️ Mitigación</option>
-          <option value="agilidad">⚡ Agilidad</option>
-          <option value="menos-cooldown">⏱️ -Cooldown</option>
         </select>
       </div>
       <div class="filtro-cuenta">
@@ -4332,7 +4445,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       </div>
       <div class="filtro-cuenta">
         <span class="filtro-utilidad-nombre"
-          id="nombreUtilidadBonos">Utilidad</span>
+          id="nombreUtilidadBonos">Característica de T.U.N.I.N.G. especial</span>
         <!-- Triestado por etiqueta (script
              __etiquetasUtilidadTuning): tocar una vez
              normal, otra solo mejorada/repetida y otra
@@ -4342,7 +4455,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             aria-expanded="false" aria-haspopup="true"
             aria-controls="panelUtilidadBonos"
             aria-labelledby="nombreUtilidadBonos resumenUtilidadBonos"
-            title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+            title="Filtrar por característica de T.U.N.I.N.G. especial: normal, solo mejorada o desmarcar">
             <span class="utilidad-tri-resumen"
               id="resumenUtilidadBonos">Todas</span>
             <span class="utilidad-tri-chevron"
@@ -4350,7 +4463,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </button>
           <div class="utilidad-tri-panel"
             id="panelUtilidadBonos" role="group"
-            aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+            aria-label="Filtrar por característica de T.U.N.I.N.G. especial: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
             hidden></div>
         </div>
       </div>
@@ -4362,6 +4475,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </select>
       </div>
     </div>
+    <!-- Simbología de tags: la pinta la fuente única
+         __simbologiaTagsTuning. -->
+    <div class="simbologia-tags" data-simbologia-tags="completa"
+      data-simbologia-id="informacion"></div>
     <div class="cuenta-conteo">
       <span id="conteoBonos" role="status" aria-live="polite"></span>
       <button type="button" id="btnRestablecerBonos">Restablecer búsqueda</button>
@@ -4481,6 +4598,11 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <p class="conteo" id="conteo" aria-live="polite"></p>
     </div>
 
+    <!-- Simbología de tags: en el catálogo solo se ven los
+         de utilidad, así que solo va esa categoría. La pinta
+         la fuente única __simbologiaTagsTuning. -->
+    <div class="simbologia-tags" data-simbologia-tags="utilidad"
+      data-simbologia-id="catalogo"></div>
     <div class="rejilla" id="rejilla"></div>
     <div class="vacio" id="vacio" hidden>
       <p>Ningún especial coincide con la búsqueda y los filtros.</p>
@@ -4655,11 +4777,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <div class="filtro-cuenta">
           <label for="filtroStatsMis">Stats</label>
           <select id="filtroStatsMis">
+            <!-- Opciones desde la fuente única de
+                 etiquetas de stats base (script
+                 __etiquetasStatsTuning). -->
             <option value="">Todas</option>
-            <option value="dps">⚔️ DPS</option>
-            <option value="mitigacion">🛡️ Mitigación</option>
-            <option value="agilidad">⚡ Agilidad</option>
-            <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -4673,7 +4794,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </div>
         <div class="filtro-cuenta">
           <span class="filtro-utilidad-nombre"
-            id="nombreUtilidadMis">Utilidad</span>
+            id="nombreUtilidadMis">Característica de T.U.N.I.N.G. especial</span>
           <!-- Triestado por etiqueta (script
                __etiquetasUtilidadTuning): tocar una vez
                normal, otra solo mejorada/repetida y otra
@@ -4683,7 +4804,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
               aria-expanded="false" aria-haspopup="true"
               aria-controls="panelUtilidadMis"
               aria-labelledby="nombreUtilidadMis resumenUtilidadMis"
-              title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+              title="Filtrar por característica de T.U.N.I.N.G. especial: normal, solo mejorada o desmarcar">
               <span class="utilidad-tri-resumen"
                 id="resumenUtilidadMis">Todas</span>
               <span class="utilidad-tri-chevron"
@@ -4691,7 +4812,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             </button>
             <div class="utilidad-tri-panel"
               id="panelUtilidadMis" role="group"
-              aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+              aria-label="Filtrar por característica de T.U.N.I.N.G. especial: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
               hidden></div>
           </div>
         </div>
@@ -4709,6 +4830,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
           </select>
         </div>
       </div>
+      <!-- Simbología de tags: la pinta la fuente única
+           __simbologiaTagsTuning. -->
+      <div class="simbologia-tags" data-simbologia-tags="completa"
+        data-simbologia-id="guardados"></div>
       <div class="cuenta-conteo" id="conteoMis"></div>
       <nav class="paginacion-cuenta" id="paginacionMisArriba"
         aria-label="Páginas de T.U.N.I.N.G. guardados" hidden></nav>
@@ -4750,11 +4875,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <div class="filtro-cuenta">
           <label for="filtroStatsPublicados">Stats</label>
           <select id="filtroStatsPublicados">
+            <!-- Opciones desde la fuente única de
+                 etiquetas de stats base (script
+                 __etiquetasStatsTuning). -->
             <option value="">Todas</option>
-            <option value="dps">⚔️ DPS</option>
-            <option value="mitigacion">🛡️ Mitigación</option>
-            <option value="agilidad">⚡ Agilidad</option>
-            <option value="menos-cooldown">⏱️ -Cooldown</option>
           </select>
         </div>
         <div class="filtro-cuenta">
@@ -4768,7 +4892,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         </div>
         <div class="filtro-cuenta">
           <span class="filtro-utilidad-nombre"
-            id="nombreUtilidadPublicados">Utilidad</span>
+            id="nombreUtilidadPublicados">Característica de T.U.N.I.N.G. especial</span>
           <!-- Triestado por etiqueta (script
                __etiquetasUtilidadTuning): tocar una vez
                normal, otra solo mejorada/repetida y otra
@@ -4778,7 +4902,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
               aria-expanded="false" aria-haspopup="true"
               aria-controls="panelUtilidadPublicados"
               aria-labelledby="nombreUtilidadPublicados resumenUtilidadPublicados"
-              title="Filtrar por utilidad: normal, solo mejorada o desmarcar">
+              title="Filtrar por característica de T.U.N.I.N.G. especial: normal, solo mejorada o desmarcar">
               <span class="utilidad-tri-resumen"
                 id="resumenUtilidadPublicados">Todas</span>
               <span class="utilidad-tri-chevron"
@@ -4786,7 +4910,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             </button>
             <div class="utilidad-tri-panel"
               id="panelUtilidadPublicados" role="group"
-              aria-label="Filtrar por utilidad: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
+              aria-label="Filtrar por característica de T.U.N.I.N.G. especial: toca una etiqueta una vez para normal, otra para solo mejorada y otra para desmarcar"
               hidden></div>
           </div>
         </div>
@@ -4808,6 +4932,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
             class="secundario">Restablecer filtros</button>
         </div>
       </div>
+      <!-- Simbología de tags: la pinta la fuente única
+           __simbologiaTagsTuning. -->
+      <div class="simbologia-tags" data-simbologia-tags="completa"
+        data-simbologia-id="publicados"></div>
       <div class="cuenta-conteo" id="conteoPublicados"></div>
       <nav class="paginacion-cuenta" id="paginacionPublicadosArriba"
         aria-label="Páginas de T.U.N.I.N.G. publicados" hidden></nav>
@@ -4942,6 +5070,17 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 // si cambia, se cambia solo aquí y todos concuerdan.
 // Kills queda solo en Bakugo, Kirishima y Twice; el ⚔️ de
 // Rompeguardias se repite con el de DPS por decisión de Noe.
+// El 18 dic 2026 Mirio Dinámico sumó Supervivencia (queda
+// Nicho + Supervivencia) y Dabi Agresor pasó de
+// Supervivencia a Nicho. Esa noche Noe ajustó además: Star
+// solo Estratega, Kirishima Agresor solo Supervivencia,
+// Nagant suma -Cooldown y ambos Aizawa quedan Recursos +
+// Estratega (sin Recuperación), con la descripción de
+// Recursos ampliada. Kirishima Tanque sigue Armadura
+// (resistencia a derribos, «súper armadura»), Shigaraki
+// Catástrofe sigue Daño y Tokoyami sigue Nicho. El significado de cada etiqueta
+// vive en su definición: de ahí sale el detalle individual
+// de la ventanita «Simbología de tags».
 // ============================================================
 window.__etiquetasUtilidadTuning = (function () {
   // Nombre y emoji de cada etiqueta, definidos una sola vez.
@@ -4950,30 +5089,52 @@ window.__etiquetasUtilidadTuning = (function () {
   // Velocidad, con ids distintos (agilidad/velocidad) para
   // que filtro y click no se confundan.
   var DEFINICIONES = [
-    { id: "support",        nombre: "Support",       emoji: "💚" },
-    { id: "velocidad",      nombre: "Velocidad",     emoji: "⚡" },
-    { id: "movilidad",      nombre: "Movilidad",     emoji: "👟" },
-    { id: "tanque",         nombre: "Tanque",        emoji: "🛡️" },
-    { id: "armadura",       nombre: "Armadura",      emoji: "🧱" },
-    { id: "kills",          nombre: "Kills",         emoji: "💀" },
-    { id: "nicho",          nombre: "Nicho",         emoji: "🎯" },
-    { id: "estratega",      nombre: "Estratega",     emoji: "♟️" },
-    { id: "dano",           nombre: "Daño",          emoji: "💥" },
+    { id: "support",        nombre: "Support",       emoji: "💚",
+      significado: "apoyo al equipo." },
+    { id: "velocidad",      nombre: "Velocidad",     emoji: "⚡",
+      significado: "velocidad de movimiento adicional." },
+    { id: "movilidad",      nombre: "Movilidad",     emoji: "👟",
+      significado: "desplazamiento y saltos." },
+    { id: "tanque",         nombre: "Tanque",        emoji: "🛡️",
+      significado: "defensa adicional." },
+    { id: "armadura",       nombre: "Armadura",      emoji: "🧱",
+      significado: "otorga el efecto de súper armadura." },
+    { id: "kills",          nombre: "Kills",         emoji: "💀",
+      significado: "se activa al noquear." },
+    { id: "nicho",          nombre: "Nicho",         emoji: "🎯",
+      significado: "de utilidad dudosa o situacional." },
+    { id: "estratega",      nombre: "Estratega",     emoji: "♟️",
+      significado: "útiles en combos de ataques, sinergias con otros T.U.N.I.N.G. especiales y estrategias específicas de personajes." },
+    { id: "dano",           nombre: "Daño",          emoji: "💥",
+      significado: "daño adicional." },
     { id: "menos-cooldown", nombre: "-Cooldown",     emoji: "⏱️",
+      significado: "recarga adicional.",
       alias: "Cooldown menos cooldown" },
-    { id: "recursos",       nombre: "Recursos",      emoji: "🎒" },
-    { id: "rastreador",     nombre: "Rastreador",    emoji: "👁️" },
-    { id: "melee",          nombre: "Melee",         emoji: "👊" },
+    { id: "recursos",       nombre: "Recursos",      emoji: "🎒",
+      significado: "generación, obtención y administración de recursos y objetos." },
+    { id: "rastreador",     nombre: "Rastreador",    emoji: "👁️",
+      significado: "localizar enemigos." },
+    { id: "melee",          nombre: "Melee",         emoji: "👊",
+      significado: "se activan con ataques cuerpo a cuerpo." },
     { id: "carga-pu-pc",    nombre: "Carga PU/PC",   emoji: "🔋",
+      significado: "aumentan la barra de carga de PU/PC.",
       alias: "Carga PU PC" },
-    { id: "recuperacion",   nombre: "Recuperación",  emoji: "💖" },
-    { id: "tirador",        nombre: "Tirador",       emoji: "🏹" },
-    { id: "plus-ultra",     nombre: "Plus Ultra",    emoji: "🌟" },
-    { id: "supervivencia",  nombre: "Supervivencia", emoji: "❤️‍🩹" },
-    { id: "fixer",          nombre: "Fixer",         emoji: "🧩" },
-    { id: "rompeguardias",  nombre: "Rompeguardias", emoji: "⚔️" },
-    { id: "vengadores",     nombre: "Vengadores",    emoji: "💢" },
-    { id: "derribos",       nombre: "Derribos",      emoji: "🔻" }
+    { id: "recuperacion",   nombre: "Recuperación",  emoji: "💖",
+      significado: "otorgan curación." },
+    { id: "tirador",        nombre: "Tirador",       emoji: "🏹",
+      significado: "se activa con don α." },
+    { id: "plus-ultra",     nombre: "Plus Ultra",    emoji: "🌟",
+      significado: "se activan al mismo tiempo que se activa el PU/PC." },
+    { id: "supervivencia",  nombre: "Supervivencia", emoji: "❤️‍🩹",
+      significado: "interrumpe el daño recibido por los enemigos." },
+    { id: "fixer",          nombre: "Fixer",         emoji: "🧩",
+      significado: "aumento de las stats base del T.U.N.I.N.G." },
+    { id: "rompeguardias",  nombre: "Rompeguardias", emoji: "⚔️",
+      significado: "se activa al romper la guardia enemiga." },
+    { id: "vengadores",     nombre: "Vengadores",    emoji: "💢",
+      significado: "se activa al romperse tu guardia." },
+    { id: "derribos",       nombre: "Derribos",      emoji: "🔻",
+      significado: "se activa al derribar." }
   ];
   // Etiquetas de cada especial, en su orden de asignación.
   var POR_ESPECIAL = {
@@ -4993,7 +5154,7 @@ window.__etiquetasUtilidadTuning = (function () {
     "tsuyu": ["nicho"],
     "tsuyu-hopper": ["melee", "estratega"],
     "kirishima": ["kills", "armadura"],
-    "kirishima-red": ["tanque", "supervivencia"],
+    "kirishima-red": ["supervivencia"],
     "momo": ["nicho"],
     "momo-cannon": ["recursos"],
     "tokoyami": ["nicho", "armadura", "recuperacion"],
@@ -5006,7 +5167,7 @@ window.__etiquetasUtilidadTuning = (function () {
     "kendo": ["melee", "tanque"],
     "kendo-twin": ["melee", "dano"],
     "ibara": ["recursos"],
-    "mirio": ["nicho"],
+    "mirio": ["nicho", "supervivencia"],
     "mirio-sheer": ["supervivencia", "estratega", "vengadores"],
     "tamaki": ["recursos", "estratega"],
     "nejire": ["movilidad"],
@@ -5014,8 +5175,8 @@ window.__etiquetasUtilidadTuning = (function () {
     "allmight": ["carga-pu-pc"],
     "allmight-gatling": ["recuperacion", "armadura", "plus-ultra"],
     "armored-allmight": ["support", "recursos"],
-    "aizawa": ["recuperacion", "recursos"],
-    "aizawa-flow": ["recuperacion", "recursos"],
+    "aizawa": ["recursos", "estratega"],
+    "aizawa-flow": ["recursos", "estratega"],
     "mic": ["estratega", "plus-ultra"],
     "mic-dj": ["dano", "nicho"],
     "cementoss": ["recuperacion", "vengadores"],
@@ -5024,7 +5185,7 @@ window.__etiquetasUtilidadTuning = (function () {
     "hawks-rapid": ["melee", "rastreador"],
     "hawks": ["recursos", "carga-pu-pc"],
     "mirko": ["movilidad"],
-    "star": ["supervivencia", "estratega"],
+    "star": ["estratega"],
     "mtlady": ["tanque", "vengadores"],
     "shigaraki": ["dano", "vengadores"],
     "shigaraki-cat": ["dano", "melee"],
@@ -5033,7 +5194,7 @@ window.__etiquetasUtilidadTuning = (function () {
     "afo-factor": ["derribos", "rastreador"],
     "afo-youth": ["menos-cooldown", "rompeguardias"],
     "dabi": ["menos-cooldown", "vengadores"],
-    "dabi-torch": ["supervivencia"],
+    "dabi-torch": ["nicho"],
     "toya": ["velocidad", "recuperacion"],
     "toga": ["derribos", "recuperacion"],
     "toga-sting": ["derribos", "recuperacion"],
@@ -5041,7 +5202,7 @@ window.__etiquetasUtilidadTuning = (function () {
     "twice-parade": ["recursos", "recuperacion"],
     "compress": ["recursos"],
     "kurogiri": ["recursos", "support"],
-    "nagant": ["derribos", "tirador"],
+    "nagant": ["derribos", "tirador", "menos-cooldown"],
     "gentle": ["movilidad"],
     "overhaul": ["support"],
     "overhaul-blight": ["plus-ultra", "nicho"]
@@ -5155,14 +5316,15 @@ window.__etiquetasUtilidadTuning = (function () {
       : textos.length <= 2 ? textos.join(" + ")
       : textos.length + " etiquetas";
     c.toggle.title = textos.length
-      ? "Utilidad: " + textos.join(" + ") +
+      ? "Característica de T.U.N.I.N.G. especial: " + textos.join(" + ") +
         ". Tocar para cambiar el filtro."
-      : "Filtrar por utilidad: normal, solo mejorada o " +
+      : "Filtrar por característica de T.U.N.I.N.G. especial: normal, solo mejorada o " +
         "desmarcar";
     c.toggle.setAttribute("aria-label", textos.length
-      ? "Utilidad: " + textos.join(" + ") +
-        ". Tocar para cambiar el filtro de utilidad."
-      : "Utilidad: todas. Tocar para filtrar por utilidad: " +
+      ? "Característica de T.U.N.I.N.G. especial: " + textos.join(" + ") +
+        ". Tocar para cambiar el filtro."
+      : "Característica de T.U.N.I.N.G. especial: todas. Tocar para filtrar por " +
+        "característica de T.U.N.I.N.G. especial: " +
         "normal, solo mejorada o desmarcar.");
     c.toggle.classList.toggle("con-normal", hayNormal);
     c.toggle.classList.toggle("con-mejorada", hayMejorada);
@@ -5355,33 +5517,44 @@ window.__etiquetasUtilidadTuning = (function () {
 window.__etiquetasAporteTuning = (function () {
   var DEFINICIONES = [
     { id: "aporte-dano-alfa", nombre: "α", emoji: "💥",
-      descripcion: "daño α", alias: "daño alfa alpha dano alfa" },
+      descripcion: "daño α",
+      significado: "daño al don α.", alias: "daño alfa alpha dano alfa" },
     { id: "aporte-recarga-alfa", nombre: "α", emoji: "⏱️",
       descripcion: "recarga α",
+      significado: "recarga del don α.",
       alias: "recarga alfa alpha cooldown alfa" },
     { id: "aporte-dano-beta", nombre: "β", emoji: "💥",
-      descripcion: "daño β", alias: "daño beta dano beta" },
+      descripcion: "daño β",
+      significado: "daño al don β.", alias: "daño beta dano beta" },
     { id: "aporte-recarga-beta", nombre: "β", emoji: "⏱️",
       descripcion: "recarga β",
+      significado: "recarga del don β.",
       alias: "recarga beta cooldown beta" },
     { id: "aporte-dano-gamma", nombre: "γ", emoji: "💥",
-      descripcion: "daño γ", alias: "daño gamma dano gamma" },
+      descripcion: "daño γ",
+      significado: "daño al don γ.", alias: "daño gamma dano gamma" },
     { id: "aporte-recarga-gamma", nombre: "γ", emoji: "⏱️",
       descripcion: "recarga γ",
+      significado: "recarga del don γ.",
       alias: "recarga gamma cooldown gamma" },
     { id: "aporte-dano-pv", nombre: "PV", emoji: "💥",
-      descripcion: "daño PV", alias: "daño pv dano pv hp" },
+      descripcion: "daño PV",
+      significado: "daño a PV.", alias: "daño pv dano pv hp" },
     { id: "aporte-dano-pg", nombre: "PG", emoji: "💥",
-      descripcion: "daño PG", alias: "daño pg dano pg gp" },
+      descripcion: "daño PG",
+      significado: "daño a PG.", alias: "daño pg dano pg gp" },
     { id: "aporte-dano-melee", nombre: "Melee", emoji: "💥",
       descripcion: "daño Melee",
+      significado: "daño cuerpo a cuerpo.",
       alias: "daño melee dano melee cuerpo a cuerpo" },
     { id: "aporte-recarga-especial", nombre: "Acción especial",
       emoji: "⏱️", descripcion: "recarga de acción especial",
+      significado: "recarga de la acción especial.",
       alias: "recarga acción especial recarga accion especial " +
         "cooldown especial" },
     { id: "aporte-carga-pu-pc", nombre: "Carga PU/PC",
       emoji: "🔋", descripcion: "carga PU/PC",
+      significado: "carga PU/PC.",
       alias: "carga pu pc carga pu/pc" }
   ];
   // Qué etiqueta puntúa cada efecto de T.U.N.I.N.G. normal.
@@ -5424,6 +5597,228 @@ window.__etiquetasAporteTuning = (function () {
     mapaPorEfecto: MAPA_POR_EFECTO, definicion: definicion };
 })();
 </script>
+
+<script>
+// ============================================================
+// FUENTE ÚNICA de etiquetas de stats base (moradas,
+// automáticas): las dos stats más altas del T.U.N.I.N.G.
+// normal + Fixer (en el caso de llevarlo equipado). De aquí
+// derivan Guardados (Todos/Mis/Prestados), Publicados y el
+// panel de bonos de Información de personajes, incluidos sus
+// filtros de stats, el buscador por etiqueta y el click en
+// una etiqueta que filtra; también el detalle individual de
+// la ventanita «Simbología de tags». El orden de DEFINICIONES
+// es el desempate cuando dos stats puntúan igual
+// (DPS > Mitigación > Agilidad > -Cooldown). Los alias son
+// los nombres anteriores, solo para que el buscador siga
+// encontrándolas. Solo -Cooldown se repite con las de
+// utilidad; la ⚡ de stats se llama Agilidad y la de
+// utilidad Velocidad, con ids distintos.
+// ============================================================
+window.__etiquetasStatsTuning = (function () {
+  var DEFINICIONES = [
+    { id: "dps",            nombre: "DPS",        emoji: "⚔️",
+      significado: "daño principal.",
+      alias: "Agresivo" },
+    { id: "mitigacion",     nombre: "Mitigación", emoji: "🛡️",
+      significado: "defensa, PV y PG.",
+      alias: "Defensivo" },
+    { id: "agilidad",       nombre: "Agilidad",   emoji: "⚡",
+      significado: "velocidad y saltos.",
+      alias: "Rápido Velocidad" },
+    { id: "menos-cooldown", nombre: "-Cooldown",  emoji: "⏱️",
+      significado: "recarga de dones.",
+      alias: "Cooldown menos cooldown" }
+  ];
+  var porId = {};
+  DEFINICIONES.forEach(function (e) { porId[e.id] = e; });
+  function definicion(id) { return porId[id] || null; }
+  // Filtros de stats de Guardados, Publicados y el panel de
+  // bonos de Información: sus opciones salen de DEFINICIONES,
+  // para que nombre y emoji tampoco se dupliquen en el HTML.
+  ["filtroStatsBonos", "filtroStatsMis",
+   "filtroStatsPublicados"].forEach(function (id) {
+    var select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '<option value="">Todas</option>' +
+      DEFINICIONES.map(function (e) {
+        return '<option value="' + e.id + '">' + e.emoji + " " +
+          e.nombre + "</option>";
+      }).join("");
+  });
+  return { definiciones: DEFINICIONES, definicion: definicion };
+})();
+
+// ============================================================
+// Ventanita desplegable «Simbología de tags», de una sola
+// fuente para todos los apartados donde se ven tags:
+// Guardados, Publicados y el panel de bonos de Información
+// de personajes la llevan completa (Personaje, Stats base
+// más altas, Stats específicas más altas y Característica
+// de T.U.N.I.N.G. especial); el Catálogo de T.U.N.I.N.G.
+// especiales solo lleva esa última, que es lo único que se
+// ve en sus tarjetas y su filtro.
+// Nombre, emoji y significado de cada tag salen de las
+// fuentes únicas de stats base, stats específicas (aporte)
+// y utilidad: aquí solo viven los títulos de categoría, la
+// descripción general de cada una y el orden de lectura de
+// Utilidad. Debajo de los tags de cada categoría va su
+// descripción general, la principal; al tocar un tag ese
+// mismo recuadro muestra su detalle individual y al tocarlo
+// otra vez vuelve la general.
+// ============================================================
+window.__simbologiaTagsTuning = (function () {
+  var utilidad = window.__etiquetasUtilidadTuning;
+  var especificas = window.__etiquetasAporteTuning;
+  var statsBase = window.__etiquetasStatsTuning;
+  if (!utilidad || !especificas || !statsBase) return null;
+  // Orden de lectura de Utilidad en la ventanita (el de los
+  // filtros no cambia: sale del orden de DEFINICIONES).
+  var ORDEN_UTILIDAD = [
+    "support", "velocidad", "movilidad", "tanque",
+    "armadura", "kills", "derribos", "nicho", "estratega",
+    "dano", "rompeguardias", "vengadores", "menos-cooldown",
+    "recursos", "rastreador", "melee", "carga-pu-pc",
+    "recuperacion", "tirador", "plus-ultra",
+    "supervivencia", "fixer"
+  ];
+  function escapar(texto) {
+    return String(texto).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;" }[c];
+    });
+  }
+  function tagDe(definicion, clase) {
+    return { id: definicion.id,
+      texto: definicion.emoji + " " + definicion.nombre,
+      clase: clase, significado: definicion.significado || "" };
+  }
+  function categorias(modo) {
+    var categoriaUtilidad = {
+      id: "utilidad",
+      titulo: "Característica de T.U.N.I.N.G. especial",
+      general: modo === "utilidad"
+        ? "Características de cada T.U.N.I.N.G. especial."
+        : "Características de los T.U.N.I.N.G. especiales " +
+          "equipados. Si la característica se repite se " +
+          "muestra en color " +
+          '<span class="simbologia-verde">verde</span>.',
+      tags: ORDEN_UTILIDAD.map(function (id) {
+        return tagDe(utilidad.definicion(id),
+          "etiqueta-utilidad");
+      }).filter(function (tag) { return tag.significado; })
+    };
+    if (modo === "utilidad") return [categoriaUtilidad];
+    var generalPersonaje =
+      "Elegida por el usuario de la publicación. Representa " +
+      "para qué variante del personaje fue pensada su build.";
+    return [
+      { id: "personaje", titulo: "Personaje",
+        general: generalPersonaje,
+        // Ejemplo genérico, sin un personaje concreto.
+        tags: [{ id: "personaje", texto: "Personaje",
+          clase: "etiqueta-personaje",
+          significado: generalPersonaje }] },
+      { id: "stats-base", titulo: "Stats base más altas",
+        general: "Las dos stats más altas del T.U.N.I.N.G. " +
+          "normal + Fixer (en el caso de llevarlo equipado).",
+        tags: statsBase.definiciones.map(function (e) {
+          return tagDe(e, "etiqueta-stats");
+        }) },
+      { id: "stats-especificas",
+        titulo: "Stats específicas más altas",
+        general: "Las dos características más altas del " +
+          "T.U.N.I.N.G. normal + Fixer (en el caso de " +
+          "llevarlo equipado).",
+        tags: especificas.definiciones.map(function (e) {
+          return tagDe(e, "etiqueta-aporte");
+        }) },
+      categoriaUtilidad
+    ];
+  }
+  function pintar(raiz) {
+    var modo = raiz.getAttribute("data-simbologia-tags");
+    var instancia = raiz.getAttribute("data-simbologia-id") ||
+      modo;
+    var lista = categorias(modo);
+    var cuerpoId = "simbologiaCuerpo-" + instancia;
+    raiz.innerHTML =
+      '<button type="button" class="simbologia-cabecera" ' +
+        'aria-expanded="false" aria-controls="' + cuerpoId +
+        '"><span class="simbologia-icono" ' +
+        'aria-hidden="true">🏷️</span>' +
+        '<span class="simbologia-titulo">' +
+        "Simbología de tags</span>" +
+        '<span class="simbologia-chevron" ' +
+        'aria-hidden="true">▾</span></button>' +
+      '<div class="simbologia-cuerpo" id="' + cuerpoId +
+        '" hidden>' +
+      lista.map(function (categoria) {
+        return '<section class="simbologia-categoria" ' +
+          'data-categoria="' + categoria.id + '">' +
+          "<h3>" + escapar(categoria.titulo) + "</h3>" +
+          '<div class="simbologia-fila-tags">' +
+          categoria.tags.map(function (tag) {
+            return '<button type="button" ' +
+              'class="simbologia-tag ' + tag.clase + '" ' +
+              'aria-pressed="false" aria-label="Ver ' +
+              "significado de " + escapar(tag.texto) + '">' +
+              escapar(tag.texto) + "</button>";
+          }).join("") + "</div>" +
+          '<p class="simbologia-descripcion" ' +
+          'aria-live="polite">' + categoria.general +
+          "</p></section>";
+      }).join("") + "</div>";
+    var cabecera = raiz.querySelector(".simbologia-cabecera");
+    var cuerpo = raiz.querySelector(".simbologia-cuerpo");
+    cabecera.addEventListener("click", function () {
+      var abierta = cabecera.getAttribute("aria-expanded") ===
+        "true";
+      cabecera.setAttribute("aria-expanded",
+        abierta ? "false" : "true");
+      cuerpo.hidden = abierta;
+    });
+    var secciones = raiz.querySelectorAll(
+      ".simbologia-categoria");
+    lista.forEach(function (categoria, i) {
+      var seccion = secciones[i];
+      if (!seccion) return;
+      var descripcion = seccion.querySelector(
+        ".simbologia-descripcion");
+      var botones = seccion.querySelectorAll(
+        ".simbologia-tag");
+      categoria.tags.forEach(function (tag, j) {
+        var boton = botones[j];
+        if (!boton) return;
+        boton.addEventListener("click", function () {
+          var yaEstaba = boton.getAttribute("aria-pressed") ===
+            "true";
+          botones.forEach(function (otro, k) {
+            otro.setAttribute("aria-pressed", "false");
+            otro.setAttribute("aria-label",
+              "Ver significado de " +
+              categoria.tags[k].texto);
+          });
+          if (yaEstaba) {
+            descripcion.innerHTML = categoria.general;
+            return;
+          }
+          boton.setAttribute("aria-pressed", "true");
+          boton.setAttribute("aria-label",
+            "Ocultar significado de " + tag.texto);
+          descripcion.innerHTML = "<strong>" +
+            escapar(tag.texto) + ":</strong> " +
+            escapar(tag.significado);
+        });
+      });
+    });
+  }
+  document.querySelectorAll("[data-simbologia-tags]")
+    .forEach(pintar);
+  return { categorias: categorias };
+})();
+</script>
+
 
 <script>
 // ============================================================
@@ -55827,16 +56222,12 @@ function etiquetaDeDatos(datos){
 //   prioridad DPS > Mitigación > Agilidad > -Cooldown (el
 //   orden de ETIQUETAS_STATS). Los alias son los nombres
 //   anteriores, solo para que el buscador siga encontrándolas.
-const ETIQUETAS_STATS = [
-  { id: "dps",            nombre: "DPS",        emoji: "⚔️",
-    alias: "Agresivo" },
-  { id: "mitigacion",     nombre: "Mitigación", emoji: "🛡️",
-    alias: "Defensivo" },
-  { id: "agilidad",       nombre: "Agilidad",   emoji: "⚡",
-    alias: "Rápido Velocidad" },
-  { id: "menos-cooldown", nombre: "-Cooldown",  emoji: "⏱️",
-    alias: "Cooldown menos cooldown" }
-];
+// Nombre, emoji, alias y significado salen de la fuente
+// única window.__etiquetasStatsTuning (antes de los datos),
+// la misma de Información de personajes, los filtros de
+// stats y la ventanita «Simbología de tags».
+const ETIQUETAS_STATS = window.__etiquetasStatsTuning
+  ? window.__etiquetasStatsTuning.definiciones : [];
 const PUNTOS_PATRON_STATS = {
   ataque:    [0.4, 0.6, 0.8, 1],
   defensa:   [0.4, 0.6, 0.8, 1],
@@ -62048,18 +62439,20 @@ abrirMenuTrajes(null, null, true);
         : nivelFiltro === 2
         ? ". Filtro " + utilidad.nombre + " solo mejorada " +
           "activo. Tocar para desmarcar"
-        : ". Tocar para buscar utilidad " + utilidad.nombre +
+        : ". Tocar para buscar característica de T.U.N.I.N.G. especial " +
+          utilidad.nombre +
           " normal; tocar otra vez, solo mejorada; otra, " +
           "desmarcar";
       var tituloFiltro = nivelFiltro === 1
         ? utilidad.nombre + " normal · tocar para solo mejorada"
         : nivelFiltro === 2
         ? utilidad.nombre + " solo mejorada · tocar para desmarcar"
-        : "Filtrar por utilidad " + utilidad.nombre + " normal";
+        : "Filtrar por característica de T.U.N.I.N.G. especial " +
+          utilidad.nombre + " normal";
       botones += '<button type="button" class="etiqueta-utilidad' +
         (repetida ? " etiqueta-utilidad-repetida" : "") + '" ' +
         'data-accion="etiqueta-utilidad" data-utilidad="' +
-        escapar(utilidad.id) + '" aria-label="Utilidad ' +
+        escapar(utilidad.id) + '" aria-label="Característica de T.U.N.I.N.G. especial ' +
         escapar(utilidad.texto) +
         (repetida
           ? ", repetida en ambos especiales, enfoque principal"
@@ -66787,17 +67180,14 @@ abrirMenuTrajes(null, null, true);
     "shoto-phosphor": { nombre: "Shoto Todoroki (Fósforo)", rol: "Dinamico", efectos: [["velPared", "velocidad"], ["atkHP", "ataque"]], especial: "Congelación" }
   };
 
-  // Etiquetas de utilidad de cada especial: NO se copian
-  // aquí; salen de la fuente única
-  // window.__etiquetasUtilidadTuning (antes de los datos),
-  // la misma de Guardados, Publicados y el Catálogo de
+  // Etiquetas de utilidad de cada especial y de stats base:
+  // NO se copian aquí; salen de las fuentes únicas
+  // window.__etiquetasUtilidadTuning y
+  // window.__etiquetasStatsTuning (antes de los datos), las
+  // mismas de Guardados, Publicados y el Catálogo de
   // T.U.N.I.N.G. especiales.
-  var ETIQUETAS_STATS = [
-    { id: "dps", nombre: "DPS", emoji: "⚔️" },
-    { id: "mitigacion", nombre: "Mitigación", emoji: "🛡️" },
-    { id: "agilidad", nombre: "Agilidad", emoji: "⚡" },
-    { id: "menos-cooldown", nombre: "-Cooldown", emoji: "⏱️" }
-  ];
+  var ETIQUETAS_STATS = window.__etiquetasStatsTuning
+    ? window.__etiquetasStatsTuning.definiciones : [];
   // Etiquetas de aporte doradas: definiciones y mapa efecto →
   // etiqueta desde la fuente única
   // window.__etiquetasAporteTuning, la misma de Guardados y
@@ -67572,17 +67962,17 @@ abrirMenuTrajes(null, null, true);
           : nivelFiltro === 2
           ? ". Filtro " + e.nombre + " solo mejorada activo. " +
             "Tocar para desmarcar"
-          : ". Tocar para buscar utilidad " + e.nombre +
+          : ". Tocar para buscar característica de T.U.N.I.N.G. especial " + e.nombre +
             " normal; tocar otra vez, solo mejorada; otra, " +
             "desmarcar";
         var tituloFiltro = nivelFiltro === 1
           ? e.nombre + " normal · tocar para solo mejorada"
           : nivelFiltro === 2
           ? e.nombre + " solo mejorada · tocar para desmarcar"
-          : "Filtrar por utilidad " + e.nombre + " normal";
+          : "Filtrar por característica de T.U.N.I.N.G. especial " + e.nombre + " normal";
         return interactiva
           ? '<button type="button" class="' + clase + '" data-filtrar-utilidad="' + e.id +
-            '" aria-label="Utilidad ' + escapar(e.texto) +
+            '" aria-label="Característica de T.U.N.I.N.G. especial ' + escapar(e.texto) +
             (e.repetida
               ? ", repetida en ambos especiales, enfoque principal"
               : "") + escapar(accionFiltro) + '" title="' +
