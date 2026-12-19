@@ -2435,11 +2435,6 @@
   html.en-catalogo-trajes.en-apartado-info:not(.con-previa) footer,
   html.en-catalogo-trajes.en-apartado-especiales:not(.con-previa) footer{
     padding-bottom:30px}
-  /* Cada apéndice ya trae su propio pie breve con su fuente:
-     el texto del pie global no se repite debajo de ellos
-     (los botones Inicio/Reportar/Comunidad sí se quedan). */
-  html.en-apartado-info .pie-texto-global,
-  html.en-apartado-especiales .pie-texto-global{display:none}
   .apartado-integrado{margin-top:4px}
   .apartado-volver{margin:0 0 12px}
   #apartadoInfo .btn-volver-calculadora,
@@ -4507,15 +4502,10 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
   <footer>
     <p>
-      Los valores base ya incluyen los buffs de rol de Agresor y
-      Técnico según tu equipo y las tarjetas activas que pongas.
-      Con un T.U.N.I.N.G. aplicado solo cambian el daño y la
-      recarga de α, β, γ, el cuerpo a cuerpo y la acción especial.
-      Cada golpe se redondea hacia arriba y los totales suman los
-      golpes ya redondeados. El Down Power no cambia con buffs y
-      su total se topa en 500.
-      Datos de la
+      Sin bonos de traje ni interruptores encendidos, los valores son base con los buffs de rol ya aplicados según cuántos Agresores y Técnicos haya en el equipo (Agresor: ataque +5/+8/+10&nbsp;% con 1/2/3 en el equipo; Técnico: recarga de dones α, β y γ +10/+20/+30&nbsp;% con 1/2/3; sin Agresores o sin Técnicos en el equipo, ese buff no se aplica, y son los únicos buffs de rol que se muestran porque son los que cambian el daño y la recarga de esta ficha, en todos los personajes), con las tarjetas activas que lleves puestas (hasta dos, solo se muestran las de Agresor y Técnico, en todos los personajes, porque son las únicas que cambian el daño y la recarga de esta ficha: Agresor daño ×1,10 por tarjeta, dos ×1,21; Técnico recarga de α, β, γ y acción especial ×1,50 por tarjeta, dos ×2,25; pueden ser del mismo rol y se acumulan, y el nivel solo alarga su duración, de 5 a 53&nbsp;s), y el daño base es el mismo contra PV y contra PG. Con un T.U.N.I.N.G. guardado aplicado solo cambian el daño de α, β, γ, el cuerpo a cuerpo y la acción especial, y la recarga de α, β, γ y la acción especial: cada golpe o proyectil separa los dos lados: de un lado van el daño base y el aumento porcentual contra PV y contra PG, y del otro los daños finales contra PV y contra PG junto al Down Power; la velocidad de recarga se aplica a la recarga del proyectil y a la de penalización, pero no al retraso previo. El resto de bonos del traje no se aplica en esta ficha, y el Down Power no se puede aumentar ni disminuir: el de cada golpe o proyectil y el acumulado de la tarjeta de Total se muestran siempre en su valor base, sin buffs. Ese es el buff base del T.U.N.I.N.G. y sus stats, con Fixer ya incluido. Con «T.U.N.I.N.G. especiales activos» se suma encima el efecto condicional de las dos especiales del traje puesto que afecte el daño o la recarga (en azul), y con «Plus Ultra activo» el ataque ×1,2 y la recarga de α, β y γ ×1,5 del Plus Ultra (en dorado). Mientras está activo, α, β y γ quedan en nivel 9 y no se pueden cambiar, como en el juego; al apagarlo vuelven a los niveles que tenían antes. En Dabi Agresor, los golpes potenciados de la β —el daño continuo y la liberación del agarre— y el total potenciado de esa β ya llevan el +20&nbsp;% de daño de su γ activa sumado en su porcentaje y en su daño final, también sin ningún otro buff: el continuo potenciado pasa de 10 base a 12, y a 13 con el +5&nbsp;% de un Agresor en el equipo. La columna de fuego potenciada de la α también lleva ese +20&nbsp;% con la γ activa; cargarla no aumenta el daño, y su Down Power sin γ es 10 sin cargar y 167 con carga máxima, pero con la γ activa se queda en 167 cargada y sin cargar. La explosión pequeña de su γ también lleva ese +20&nbsp;% propio: de 20 base pasa a 24, y a 26 con el +5&nbsp;% de un Agresor en el equipo. En la explosión grande de su γ, un mismo enemigo solo recibe 5 de los 10 golpes: al quinto suma 500 de Down Power, sale volando y gana frames de inmunidad, así que el total es de esos 5 golpes. Lo mismo se descuenta en los demás totales que cruzarían los 500 de Down Power antes del último golpe —la β y la γ de Denki Técnico, la β de Present Mic Agresor, la β de AFO Técnico y la γ de Endeavor Tanque—: su total máximo suma solo los golpes que le dan a un mismo enemigo antes de caer con inmunidad. El buff de Endeavor —×1,5 de ataque con «Mejora de potencia PU» y el extra de duración de «Quema completa»— solo se aplica en el Plus Ultra si primero está activa la casilla «T.U.N.I.N.G. especiales activos». En ataques formados por varias partes o varios golpes o proyectiles se muestra además el daño total del ataque (o el total máximo, si depende de cuántos golpes o proyectiles conecten), con su desglose y su fila en la progresión por nivel, y su Down Power acumulado: suma solo las partes de esa misma modalidad, sin mezclar modalidades alternativas —salvo los combinados de la β de Present Mic Agresor, donde la voz alta y su onda especial de la radio pegan a la vez al mismo enemigo: voz alta + voz alta especial, y en las mantenidas 6 ticks de la normal y los 7 de la radio, que sí alcanza a meterlos todos—, cada golpe o proyectil repetido acumula también su Down Power, las partes sin Down Power listado (que no pueden noquear) no suman, el acumulado va topado en 500 porque una persona solo soporta 500 antes de obtener frames de inmunidad, y con buffs el aumento se aplica a cada golpe o proyectil por separado —el mismo aumento contra PV y contra PG que cada parte, incluidos los buffs de rol, las tarjetas activas, los T.U.N.I.N.G. especiales activos y el Plus Ultra—, cada golpe o proyectil ya aumentado se redondea hacia arriba al entero siguiente, como lo hace el juego, y el daño total es la suma de esos golpes o proyectiles ya redondeados; el daño final de cada golpe o proyectil también va redondeado hacia arriba, y el Down Power acumulado no cambia con ningún buff. En la γ de Present Mic Agresor se muestran además las variantes con 1 aliado caído (daño base ×1,15) y con los 2 aliados caídos (daño base ×1,325), con los buffs aplicados encima una sola vez sobre ese valor ya aumentado. En la β de Present Mic Agresor, las tarjetas de enlace muestran el daño dentro del muro de la β de Jiro (Tanque), donde el área se amplía y tanto la voz alta inicial como la mantenida hacen daño como si la β estuviera en nivel&nbsp;9 (80 y 32 de daño base), independiente del nivel que tenga puesto la habilidad, con los buffs aplicados encima como al resto de la β. En la α de Present Mic Técnico (Mesa de DJ), la tarjeta de enlace muestra la técnica derivada dentro del muro de la β de Jiro (Tanque), donde los proyectiles rebotan: solo indica que aumenta 7 de daño por cada rebote contra la barrera, sin totales, y solo se muestra en nivel&nbsp;9, que es donde se midió. Sin ningún buff la cifra grande de cada tarjeta también va redondeada hacia arriba, como se ve en el juego (la α de Shoto Agresor en nivel 9 marca 77): el daño base real con decimal (76,5) solo se muestra en el detalle «Daño base» cuando hay bonos, porque sobre ese valor real se aplica el buff y el daño final se redondea al final.
+      Datos contrastados el 15 y 16 de diciembre de 2026 con la
       <a id="enlaceFuente" href="https://es.ultrarumble.com/character/1?variant=1" target="_blank" rel="noopener">base de datos comunitaria de My Hero Ultra Rumble en español</a>.
+      Todas las imágenes de ataque son las sin fondo del juego, para no perder calidad: cuando una modalidad tiene su propia imagen va por separado, y cuando el juego usa una sola para dos usos, esa misma imagen cubre ambos. El cuerpo a cuerpo no tiene imagen sin fondo en el juego, por eso va sin foto.
     </p>
   </footer>
   </div>
@@ -4608,7 +4598,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       <p>Ningún especial coincide con la búsqueda y los filtros.</p>
       <button type="button" id="limpiar">Limpiar búsqueda y filtros</button>
     </div>
-    <p class="pie">Datos de la <a href="https://es.ultrarumble.com/tuning" target="_blank" rel="noopener">base de datos comunitaria de My Hero Ultra Rumble en español</a>.</p>
+    <p class="pie">Datos de la <a href="https://es.ultrarumble.com/tuning" target="_blank" rel="noopener">base comunitaria de My Hero Ultra Rumble</a>, ya interpretados en español.</p>
   </section>
 
   <section id="vista-ficha" hidden>
@@ -5048,12 +5038,31 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
       Unirse a la comunidad de Discord
     </a>
   </nav>
-  <span class="pie-texto-global">Herramienta de fans, sin afiliación oficial.
-  Datos de la <a href="https://es.ultrarumble.com/tuning" target="_blank" rel="noopener" style="color:var(--acento)">base de datos comunitaria en español</a>
-  y su <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">colección de trajes</a>.
-  La ★ de cada columna se activa con sus 5 ranuras normales llenas (5/5).
-  El PV derribado base es 400. Fixer potencia solo los T.U.N.I.N.G.
-  normales de su columna (×1.1 a ×2.1).</span>
+  Herramienta de fans, sin afiliación oficial. Datos de personaje
+  y trajes verificados el 13 de diciembre de 2026 y características
+  del T.U.N.I.N.G. especial por nivel el 14 de diciembre de 2026
+  contra la <a href="https://es.ultrarumble.com/tuning" target="_blank" rel="noopener" style="color:var(--acento)">base de datos comunitaria en español</a>.
+  Plataforma y fechas de lanzamiento de los trajes verificadas el
+  14 de diciembre de 2026 contra su
+  <a href="https://es.ultrarumble.com/costumes" target="_blank" rel="noopener" style="color:var(--acento)">colección de trajes</a>;
+  cuando la base no publica una fecha, no se muestra ninguna.
+  La ★ de cada columna se activa solo con sus 5 ranuras normales llenas (5/5). El PV derribado parte de una base de 400 para todos los personajes. Fixer (Neito Monoma)
+  potencia solo la bonificación de los T.U.N.I.N.G. normales de su columna:
+  ×1.1 en Nv. 1 hasta ×2.1 en Nv. 11.
+  Bono pasivo de rol del equipo con 1/2/3 del rol en partida:
+  Agresor ataque +5/+8/+10%, Tanque daño recibido −5/−10/−20%,
+  Técnico recarga de dones +10/+20/+30% y Dinámico velocidad
+  de movimiento +10/+20/+30%; Protector sin bono.
+  Cartas de partida y Plus Ultra/Caos verificados el 14 de
+  diciembre de 2026 contra la guía comunitaria
+  (<a href="https://ultrarumble.com/guide?file=br-gameplay.md" target="_blank" rel="noopener" style="color:var(--acento)">jugabilidad</a>
+  y <a href="https://ultrarumble.com/guide/character-conditions" target="_blank" rel="noopener" style="color:var(--acento)">condiciones de personaje</a>)
+  y la <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3046978858" target="_blank" rel="noopener" style="color:var(--acento)">guía de duraciones</a>:
+  el nivel de la carta solo alarga su duración (5 a 53 s) y Plus
+  Ultra/Caos dura 15 s con ataque ×1.2 y recarga de dones ×1.5,
+  sin buff de defensa ni de movilidad.
+  La carga instantánea de PU/PC no es velocidad de carga y no entra
+  en esa fila.
 </footer>
 
 <script>
@@ -5748,7 +5757,7 @@ window.__simbologiaTagsTuning = (function () {
         '"><span class="simbologia-icono" ' +
         'aria-hidden="true">🏷️</span>' +
         '<span class="simbologia-titulo">' +
-        "Simbología de tags</span>" +
+        "Tags</span>" +
         '<span class="simbologia-chevron" ' +
         'aria-hidden="true">▾</span></button>' +
       '<div class="simbologia-cuerpo" id="' + cuerpoId +
