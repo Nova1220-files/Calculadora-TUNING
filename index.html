@@ -1206,6 +1206,13 @@
   }
   .interruptor-nota{flex:1 1 220px;color:var(--suave);
     font-size:.88rem;font-weight:700;line-height:1.4}
+  /* Variantes del interruptor de especial según su aporte:
+     morada para Fixer y dorada para Endeavor (Plus Ultra) */
+  button.interruptor.morado[aria-pressed="true"]{border-color:var(--aporte-fixer)}
+  button.interruptor.morado[aria-pressed="true"] .interruptor-pista{
+    background:color-mix(in srgb,var(--aporte-fixer) 45%,#100d0a)}
+  button.interruptor.morado[aria-pressed="true"] .interruptor-bola{
+    background:var(--aporte-fixer)}
   /* Variante dorada del interruptor, para Plus Ultra/Caos */
   button.interruptor.dorado[aria-pressed="true"]{border-color:var(--aporte-pu)}
   button.interruptor.dorado[aria-pressed="true"] .interruptor-pista{
@@ -3448,6 +3455,14 @@
     border-color:var(--aporte-especial);background:rgba(94,200,255,.13)}
   #apartadoInfo .buff-toggle.especiales[aria-pressed="true"] .buff-estado{
     border-color:var(--aporte-especial);color:var(--aporte-especial)}
+  #apartadoInfo .buff-toggle.fixer[aria-pressed="true"]{
+    border-color:var(--aporte-fixer);background:rgba(199,155,255,.13)}
+  #apartadoInfo .buff-toggle.fixer[aria-pressed="true"] .buff-estado{
+    border-color:var(--aporte-fixer);color:var(--aporte-fixer)}
+  #apartadoInfo .buff-toggle.endeavor[aria-pressed="true"]{
+    border-color:#ffcf4d;background:rgba(255,207,77,.13)}
+  #apartadoInfo .buff-toggle.endeavor[aria-pressed="true"] .buff-estado{
+    border-color:#ffcf4d;color:#ffcf4d}
   #apartadoInfo .buff-toggle.plus-ultra[aria-pressed="true"]{
     border-color:#ffcf4d;background:rgba(255,207,77,.13)}
   #apartadoInfo .buff-toggle.plus-ultra[aria-pressed="true"] .buff-estado{
@@ -3457,6 +3472,7 @@
   #apartadoInfo .buffs-nota{margin:0;color:var(--suave);font-weight:700;font-size:.88rem;line-height:1.55}
   #apartadoInfo .buffs-nota b{color:var(--texto)}
   #apartadoInfo .buffs-nota .azul{color:var(--aporte-especial);font-weight:900}
+  #apartadoInfo .buffs-nota .morado{color:var(--aporte-fixer);font-weight:900}
   #apartadoInfo .buffs-nota .dorado{color:#ffcf4d;font-weight:900}
   #apartadoInfo .buffs-nota .naranja{color:var(--aporte-rol);font-weight:900}
   #apartadoInfo .buffs-nota .rosa{color:var(--aporte-cartas);font-weight:900}
@@ -4504,7 +4520,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
   <footer>
     <p>
-      Sin bonos de traje ni interruptores encendidos, los valores son base con los buffs de rol ya aplicados según cuántos Agresores y Técnicos haya en el equipo (Agresor: ataque +5/+8/+10&nbsp;% con 1/2/3 en el equipo; Técnico: recarga de dones α, β y γ +10/+20/+30&nbsp;% con 1/2/3; sin Agresores o sin Técnicos en el equipo, ese buff no se aplica, y son los únicos buffs de rol que se muestran porque son los que cambian el daño y la recarga de esta ficha, en todos los personajes), con las tarjetas activas que lleves puestas (hasta dos, solo se muestran las de Agresor y Técnico, en todos los personajes, porque son las únicas que cambian el daño y la recarga de esta ficha: Agresor daño ×1,10 por tarjeta, dos ×1,21; Técnico recarga de α, β, γ y acción especial ×1,50 por tarjeta, dos ×2,25; pueden ser del mismo rol y se acumulan, y el nivel solo alarga su duración, de 5 a 53&nbsp;s), y el daño base es el mismo contra PV y contra PG. Con un T.U.N.I.N.G. guardado aplicado solo cambian el daño de α, β, γ, el cuerpo a cuerpo y la acción especial, y la recarga de α, β, γ y la acción especial: cada golpe o proyectil separa los dos lados: de un lado van el daño base y el aumento porcentual contra PV y contra PG, y del otro los daños finales contra PV y contra PG junto al Down Power; la velocidad de recarga se aplica a la recarga del proyectil y a la de penalización, pero no al retraso previo. El resto de bonos del traje no se aplica en esta ficha, y el Down Power no se puede aumentar ni disminuir: el de cada golpe o proyectil y el acumulado de la tarjeta de Total se muestran siempre en su valor base, sin buffs. Ese es el buff base del T.U.N.I.N.G. y sus stats, con Fixer ya incluido. Con «T.U.N.I.N.G. especial 1 activo» y «T.U.N.I.N.G. especial 2 activo» se suma encima, por columna, el efecto condicional de cada especial del traje puesto que afecte el daño o la recarga (en azul), y con «Plus Ultra activo» el ataque ×1,2 y la recarga de α, β y γ ×1,5 del Plus Ultra (en dorado). Mientras está activo, α, β y γ quedan en nivel 9 y no se pueden cambiar, como en el juego; al apagarlo vuelven a los niveles que tenían antes. En Dabi Agresor, los golpes potenciados de la β —el daño continuo y la liberación del agarre— y el total potenciado de esa β ya llevan el +20&nbsp;% de daño de su γ activa sumado en su porcentaje y en su daño final, también sin ningún otro buff: el continuo potenciado pasa de 10 base a 12, y a 13 con el +5&nbsp;% de un Agresor en el equipo. La columna de fuego potenciada de la α también lleva ese +20&nbsp;% con la γ activa; cargarla no aumenta el daño, y su Down Power sin γ es 10 sin cargar y 167 con carga máxima, pero con la γ activa se queda en 167 cargada y sin cargar. La explosión pequeña de su γ también lleva ese +20&nbsp;% propio: de 20 base pasa a 24, y a 26 con el +5&nbsp;% de un Agresor en el equipo. En la explosión grande de su γ, un mismo enemigo solo recibe 5 de los 10 golpes: al quinto suma 500 de Down Power, sale volando y gana frames de inmunidad, así que el total es de esos 5 golpes. Lo mismo se descuenta en los demás totales que cruzarían los 500 de Down Power antes del último golpe —la β y la γ de Denki Técnico, la β de Present Mic Agresor, la β de AFO Técnico y la γ de Endeavor Tanque—: su total máximo suma solo los golpes que le dan a un mismo enemigo antes de caer con inmunidad. El buff de Endeavor —×1,5 de ataque con «Mejora de potencia PU» y el extra de duración de «Quema completa»— solo se aplica en el Plus Ultra si primero está encendido el interruptor de su columna («T.U.N.I.N.G. especial 1 activo» o «T.U.N.I.N.G. especial 2 activo», según la columna). En ataques formados por varias partes o varios golpes o proyectiles se muestra además el daño total del ataque (o el total máximo, si depende de cuántos golpes o proyectiles conecten), con su desglose y su fila en la progresión por nivel, y su Down Power acumulado: suma solo las partes de esa misma modalidad, sin mezclar modalidades alternativas —salvo los combinados de la β de Present Mic Agresor, donde la voz alta y su onda especial de la radio pegan a la vez al mismo enemigo: voz alta + voz alta especial, y en las mantenidas 6 ticks de la normal y los 7 de la radio, que sí alcanza a meterlos todos—, cada golpe o proyectil repetido acumula también su Down Power, las partes sin Down Power listado (que no pueden noquear) no suman, el acumulado va topado en 500 porque una persona solo soporta 500 antes de obtener frames de inmunidad, y con buffs el aumento se aplica a cada golpe o proyectil por separado —el mismo aumento contra PV y contra PG que cada parte, incluidos los buffs de rol, las tarjetas activas, el T.U.N.I.N.G. especial 1 o 2 activo de cada columna y el Plus Ultra—, cada golpe o proyectil ya aumentado se redondea hacia arriba al entero siguiente, como lo hace el juego, y el daño total es la suma de esos golpes o proyectiles ya redondeados; el daño final de cada golpe o proyectil también va redondeado hacia arriba, y el Down Power acumulado no cambia con ningún buff. En la γ de Present Mic Agresor se muestran además las variantes con 1 aliado caído (daño base ×1,15) y con los 2 aliados caídos (daño base ×1,325), con los buffs aplicados encima una sola vez sobre ese valor ya aumentado. En la β de Present Mic Agresor, las tarjetas de enlace muestran el daño dentro del muro de la β de Jiro (Tanque), donde el área se amplía y tanto la voz alta inicial como la mantenida hacen daño como si la β estuviera en nivel&nbsp;9 (80 y 32 de daño base), independiente del nivel que tenga puesto la habilidad, con los buffs aplicados encima como al resto de la β. En la α de Present Mic Técnico (Mesa de DJ), la tarjeta de enlace muestra la técnica derivada dentro del muro de la β de Jiro (Tanque), donde los proyectiles rebotan: solo indica que aumenta 7 de daño por cada rebote contra la barrera, sin totales, y solo se muestra en nivel&nbsp;9, que es donde se midió. Sin ningún buff la cifra grande de cada tarjeta también va redondeada hacia arriba, como se ve en el juego (la α de Shoto Agresor en nivel 9 marca 77): el daño base real con decimal (76,5) solo se muestra en el detalle «Daño base» cuando hay bonos, porque sobre ese valor real se aplica el buff y el daño final se redondea al final.
+      Sin bonos de traje ni interruptores encendidos, los valores son base con los buffs de rol ya aplicados según cuántos Agresores y Técnicos haya en el equipo (Agresor: ataque +5/+8/+10&nbsp;% con 1/2/3 en el equipo; Técnico: recarga de dones α, β y γ +10/+20/+30&nbsp;% con 1/2/3; sin Agresores o sin Técnicos en el equipo, ese buff no se aplica, y son los únicos buffs de rol que se muestran porque son los que cambian el daño y la recarga de esta ficha, en todos los personajes), con las tarjetas activas que lleves puestas (hasta dos, solo se muestran las de Agresor y Técnico, en todos los personajes, porque son las únicas que cambian el daño y la recarga de esta ficha: Agresor daño ×1,10 por tarjeta, dos ×1,21; Técnico recarga de α, β, γ y acción especial ×1,50 por tarjeta, dos ×2,25; pueden ser del mismo rol y se acumulan, y el nivel solo alarga su duración, de 5 a 53&nbsp;s), y el daño base es el mismo contra PV y contra PG. Con un T.U.N.I.N.G. guardado aplicado solo cambian el daño de α, β, γ, el cuerpo a cuerpo y la acción especial, y la recarga de α, β, γ y la acción especial: cada golpe o proyectil separa los dos lados: de un lado van el daño base y el aumento porcentual contra PV y contra PG, y del otro los daños finales contra PV y contra PG junto al Down Power; la velocidad de recarga se aplica a la recarga del proyectil y a la de penalización, pero no al retraso previo. El resto de bonos del traje no se aplica en esta ficha, y el Down Power no se puede aumentar ni disminuir: el de cada golpe o proyectil y el acumulado de la tarjeta de Total se muestran siempre en su valor base, sin buffs. Ese es el buff base del T.U.N.I.N.G. y sus stats, con Fixer ya incluido; si el traje lleva Fixer activo, su interruptor de especial viene encendido y se puede apagar para comparar sin su aporte morado. Con «T.U.N.I.N.G. especial 1 activo» y «T.U.N.I.N.G. especial 2 activo» se suma encima, por columna, el efecto condicional de cada especial del traje puesto que afecte el daño o la recarga (en azul), y con «Plus Ultra activo» el ataque ×1,2 y la recarga de α, β y γ ×1,5 del Plus Ultra (en dorado). Mientras está activo, α, β y γ quedan en nivel 9 y no se pueden cambiar, como en el juego; al apagarlo vuelven a los niveles que tenían antes. En Dabi Agresor, los golpes potenciados de la β —el daño continuo y la liberación del agarre— y el total potenciado de esa β ya llevan el +20&nbsp;% de daño de su γ activa sumado en su porcentaje y en su daño final, también sin ningún otro buff: el continuo potenciado pasa de 10 base a 12, y a 13 con el +5&nbsp;% de un Agresor en el equipo. La columna de fuego potenciada de la α también lleva ese +20&nbsp;% con la γ activa; cargarla no aumenta el daño, y su Down Power sin γ es 10 sin cargar y 167 con carga máxima, pero con la γ activa se queda en 167 cargada y sin cargar. La explosión pequeña de su γ también lleva ese +20&nbsp;% propio: de 20 base pasa a 24, y a 26 con el +5&nbsp;% de un Agresor en el equipo. En la explosión grande de su γ, un mismo enemigo solo recibe 5 de los 10 golpes: al quinto suma 500 de Down Power, sale volando y gana frames de inmunidad, así que el total es de esos 5 golpes. Lo mismo se descuenta en los demás totales que cruzarían los 500 de Down Power antes del último golpe —la β y la γ de Denki Técnico, la β de Present Mic Agresor, la β de AFO Técnico y la γ de Endeavor Tanque—: su total máximo suma solo los golpes que le dan a un mismo enemigo antes de caer con inmunidad. El buff de Endeavor —×1,5 de ataque con «Mejora de potencia PU» y el extra de duración de «Quema completa»— solo se aplica en el Plus Ultra si primero está encendido el interruptor de su columna («T.U.N.I.N.G. especial 1 activo» o «T.U.N.I.N.G. especial 2 activo», según la columna). En ataques formados por varias partes o varios golpes o proyectiles se muestra además el daño total del ataque (o el total máximo, si depende de cuántos golpes o proyectiles conecten), con su desglose y su fila en la progresión por nivel, y su Down Power acumulado: suma solo las partes de esa misma modalidad, sin mezclar modalidades alternativas —salvo los combinados de la β de Present Mic Agresor, donde la voz alta y su onda especial de la radio pegan a la vez al mismo enemigo: voz alta + voz alta especial, y en las mantenidas 6 ticks de la normal y los 7 de la radio, que sí alcanza a meterlos todos—, cada golpe o proyectil repetido acumula también su Down Power, las partes sin Down Power listado (que no pueden noquear) no suman, el acumulado va topado en 500 porque una persona solo soporta 500 antes de obtener frames de inmunidad, y con buffs el aumento se aplica a cada golpe o proyectil por separado —el mismo aumento contra PV y contra PG que cada parte, incluidos los buffs de rol, las tarjetas activas, el T.U.N.I.N.G. especial 1 o 2 activo de cada columna y el Plus Ultra—, cada golpe o proyectil ya aumentado se redondea hacia arriba al entero siguiente, como lo hace el juego, y el daño total es la suma de esos golpes o proyectiles ya redondeados; el daño final de cada golpe o proyectil también va redondeado hacia arriba, y el Down Power acumulado no cambia con ningún buff. En la γ de Present Mic Agresor se muestran además las variantes con 1 aliado caído (daño base ×1,15) y con los 2 aliados caídos (daño base ×1,325), con los buffs aplicados encima una sola vez sobre ese valor ya aumentado. En la β de Present Mic Agresor, las tarjetas de enlace muestran el daño dentro del muro de la β de Jiro (Tanque), donde el área se amplía y tanto la voz alta inicial como la mantenida hacen daño como si la β estuviera en nivel&nbsp;9 (80 y 32 de daño base), independiente del nivel que tenga puesto la habilidad, con los buffs aplicados encima como al resto de la β. En la α de Present Mic Técnico (Mesa de DJ), la tarjeta de enlace muestra la técnica derivada dentro del muro de la β de Jiro (Tanque), donde los proyectiles rebotan: solo indica que aumenta 7 de daño por cada rebote contra la barrera, sin totales, y solo se muestra en nivel&nbsp;9, que es donde se midió. Sin ningún buff la cifra grande de cada tarjeta también va redondeada hacia arriba, como se ve en el juego (la α de Shoto Agresor en nivel 9 marca 77): el daño base real con decimal (76,5) solo se muestra en el detalle «Daño base» cuando hay bonos, porque sobre ese valor real se aplica el buff y el daño final se redondea al final.
       Datos contrastados el 15 y 16 de diciembre de 2026 con la
       <a id="enlaceFuente" href="https://es.ultrarumble.com/character/1?variant=1" target="_blank" rel="noopener">base de datos comunitaria de My Hero Ultra Rumble en español</a>.
       Todas las imágenes de ataque son las sin fondo del juego, para no perder calidad: cuando una modalidad tiene su propia imagen va por separado, y cuando el juego usa una sola para dos usos, esa misma imagen cubre ambos. El cuerpo a cuerpo no tiene imagen sin fondo en el juego, por eso va sin foto.
@@ -56097,9 +56113,13 @@ let companeros = [null, null];
 // no suma azul, Fixer ni efectos de PU/PC.
 // Interruptores «Ver T.U.N.I.N.G. especial 1 activo» (columna
 // izquierda) y «Ver T.U.N.I.N.G. especial 2 activo» (derecha):
-// ambos encendidos por defecto; cada uno gobierna solo el aporte
-// azul de su columna en los totales. Su estado se conserva aunque
-// el interruptor se oculte porque su especial no afecte las barras.
+// ambos encendidos por defecto; cada uno gobierna el efecto de
+// su columna en los totales: el aporte azul, el impulso morado
+// de Fixer (Monoma) y el efecto de Endeavor sobre Plus Ultra/
+// Caos (independiente del interruptor de Plus Ultra, para poder
+// apagarlo y comparar sin apagar el estado). Su estado se
+// conserva aunque el interruptor se oculte porque su especial
+// no afecte las barras ni sea Fixer o Endeavor.
 let verEspecialActivo = [true, true];
 // PV derribado: base universal de 400 para todos los personajes
 // (guía comunitaria ultrarumble.com/guide/damage-health).
@@ -56595,8 +56615,13 @@ function infoPU(){
   const nombre = villano ? "Plus Caos" : "Plus Ultra";
   const mejora = especialEquipada("endeavor");
   const quema = especialEquipada("endeavor-flash");
-  const mejoraActiva = !!(mejora && mejora.activa);
-  const quemaActiva = !!(quema && quema.activa);
+  // Cada Endeavor depende además de su propio interruptor de
+  // especial, independiente del de Plus Ultra/Caos: apagado,
+  // su efecto no entra aunque el estado esté activo.
+  const mejoraActiva = !!(mejora && mejora.activa &&
+                          verEspecialActivo[mejora.columna]);
+  const quemaActiva = !!(quema && quema.activa &&
+                         verEspecialActivo[quema.columna]);
   const valorMejora = mejoraActiva ? mejora.detalle.valor : null;
   const extraQuema = quemaActiva ? quema.detalle.valor : 0;
   const extraTuningNormal = 0;
@@ -56605,10 +56630,14 @@ function infoPU(){
   const notas = [];
   if (mejoraActiva)
     notas.push(`«Mejora de potencia PU» activa (Nv. ${mejora.nivel}): ataque de ${nombre} ×1.5 en vez de ×1.2 y duración de ${formatearNumero(valorMejora)} s en vez de 15 s.`);
+  else if (mejora && mejora.activa)
+    notas.push(`«Mejora de potencia PU» activa pero apagada con «Ver T.U.N.I.N.G. especial ${mejora.columna + 1} activo»: ${nombre} queda en su base (ataque ×1.2 y 15 s) para comparar.`);
   else if (mejora)
     notas.push(`«Mejora de potencia PU» equipada pero inactiva (faltan ${5 - mejora.llenas} ranuras en su columna): no se aplica.`);
   if (quemaActiva)
     notas.push(`«Quema completa» activa (Nv. ${quema.nivel}): +${formatearNumero(extraQuema)} s de duración de ${nombre}; no sube el daño.`);
+  else if (quema && quema.activa)
+    notas.push(`«Quema completa» activa pero apagada con «Ver T.U.N.I.N.G. especial ${quema.columna + 1} activo»: no suma su duración extra, para comparar.`);
   else if (quema)
     notas.push(`«Quema completa» equipada pero inactiva (faltan ${5 - quema.llenas} ranuras en su columna): no se aplica.`);
   if (mejoraActiva && quemaActiva)
@@ -56731,6 +56760,9 @@ function factorFixer(nivelEspecial){
 }
 // Factor de Fixer activo en una columna (0 izquierda, 1 derecha) o null
 function fixerDeColumna(columna){
+  // Apagado su interruptor de especial, Fixer no potencia nada:
+  // se ve el aporte sin el morado, para comparar.
+  if (!verEspecialActivo[columna]) return null;
   const e = estadoEspecial[columna];
   if (!e || e.memoria !== "monoma") return null;
   const llenas = estado.slice(columna * 5, columna * 5 + 5)
@@ -57059,7 +57091,7 @@ function especialesEquipadas(){
     const llenas = estado.slice(i * 5, i * 5 + 5)
       .filter(x => x.memoria).length;
     const mem = e.memoria ? memoriaPorId(e.memoria) : null;
-    return { mem, nivel: e.nivel, llenas,
+    return { mem, nivel: e.nivel, llenas, columna: i,
              activa: !!mem && llenas === 5,
              detalle: detalleEspecial(mem, e.nivel) };
   });
@@ -59155,29 +59187,54 @@ function pintarPU(){
 }
 
 // Interruptores de especial 1 y 2 en «Más efectos»: cada uno solo
-// se muestra cuando su especial está activa (5/5) y tiene aporte
-// azul; si ninguna afecta las barras, la sección entera se oculta
-// (sin nota ni hueco). El estado encendido/apagado se conserva
-// aunque el interruptor se oculte temporalmente.
+// se muestra cuando su especial está activa (5/5) y su efecto
+// entra en los totales: aporte azul, impulso morado de Fixer o
+// efecto de Endeavor sobre Plus Ultra/Caos. Si ninguna de las
+// dos entra, la sección entera se oculta (sin nota ni hueco).
+// El estado encendido/apagado se conserva aunque el interruptor
+// se oculte temporalmente.
+function especialConInterruptor(x){
+  return !!(x && x.activa && x.mem && x.detalle &&
+    (x.detalle.azul.length || x.mem.id === "monoma" ||
+     x.mem.id === "endeavor" || x.mem.id === "endeavor-flash"));
+}
 function pintarInterruptoresEspeciales(){
   const especiales = (personaje && traje)
     ? especialesEquipadas() : [null, null];
   let alguno = false;
   especiales.forEach((x, i) => {
-    const afecta = !!(x && x.activa && x.detalle &&
-                      x.detalle.azul.length);
+    const afecta = especialConInterruptor(x);
     if (afecta) alguno = true;
     $("filaEspecialActivo" + (i + 1)).hidden = !afecta;
-    $("btnEspecialActivo" + (i + 1)).setAttribute("aria-pressed",
-      String(verEspecialActivo[i]));
-    $("notaEspecialActivo" + (i + 1)).textContent = !afecta ? ""
-      : verEspecialActivo[i]
+    const btn = $("btnEspecialActivo" + (i + 1));
+    btn.setAttribute("aria-pressed", String(verEspecialActivo[i]));
+    btn.classList.toggle("morado",
+      !!(afecta && x.mem.id === "monoma"));
+    btn.classList.toggle("dorado",
+      !!(afecta && (x.mem.id === "endeavor" ||
+                    x.mem.id === "endeavor-flash")));
+    let nota = "";
+    if (afecta && x.mem.id === "monoma") {
+      nota = verEspecialActivo[i]
+        ? `Sumando en morado el impulso de Fixer ×${factorFixer(x.nivel).toFixed(1)} sobre los T.U.N.I.N.G. normales de su columna; apágalo para comparar sin él.`
+        : `Fixer apagado para comparar sin su aporte morado: enciende «Ver T.U.N.I.N.G. especial ${i + 1} activo» para verlo.`;
+    } else if (afecta && x.mem.id === "endeavor") {
+      nota = verEspecialActivo[i]
+        ? `Sumando «Mejora de potencia PU» de Endeavor Agresor sobre ${infoPU().nombre} (ataque ×1.5 y duración de ${formatearNumero(x.detalle.valor)} s); apágalo para comparar sin apagar ${infoPU().nombre}.`
+        : `«Mejora de potencia PU» apagada para comparar: ${infoPU().nombre} queda en su base (ataque ×1.2 y 15 s) sin apagarlo; enciende «Ver T.U.N.I.N.G. especial ${i + 1} activo» para ver su efecto.`;
+    } else if (afecta && x.mem.id === "endeavor-flash") {
+      nota = verEspecialActivo[i]
+        ? `Sumando «Quema completa» de Endeavor Tanque sobre ${infoPU().nombre} (+${formatearNumero(x.detalle.valor)} s de duración, sin subir el daño); apágalo para comparar sin apagar ${infoPU().nombre}.`
+        : `«Quema completa» apagada para comparar sin su duración extra, sin apagar ${infoPU().nombre}; enciende «Ver T.U.N.I.N.G. especial ${i + 1} activo» para ver su efecto.`;
+    } else if (afecta) {
+      nota = verEspecialActivo[i]
         ? `Sumando en azul el efecto condicional/temporal de ${x.mem.especial} sobre las barras.`
         : `Afecta las barras: enciende «Ver T.U.N.I.N.G. especial ${i + 1} activo» para ver su aporte en azul.`;
+    }
+    $("notaEspecialActivo" + (i + 1)).textContent = nota;
   });
   $("seccionEspecialActivo").hidden = !alguno;
 }
-
 // «Más efectos» completo en su ventanita fija: estado desplegado,
 // resumen de activos en la barra cerrada y las secciones en orden
 // Aliados, Cartas, especial ★ (un interruptor por columna, solo
@@ -59192,8 +59249,14 @@ function pintarMasEfectos(){
   const resumen = resumenEfectos();
   const especialesSumando = (personaje && traje)
     ? especialesEquipadas()
-        .map((x, i) => verEspecialActivo[i] && x.activa &&
-                       x.detalle && x.detalle.azul.length ? i + 1 : 0)
+        .map((x, i) => verEspecialActivo[i] &&
+                       especialConInterruptor(x) &&
+                       // Endeavor solo suma con Plus Ultra/Caos
+                       // activo; Fixer y el azul, siempre que su
+                       // interruptor esté encendido.
+                       ((x.mem.id !== "endeavor" &&
+                         x.mem.id !== "endeavor-flash") || puActivo)
+                       ? i + 1 : 0)
         .filter(Boolean)
     : [];
   if (especialesSumando.length)
@@ -59415,9 +59478,13 @@ function pintarTotales(){
               ? `Su aporte azul ya suma en las filas a las que aplica, solo mientras el efecto esté activo («Ver T.U.N.I.N.G. especial ${i + 1} activo» encendido).`
               : `Afecta las barras: enciende «Ver T.U.N.I.N.G. especial ${i + 1} activo» para ver su aporte en azul.`)
           : x.mem.id === "monoma"
-            ? "Potenciando los T.U.N.I.N.G. normales de esta columna en los totales (morado)."
+            ? (verEspecialActivo[i]
+                ? "Potenciando los T.U.N.I.N.G. normales de esta columna en los totales (morado); se puede apagar con su interruptor en «Más efectos» para comparar."
+                : "Fixer apagado con su interruptor en «Más efectos»: los totales van sin su aporte morado, para comparar.")
             : (x.mem.id === "endeavor" || x.mem.id === "endeavor-flash")
-              ? "Su efecto sobre PU/PC suma en dorado al activar Plus Ultra/Caos en «Más efectos», sin número azul."
+              ? (verEspecialActivo[i]
+                  ? "Su efecto sobre PU/PC suma en dorado al activar Plus Ultra/Caos en «Más efectos», sin número azul; su interruptor de especial lo apaga sin apagar Plus Ultra/Caos."
+                  : "Apagado con su interruptor de especial en «Más efectos»: Plus Ultra/Caos queda en su base, para comparar sin apagarlo.")
               : "No afecta ninguna estadística de las barras: solo ficha de características, sin número azul.";
       const nota = notaBase;
       cuerpo = `
@@ -60375,8 +60442,14 @@ async function generarImagenArmado(modo){
                             ? `En azul · especial ${i + 1}: `
                             : `Sumaría en azul con la especial ${i + 1} encendida: `) +
                           azulesEsp.join(" · ")
-                        : (esp.mem.id === "endeavor" || esp.mem.id === "endeavor-flash")
-                          ? "Su efecto sobre PU/PC suma en dorado con Plus Ultra/Caos activo, sin número azul."
+                        : esp.mem.id === "monoma"
+                          ? (verEspecialActivo[i]
+                              ? "Fixer potenciando su columna en morado."
+                              : "Fixer apagado: sin su aporte morado.")
+                          : (esp.mem.id === "endeavor" || esp.mem.id === "endeavor-flash")
+                            ? (verEspecialActivo[i]
+                                ? "Su efecto sobre PU/PC suma en dorado con Plus Ultra/Caos activo, sin número azul."
+                                : "Apagado: Plus Ultra/Caos queda en su base.")
                           : "No afecta las barras: solo ficha, sin número azul."),
                     x + 24, y + 222, colAncho - 48, 30, 1);
     }
@@ -60517,8 +60590,8 @@ document.querySelectorAll("[data-compartir]").forEach(boton => {
       `T.U.N.I.N.G. especial ${i + 1} ` +
         (verEspecialActivo[i] ? "activado" : "desactivado"),
       verEspecialActivo[i]
-        ? `El efecto de la especial ${i + 1} suma en azul cuando esté activo.`
-        : `El efecto de la especial ${i + 1} ya no suma en azul.`);
+        ? `El efecto de la especial ${i + 1} ya suma en los totales.`
+        : `El efecto de la especial ${i + 1} ya no suma: comparando sin él.`);
   });
 });
 document.addEventListener("keydown", e => {
@@ -67452,6 +67525,11 @@ abrirMenuTrajes(null, null, true);
   // especial van apagados por defecto y se reinician apagados
   // al colocar o quitar el traje.
   var verEspecialesActivos = [false, false];
+  // Fixer va dentro del buff base, así que su interruptor por
+  // columna viene encendido (a diferencia de las demás
+  // especiales) y se puede apagar para comparar sin su aporte
+  // morado. Se reinicia encendido al colocar o quitar el traje.
+  var verFixer = [true, true];
   var verPlusUltra = false;
   // Niveles que tenían α, β y γ antes de encender el Plus
   // Ultra: mientras dura, las tres quedan en nivel 9 fijo
@@ -67608,13 +67686,19 @@ abrirMenuTrajes(null, null, true);
   // Totales del T.U.N.I.N.G. normal, igual que la calculadora:
   // factores multiplicados, Fixer potenciando su columna y la
   // carga de PU/PC acumulando al cuadrado.
-  function calcularTotalesBonos(armado) {
+  // conInterruptorFixer solo para el traje puesto en la ficha:
+  // apagado el interruptor de Fixer de una columna, su impulso
+  // no entra en esos totales. Las tarjetas y las etiquetas de
+  // los demás armados siempre cuentan Fixer, como hasta ahora.
+  function calcularTotalesBonos(armado, conInterruptorFixer) {
     var totales = {};
     armado.normales.forEach(function (entrada, i) {
       if (!entrada || !entrada.memoria) return;
       var mem = MEMORIAS[entrada.memoria];
       if (!mem) return;
-      var fixer = factorFixerColumna(armado, i < 5 ? 0 : 1);
+      var columna = i < 5 ? 0 : 1;
+      var fixer = conInterruptorFixer && !verFixer[columna]
+        ? 1 : factorFixerColumna(armado, columna);
       mem.efectos.forEach(function (efecto) {
         var stat = efecto[0], info = ESTADISTICAS[stat];
         var v = PATRONES[efecto[1]][entrada.nivel - 1];
@@ -67692,16 +67776,26 @@ abrirMenuTrajes(null, null, true);
   }
   // Una especial muestra su interruptor en esta ficha solo si
   // está activa (5/5) y afecta el daño o la recarga que aquí
-  // se muestra: efecto en EFECTO_ESPECIAL_ACTIVO, o una de
-  // Endeavor, cuyo buff de Plus Ultra gobierna su interruptor.
-  // Defensa, velocidad, Fixer, sin elegir o columna incompleta
-  // no muestran interruptor.
+  // se muestra: efecto en EFECTO_ESPECIAL_ACTIVO, una de
+  // Endeavor, cuyo buff de Plus Ultra gobierna su interruptor,
+  // o Fixer, cuyo aporte morado se puede apagar para comparar.
+  // Defensa, velocidad, sin elegir o columna incompleta no
+  // muestran interruptor.
   function especialAfectaFicha(entrada, columna) {
     return !!(bonosAplicados && entrada && entrada.memoria &&
       columnaCompleta(bonosAplicados, columna) &&
       (EFECTO_ESPECIAL_ACTIVO[entrada.memoria] ||
        entrada.memoria === "endeavor" ||
-       entrada.memoria === "endeavor-flash"));
+       entrada.memoria === "endeavor-flash" ||
+       entrada.memoria === "monoma"));
+  }
+  // Estado visible del interruptor de una columna: Fixer viene
+  // encendido (va en el buff base); las demás, apagadas.
+  function especialVisibleActiva(columna) {
+    if (!bonosAplicados) return false;
+    var entrada = bonosAplicados.especiales[columna];
+    return entrada && entrada.memoria === "monoma"
+      ? verFixer[columna] : verEspecialesActivos[columna];
   }
   function columnasEspecialQueAfectan() {
     if (!bonosAplicados) return [];
@@ -68419,7 +68513,7 @@ abrirMenuTrajes(null, null, true);
     if (bonosAplicados && bonosAplicados.grupo !== grupoActual()) {
       bonosAplicados = null;
       totalesBonos = null;
-      verEspecialesActivos = [false, false];
+      verEspecialesActivos = [false, false]; verFixer = [true, true];
     }
     personajeElegido = id;
     document.getElementById("accionesPanel").hidden = false;
@@ -69518,7 +69612,7 @@ abrirMenuTrajes(null, null, true);
           "Tarjeta " + TARJETA_ROL[rol].nombre);
     });
     var especialesSumando = columnasEspecialQueAfectan()
-      .filter(function (i) { return verEspecialesActivos[i]; });
+      .filter(function (i) { return especialVisibleActiva(i); });
     if (especialesSumando.length === 2)
       partes.push("Especiales 1 y 2 activas");
     else if (especialesSumando.length === 1)
@@ -69703,29 +69797,43 @@ abrirMenuTrajes(null, null, true);
     html += "</div>";
     // Un interruptor por columna, solo si su especial activa
     // afecta el daño o la recarga de esta ficha (o es de
-    // Endeavor); si ninguna afecta, no va ningún interruptor
-    // ni texto sobre especiales.
+    // Endeavor o Fixer); si ninguna afecta, no va ningún
+    // interruptor ni texto sobre especiales.
     columnasEspecialQueAfectan().forEach(function (i) {
       var entrada = bonosAplicados.especiales[i];
       var mem = MEMORIAS[entrada.memoria];
       var efecto = EFECTO_ESPECIAL_ACTIVO[entrada.memoria];
+      var esFixer = entrada.memoria === "monoma";
+      var esEndeavor = entrada.memoria === "endeavor" ||
+        entrada.memoria === "endeavor-flash";
+      var encendido = especialVisibleActiva(i);
       var detalle = efecto
         ? "Suma el efecto condicional de «" + escapar(mem.especial) +
           "» de la columna " + (i === 0 ? "izquierda" : "derecha") +
           " sobre el daño o la recarga"
-        : "Suma el buff de Endeavor de «" + escapar(mem.especial) +
-          "» de la columna " + (i === 0 ? "izquierda" : "derecha") +
-          " al Plus Ultra";
+        : esFixer
+          ? (encendido
+              ? "Fixer ×" + fmt((10 + entrada.nivel) / 10) +
+                " potenciando los T.U.N.I.N.G. normales de la columna " +
+                (i === 0 ? "izquierda" : "derecha") +
+                " en morado · apágalo para comparar sin él"
+              : "Fixer apagado: la ficha va sin su aporte morado, " +
+                "para comparar · enciéndelo para verlo")
+          : "Suma el buff de Endeavor de «" + escapar(mem.especial) +
+            "» de la columna " + (i === 0 ? "izquierda" : "derecha") +
+            " al Plus Ultra";
       html +=
-        '<button type="button" class="buff-toggle especiales" data-buff="especiales"' +
+        '<button type="button" class="buff-toggle especiales' +
+        (esFixer ? " fixer" : esEndeavor ? " endeavor" : "") +
+        '" data-buff="especiales"' +
         ' data-especial-columna="' + i + '"' +
-        ' aria-pressed="' + (verEspecialesActivos[i] ? "true" : "false") + '">' +
+        ' aria-pressed="' + (encendido ? "true" : "false") + '">' +
           '<span class="buff-texto">' +
             '<span class="buff-titulo">T.U.N.I.N.G. especial ' +
               (i + 1) + ' activo</span>' +
             '<span class="buff-detalle">' + detalle + "</span></span>" +
           '<span class="buff-estado">' +
-            (verEspecialesActivos[i] ? "Activo" : "Inactivo") + "</span>" +
+            (encendido ? "Activo" : "Inactivo") + "</span>" +
         "</button>";
     });
     html +=
@@ -69750,11 +69858,22 @@ abrirMenuTrajes(null, null, true);
       "</button>";
     var notas = [];
     columnasEspecialQueAfectan().forEach(function (i) {
-      if (!verEspecialesActivos[i]) return;
       var entrada = bonosAplicados.especiales[i];
       var mem = MEMORIAS[entrada.memoria];
       var nombre = "<b>" + escapar(mem.especial) + "</b>";
       var efecto = EFECTO_ESPECIAL_ACTIVO[entrada.memoria];
+      if (entrada.memoria === "monoma") {
+        notas.push(verFixer[i]
+          ? '<span class="morado">' + nombre +
+            " (especial " + (i + 1) + "):</span> potenciando " +
+            "su columna ×" + fmt((10 + entrada.nivel) / 10) +
+            " en morado, ya incluido en el buff base."
+          : '<span class="morado">' + nombre +
+            " (especial " + (i + 1) + "):</span> apagado para " +
+            "comparar; la ficha va sin su aporte morado.");
+        return;
+      }
+      if (!verEspecialesActivos[i]) return;
       if (efecto) {
         notas.push('<span class="azul">' + nombre +
           " (especial " + (i + 1) + "):</span> " +
@@ -69868,8 +69987,16 @@ abrirMenuTrajes(null, null, true);
       var columnaEspecial = cual === "especiales"
         ? Number(boton.getAttribute("data-especial-columna")) : -1;
       if (cual === "especiales") {
-        verEspecialesActivos[columnaEspecial] =
-          !verEspecialesActivos[columnaEspecial];
+        var entradaEspecial = bonosAplicados &&
+          bonosAplicados.especiales[columnaEspecial];
+        if (entradaEspecial &&
+            entradaEspecial.memoria === "monoma") {
+          verFixer[columnaEspecial] = !verFixer[columnaEspecial];
+          totalesBonos = calcularTotalesBonos(bonosAplicados, true);
+        } else {
+          verEspecialesActivos[columnaEspecial] =
+            !verEspecialesActivos[columnaEspecial];
+        }
       } else if (cual === "plus-ultra") {
         verPlusUltra = !verPlusUltra;
         if (verPlusUltra) {
@@ -69887,18 +70014,18 @@ abrirMenuTrajes(null, null, true);
       pintarTodo();
       mostrarAviso(cual === "especiales"
           ? "T.U.N.I.N.G. especial " + (columnaEspecial + 1) + " " +
-            (verEspecialesActivos[columnaEspecial]
+            (especialVisibleActiva(columnaEspecial)
               ? "activado" : "desactivado")
           : "Plus Ultra " + (verPlusUltra ? "activado" : "desactivado"),
         cual === "plus-ultra"
           ? (verPlusUltra
               ? "α, β y γ quedan en nivel 9 mientras dure el efecto; no se pueden cambiar."
               : "Las habilidades vuelven a los niveles que tenían antes del Plus Ultra.")
-          : (verEspecialesActivos[columnaEspecial]
+          : (especialVisibleActiva(columnaEspecial)
               ? "El efecto de la especial " + (columnaEspecial + 1) +
                 " ya se refleja en la ficha."
               : "El efecto de la especial " + (columnaEspecial + 1) +
-                " ya no se refleja en la ficha."));
+                " ya no se refleja en la ficha, para comparar."));
       var nuevo = raizApartado.querySelector(
         '#buffsActivos [data-buff="' + cual + '"]' +
         (cual === "especiales"
@@ -69940,8 +70067,9 @@ abrirMenuTrajes(null, null, true);
     var elegido = GUARDADOS.filter(function (g) { return g.id === id; })[0];
     if (!elegido) return;
     bonosAplicados = elegido;
-    totalesBonos = calcularTotalesBonos(elegido);
     verEspecialesActivos = [false, false];
+    verFixer = [true, true];
+    totalesBonos = calcularTotalesBonos(elegido, true);
     document.getElementById("panelBonos").hidden = true;
     pintarTodo();
     mostrarAviso("Traje colocado", elegido.nombre +
@@ -69952,6 +70080,7 @@ abrirMenuTrajes(null, null, true);
     bonosAplicados = null;
     totalesBonos = null;
     verEspecialesActivos = [false, false];
+    verFixer = [true, true];
     pintarTodo();
     mostrarAviso("Traje retirado",
       "La ficha vuelve a los datos base con los buffs de rol del equipo y las tarjetas activas aplicados.");
@@ -70335,7 +70464,7 @@ abrirMenuTrajes(null, null, true);
     })) {
       bonosAplicados = null;
       totalesBonos = null;
-      verEspecialesActivos = [false, false];
+      verEspecialesActivos = [false, false]; verFixer = [true, true];
     }
   }
 
