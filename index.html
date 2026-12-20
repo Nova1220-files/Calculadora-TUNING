@@ -55966,11 +55966,15 @@ function urlImagen(ruta){
       lienzo.height = alto;
       lienzo.getContext("2d").drawImage(imgHoja, x, y, ancho, alto,
         0, 0, ancho, alto);
+      // PNG sin pérdida: recodificar el recorte en WebP con
+      // calidad volvía a comprimir una imagen ya comprimida en
+      // la hoja, y esa segunda pasada se notaba en la imagen
+      // para compartir. El blob es temporal y son pocas.
       lienzo.toBlob(blob => {
         const url = URL.createObjectURL(blob);
         urlsListas.set(ruta, url);
         resolver(url);
-      }, "image/webp", 0.92);
+      }, "image/png");
     }));
     promesa.catch(() => urlsImagenes.delete(ruta));
     urlsImagenes.set(ruta, promesa);
@@ -59899,7 +59903,7 @@ async function generarImagenArmado(modo){
     filas: g.claves.filter(k => t[k]).map(k => {
       const f = formatoTotal(k, t[k]);
       return { nombre: ESTADISTICAS[k].nombre, principal: f.principal,
-               aportes: f.aportes };
+               aportes: f.aportes, magnitud: f.magnitud };
     }),
     vacio: g.vacio
   }));
@@ -59909,7 +59913,9 @@ async function generarImagenArmado(modo){
   const colAncho = (ANCHO - 24) / 2;
   const altoEspecial = 196, altoNormal = 164, hueco = 12;
   const altoColumna = altoEspecial + hueco + 5 * altoNormal + 4 * 10;
-  const altoGrupo = g => 40 + (g.filas.length ? g.filas.length * 62 : 40);
+  // Cada fila lleva su barra de buff bajo el desglose, como en
+  // la página: nombre, aportes y barra de magnitud
+  const altoGrupo = g => 40 + (g.filas.length ? g.filas.length * 84 : 40);
   const altoStats = Math.max(
     altoGrupo(grupos[0]) + altoGrupo(grupos[1]),
     altoGrupo(grupos[2]) + altoGrupo(grupos[3])) + 24;
@@ -59949,6 +59955,10 @@ async function generarImagenArmado(modo){
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
+  // Las fotos (retrato, caritas, miniatura) se reducen al
+  // dibujarlas: con el suavizado por defecto salían con alias
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const fuente = (peso, px) => `${peso} ${px}px ${FUENTE}`;
 
@@ -60390,6 +60400,19 @@ async function generarImagenArmado(modo){
       ctx.fillText(`Base ${base} · sin aumento`, x + ancho - 24, y + 104);
       ctx.textAlign = "left";
     }
+    // Barra de vida llena en verde (PV) o azul (PG), como la
+    // .barra-vida de la página y la de PV derribado de abajo
+    const barraVidaX = x + 24, barraVidaY = y + 112,
+          barraVidaW = ancho - 48;
+    rr(barraVidaX, barraVidaY, barraVidaW, 14, 7);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fill();
+    ctx.save();
+    rr(barraVidaX, barraVidaY, barraVidaW, 14, 7); ctx.clip();
+    ctx.fillStyle = i === 0 ? "#379e5c" : "#2f7fc4";
+    ctx.fillRect(barraVidaX, barraVidaY, barraVidaW, 14);
+    ctx.restore();
+    rr(barraVidaX, barraVidaY, barraVidaW, 14, 7);
+    ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 2; ctx.stroke();
   });
   y += 138 + 16;
 
@@ -60471,7 +60494,21 @@ async function generarImagenArmado(modo){
                                    color:COLOR_APORTE[a.tipo],
                                    peso:900, px:23 })),
           x + colAncho - 24, gy + 56);
-        gy += 62;
+        // Barra de buff: carril tenue y relleno en el color del
+        // grupo con la magnitud total, igual que en la página
+        const barraX = x + 24, barraY = gy + 64, barraW = colAncho - 48;
+        rr(barraX, barraY, barraW, 12, 6);
+        ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fill();
+        const relleno = barraW *
+          Math.max(0, Math.min(100, fila.magnitud || 0)) / 100;
+        if (relleno > 0) {
+          ctx.save();
+          rr(barraX, barraY, barraW, 12, 6); ctx.clip();
+          ctx.fillStyle = g.color;
+          ctx.fillRect(barraX, barraY, relleno, 12);
+          ctx.restore();
+        }
+        gy += 84;
       });
     });
   });
