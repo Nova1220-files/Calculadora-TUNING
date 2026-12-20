@@ -2600,6 +2600,7 @@
   #apartadoInfo .vital .valor{display:block;font-size:1.9rem;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
   #apartadoInfo .vital.pv .valor{color:var(--pv)}
   #apartadoInfo .vital.pg .valor{color:var(--pg)}
+#apartadoInfo .vital .detalle{display:block;font-size:.82rem;font-weight:700;color:var(--suave)}
   #apartadoInfo .vital .barra{display:block;height:8px;border-radius:99px;background:#100d0a;margin-top:7px;overflow:hidden}
   #apartadoInfo .vital .barra i{display:block;height:100%;border-radius:99px}
   #apartadoInfo .vital.pv .barra i{width:100%;background:var(--pv)}
@@ -4402,11 +4403,13 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         <div class="vital pv">
           <span class="etiqueta">PV · Puntos de vida</span>
           <span class="valor" id="valorPV">300</span>
+          <span class="detalle" id="detallePV">Base 300 · sin aumento</span>
           <span class="barra" aria-hidden="true"><i id="barraPV"></i></span>
         </div>
         <div class="vital pg">
           <span class="etiqueta">PG · Puntos de guardia</span>
           <span class="valor" id="valorPG">250</span>
+          <span class="detalle" id="detallePG">Base 250 · sin aumento</span>
           <span class="barra" aria-hidden="true"><i id="barraPG"></i></span>
         </div>
       </div>
@@ -4436,7 +4439,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
   <section class="panel-desplegable" id="panelBonos" hidden aria-labelledby="tituloPanelBonos">
     <h2 id="tituloPanelBonos">Bonos de traje · Mis T.U.N.I.N.G.</h2>
-    <p class="panel-intro">Elige un T.U.N.I.N.G. guardado y solo se aplican sus <strong>bonos de daño de α, β, γ, el cuerpo a cuerpo y la acción especial, y de recarga de las habilidades y la acción especial</strong>: el daño final de cada golpe o proyectil y el tiempo de recarga ya reducido. Solo se muestran los de <strong id="introBonosPersonaje">Midoriya</strong>, el personaje que estás viendo.</p>
+    <p class="panel-intro">Elige un T.U.N.I.N.G. guardado y se aplican sus <strong>bonos de daño de α, β, γ, el cuerpo a cuerpo y la acción especial, de recarga de las habilidades y la acción especial, y de PV/PG máximo</strong>: el daño final de cada golpe o proyectil, el tiempo de recarga ya reducido y la vida ya aumentada, redondeada hacia arriba y sin decimales. Solo se muestran los de <strong id="introBonosPersonaje">Midoriya</strong>, el personaje que estás viendo.</p>
     <div class="cuenta-bonos" id="cuentaBonos"></div>
     <div class="pestanas-guardados" role="group" aria-label="Mostrar guardados">
       <button type="button" data-pestana="todos" aria-pressed="true">Todos<span class="conteo-pestana" data-conteo="todos">0</span></button>
@@ -56811,15 +56814,26 @@ function fixerDeColumna(columna){
     .filter(x => x.memoria).length;
   return llenas === 5 ? factorFixer(e.nivel) : null;
 }
+// La vida no lleva decimales: PV máximo, PG máximo y PV derribado
+// se redondean hacia arriba al entero siguiente, como el daño por
+// golpe. Cada efecto de vida potenciado por Fixer se redondea así
+// antes de sumarse al total (ej. +3 PV con Fixer ×2.1 = +7 PV, no
+// +6.3), para que la ranura, el desglose y el total cuadren.
+const ESTADISTICAS_VIDA = new Set(["hpMax", "gpMax", "hpCaido"]);
+function esEstadisticaVida(stat){ return ESTADISTICAS_VIDA.has(stat); }
+function redondearVida(v){ return Math.ceil(v - 1e-9) || 0; }
 // Aplica Fixer a un valor ya calculado por nivel de ranura normal:
 // suma (PV/PG/saltos) se multiplica entera; porcentaje solo su
 // bonificación sobre 1 (en defensa, la reducción: 0.975 con ×1.4 → 0.965).
-function aplicarFixer(valor, info, factor){
+// Si la suma es de vida, el resultado se redondea hacia arriba.
+function aplicarFixer(valor, info, factor, stat){
   if (!factor || factor === 1) return valor;
-  return info.tipo === "suma" ? valor * factor
-                              : 1 + (valor - 1) * factor;
+  const potenciado = info.tipo === "suma" ? valor * factor
+                                          : 1 + (valor - 1) * factor;
+  return esEstadisticaVida(stat) ? redondearVida(potenciado) : potenciado;
 }
-// Números sumados con Fixer pueden quedar con un decimal (ej. +6.8 PV)
+// Números sumados con Fixer pueden quedar con un decimal (ej. la
+// altura de salto); la vida ya va redondeada a entero, sin decimal.
 function formatearNumero(v){
   return String(Math.round(v * 10) / 10);
 }
@@ -57172,7 +57186,8 @@ function sumaAzul(stat){
 // fila específica, cuánto suma y que es condicional/temporal.
 function textoAporteAzul(a){
   const cuanto = a.suma !== null
-    ? `+${formatearNumero(a.suma)}${ESTADISTICAS[a.stats[0]].unidad || ""}`
+    ? `+${esEstadisticaVida(a.stats[0]) ? redondearVida(a.suma)
+                                        : formatearNumero(a.suma)}${ESTADISTICAS[a.stats[0]].unidad || ""}`
     : `${a.factor < 1 ? "−" : "+"}${Math.abs((a.factor - 1) * 100).toFixed(0)}%`;
   return `${a.etiqueta}: ${cuanto} · condicional/temporal (${a.condicion})`;
 }
@@ -58564,7 +58579,7 @@ function textoEfectos(mem, nivel, factor = 1){
   if (!mem) return "";
   return mem.efectos.map(([stat, patron]) => {
     const info = ESTADISTICAS[stat];
-    const v = aplicarFixer(PATRONES[patron][nivel - 1], info, factor);
+    const v = aplicarFixer(PATRONES[patron][nivel - 1], info, factor, stat);
     // Con Fixer el porcentaje puede llevar dos decimales (ej. +2.55%)
     const pct = x => factor === 1 ? x.toFixed(1)
                                   : String(parseFloat(x.toFixed(2)));
@@ -58769,7 +58784,7 @@ function calcularTotales(){
     mem.efectos.forEach(([stat, patron]) => {
       const info = ESTADISTICAS[stat];
       const vSin = PATRONES[patron][e.nivel - 1];
-      const v = aplicarFixer(vSin, info, fixer);
+      const v = aplicarFixer(vSin, info, fixer, stat);
       if (!totales[stat]) totales[stat] = info.tipo === "suma"
         ? { suma: 0, sumaSin: 0, sumaAzul: 0 }
         : { factor: 1, factores: [], factorSin: 1, factoresSin: [] };
@@ -58937,6 +58952,25 @@ function crearAportes(entradas, total, decimales, sufijo, recortarCero = false){
              redondeado: redondeados[i] };
   }).filter(a => a.redondeado !== 0);
 }
+// Desglose de vida (PV/PG/PV derribado), siempre en enteros: el
+// total extra se redondea hacia arriba y el redondeo se carga al
+// aporte de Fixer, que es el que traía el decimal (Base 350 con
+// +6 de T.U.N.I.N.G. y +3.3 de Fixer se lee 360 · +6 +4, sin
+// decimal en el total ni en el desglose).
+function crearAportesVida(extra, extraSin, extraAzul = 0){
+  const tuning = Math.round(extraSin || 0);
+  const azul = Math.round(extraAzul || 0);
+  const fixer = redondearVida(extra) - tuning - azul;
+  return [["tuning", "T.U.N.I.N.G.", tuning],
+          ["fixer", "Fixer", fixer],
+          ["especial", "T.U.N.I.N.G. especial", azul]]
+    .filter(([, , valor]) => valor !== 0)
+    .map(([tipo, etiqueta, valor]) => ({
+      tipo, etiqueta,
+      texto: `${valor < 0 ? "−" : "+"}${Math.abs(valor)}`,
+      redondeado: valor
+    }));
+}
 function aportesHTML(aportes){
   return aportes.map(a =>
     `<span class="aporte-${a.tipo}"><span class="solo-lectores">${a.etiqueta} </span>${a.texto}</span>`
@@ -58959,14 +58993,21 @@ const ESCALA_BARRA = {
 function formatoTotal(clave, v){
   const info = ESTADISTICAS[clave];
   if (info.tipo === "suma") {
-    return { principal:`+${formatearNumero(v.suma)}${info.unidad || ""}`,
+    // La vida va en enteros redondeados hacia arriba; el salto
+    // sí puede llevar decimal.
+    const esVida = esEstadisticaVida(clave);
+    return { principal:`+${esVida ? redondearVida(v.suma)
+                                   : formatearNumero(v.suma)}${info.unidad || ""}`,
              detalle:"",
              magnitud: Math.min(100, v.suma / 48 * 100),
-             aportes: crearAportes([
-               ["tuning", "T.U.N.I.N.G.", v.sumaSin],
-               ["fixer", "Fixer", v.suma - v.sumaSin - (v.sumaAzul || 0)],
-               ["especial", "T.U.N.I.N.G. especial", v.sumaAzul || 0]
-             ], v.suma, 1, info.unidad || "", true) };
+             aportes: esVida
+               ? crearAportesVida(v.suma, v.sumaSin, v.sumaAzul || 0)
+                     .map(a => ({ ...a, texto: a.texto + (info.unidad || "") }))
+               : crearAportes([
+                   ["tuning", "T.U.N.I.N.G.", v.sumaSin],
+                   ["fixer", "Fixer", v.suma - v.sumaSin - (v.sumaAzul || 0)],
+                   ["especial", "T.U.N.I.N.G. especial", v.sumaAzul || 0]
+                 ], v.suma, 1, info.unidad || "", true) };
   }
   // Cada fila suma lo que le toca: tuning en blanco, extra de
   // Fixer en morado y, donde aplica, rol en naranja, azul, rosa y
@@ -59020,29 +59061,31 @@ function filaStat(clave, v){
 }
 
 function tarjetaVida(clase, etiqueta, base, extra, extraSin, extraAzul = 0){
-  const total = base + extra;
+  // PV, PG y PV derribado: total entero, redondeado hacia arriba.
+  const total = redondearVida(base + extra);
   // El aumento se desglosa igual que el resto: tuning en blanco, el
-  // extra de Fixer en morado y el de la especial en azul.
-  const aportes = crearAportes([
-    ["tuning", "T.U.N.I.N.G.", extraSin],
-    ["fixer", "Fixer", extra - extraSin - extraAzul],
-    ["especial", "T.U.N.I.N.G. especial", extraAzul]
-  ], extra, 1, "", true);
+  // extra de Fixer en morado y el de la especial en azul, en
+  // enteros que suman el total ya redondeado.
+  const aportes = crearAportesVida(extra, extraSin, extraAzul);
+  const aporteDe = tipo => {
+    const a = aportes.find(x => x.tipo === tipo);
+    return a ? a.redondeado : 0;
+  };
   // PV derribado: barra final segmentada (base + cada aporte) con
   // escala fija de 700 que solo crece si el total la supera, para
   // que un +20 se lea sin saturar y el 400 vacío ya se vea.
   const esDerribado = clase === "derribado";
   const escala = Math.max(700, Math.ceil(total / 50) * 50);
   const segmentos = esDerribado ? [
-    ["seg-base", base], ["seg-tuning", extraSin],
-    ["seg-fixer", extra - extraSin - extraAzul],
-    ["seg-especial", extraAzul]
+    ["seg-base", base], ["seg-tuning", aporteDe("tuning")],
+    ["seg-fixer", aporteDe("fixer")],
+    ["seg-especial", aporteDe("especial")]
   ].filter(([, v]) => v > 0).map(([c, v]) =>
     `<i class="${c}" style="width:${(v / escala * 100).toFixed(2)}%"></i>`).join("") : "<i></i>";
   return `
   <div class="vida ${clase}">
     <span class="vida-etiqueta">${etiqueta}</span>
-    <span class="vida-final">${formatearNumero(total)}</span>
+    <span class="vida-final">${total}</span>
     <span class="vida-detalle">Base ${base}${extra ? ` · ${aportesHTML(aportes)}` : " · sin aumento"}</span>
     <div class="barra-vida${esDerribado ? " segmentada" : ""}" aria-hidden="true">${segmentos}</div>
   </div>`;
@@ -59346,8 +59389,8 @@ function pintarResumenAliados(){
     .join(" · ");
   const hayAliado = companeros.some(rol => rol);
   $("resumenAliados").innerHTML =
-    `Totales ahora: PV <span class="pv">${formatearNumero(personaje.hpBase + hpExtra)}</span>` +
-    ` · PG <span class="pg">${formatearNumero(personaje.gpBase + gpExtra)}</span>` +
+    `Totales ahora: PV <span class="pv">${redondearVida(personaje.hpBase + hpExtra)}</span>` +
+    ` · PG <span class="pg">${redondearVida(personaje.gpBase + gpExtra)}</span>` +
     ` · Ranuras ${datosNormales}/10 · ★ ${activas}/2<br>` +
     (resumenEfectos().length
       ? `Efectos activos: ${resumenEfectos().map(r => r.texto).join(" · ")}<br>`
@@ -59465,9 +59508,11 @@ function pintarTotales(){
 
   $("resumenVida").innerHTML =
     tarjetaVida("pv", "PV máximo", personaje.hpBase, hpExtra,
-                t.hpMax ? t.hpMax.sumaSin : 0) +
+                t.hpMax ? t.hpMax.sumaSin : 0,
+                t.hpMax ? (t.hpMax.sumaAzul || 0) : 0) +
     tarjetaVida("pg", "PG máximo", personaje.gpBase, gpExtra,
-                t.gpMax ? t.gpMax.sumaSin : 0);
+                t.gpMax ? t.gpMax.sumaSin : 0,
+                t.gpMax ? (t.gpMax.sumaAzul || 0) : 0);
   // PV derribado siempre visible: base universal 400 + aportes
   // (blanco normales, morado Fixer, azul especial), haya o no aumento.
   $("supervivenciaExtra").innerHTML = tarjetaVida(
@@ -59553,8 +59598,8 @@ function pintarTotales(){
   }).join("");
 
   $("barraMovil").innerHTML =
-    `<span>PV <span class="pv">${formatearNumero(personaje.hpBase + hpExtra)}</span></span>` +
-    `<span>PG <span class="pg">${formatearNumero(personaje.gpBase + gpExtra)}</span></span>` +
+    `<span>PV <span class="pv">${redondearVida(personaje.hpBase + hpExtra)}</span></span>` +
+    `<span>PG <span class="pg">${redondearVida(personaje.gpBase + gpExtra)}</span></span>` +
     `<span>${datosNormales}/10 ranuras</span>` +
     `<span><span class="estrella">★</span> ${activas}/2 activas</span>`;
   // Mismo resumen, junto a la selección de aliados
@@ -60314,9 +60359,11 @@ async function generarImagenArmado(modo){
   }
 
   [[ "PV máximo", personaje.hpBase + hpExtra, personaje.hpBase, hpExtra,
-     t.hpMax ? t.hpMax.sumaSin : 0, "#5ec97e", 0, colAncho],
+     t.hpMax ? t.hpMax.sumaSin : 0, "#5ec97e",
+     t.hpMax ? (t.hpMax.sumaAzul || 0) : 0, colAncho],
    [ "PG máximo", personaje.gpBase + gpExtra, personaje.gpBase, gpExtra,
-     t.gpMax ? t.gpMax.sumaSin : 0, "#5aa7dd", 0, colAncho]
+     t.gpMax ? t.gpMax.sumaSin : 0, "#5aa7dd",
+     t.gpMax ? (t.gpMax.sumaAzul || 0) : 0, colAncho]
   ].forEach(([etiqueta, total, base, extra, extraSin, color, extraAzul, ancho], i) => {
     const x = M + i * (colAncho + 24);
     rr(x, y, ancho, 138, 16);
@@ -60326,13 +60373,9 @@ async function generarImagenArmado(modo){
     ctx.fillText(etiqueta.toUpperCase(), x + 24, y + 40);
     // (ancho = colAncho en PV/PG; la fila de PV derribado va aparte)
     ctx.fillStyle = color; ctx.font = fuente(900, 64);
-    ctx.fillText(formatearNumero(total), x + 24, y + 104);
+    ctx.fillText(String(redondearVida(total)), x + 24, y + 104);
     if (extra) {
-      const aportes = crearAportes([
-        ["tuning", "T.U.N.I.N.G.", extraSin],
-        ["fixer", "Fixer", extra - extraSin - extraAzul],
-        ["especial", "T.U.N.I.N.G. especial", extraAzul]
-      ], extra, 1, "", true);
+      const aportes = crearAportesVida(extra, extraSin, extraAzul);
       dibujarSegmentosDerecha([
         { texto:`Base ${base} ·`, color:"#c9bda6", peso:700, px:27 },
         ...aportes.map(a => ({ texto:a.texto, color:COLOR_APORTE[a.tipo],
@@ -60353,20 +60396,16 @@ async function generarImagenArmado(modo){
     const extraD = t.hpCaido ? t.hpCaido.suma : 0;
     const extraSinD = t.hpCaido ? t.hpCaido.sumaSin : 0;
     const extraAzulD = t.hpCaido ? (t.hpCaido.sumaAzul || 0) : 0;
-    const totalD = PV_DERRIBADO_BASE + extraD;
+    const totalD = redondearVida(PV_DERRIBADO_BASE + extraD);
     rr(M, y, ANCHO, 138, 16);
     ctx.fillStyle = "#1d1a16"; ctx.fill();
     ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = "#c9bda6"; ctx.font = fuente(900, 25);
     ctx.fillText("PV DERRIBADO", M + 24, y + 40);
     ctx.fillStyle = "#7fe08f"; ctx.font = fuente(900, 64);
-    ctx.fillText(formatearNumero(totalD), M + 24, y + 104);
+    ctx.fillText(String(totalD), M + 24, y + 104);
     if (extraD) {
-      const aportesD = crearAportes([
-        ["tuning", "T.U.N.I.N.G.", extraSinD],
-        ["fixer", "Fixer", extraD - extraSinD - extraAzulD],
-        ["especial", "T.U.N.I.N.G. especial", extraAzulD]
-      ], extraD, 1, "", true);
+      const aportesD = crearAportesVida(extraD, extraSinD, extraAzulD);
       dibujarSegmentosDerecha([
         { texto:`Base ${PV_DERRIBADO_BASE} ·`, color:"#c9bda6", peso:700, px:27 },
         ...aportesD.map(a => ({ texto:a.texto, color:COLOR_APORTE[a.tipo],
@@ -60383,9 +60422,14 @@ async function generarImagenArmado(modo){
     rr(barraX, barraY, barraW, 14, 7);
     ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fill();
     let segX = barraX;
-    [[PV_DERRIBADO_BASE, "#2c6e42"], [extraSinD, "#ffffff"],
-     [extraD - extraSinD - extraAzulD, COLOR_APORTE.fixer],
-     [extraAzulD, COLOR_APORTE.especial]].forEach(([v, color]) => {
+    const aporteD = tipo => {
+      const a = crearAportesVida(extraD, extraSinD, extraAzulD)
+        .find(x => x.tipo === tipo);
+      return a ? a.redondeado : 0;
+    };
+    [[PV_DERRIBADO_BASE, "#2c6e42"], [aporteD("tuning"), "#ffffff"],
+     [aporteD("fixer"), COLOR_APORTE.fixer],
+     [aporteD("especial"), COLOR_APORTE.especial]].forEach(([v, color]) => {
       if (!(v > 0)) return;
       const w = barraW * v / escalaD;
       ctx.fillStyle = color; ctx.fillRect(segX, barraY, w, 14);
@@ -67898,6 +67942,11 @@ abrirMenuTrajes(null, null, true);
         var stat = efecto[0], info = ESTADISTICAS[stat];
         var v = PATRONES[efecto[1]][entrada.nivel - 1];
         if (fixer !== 1) v = info.tipo === "suma" ? v * fixer : 1 + (v - 1) * fixer;
+        // La vida (PV/PG/PV derribado) no lleva decimales: cada
+        // efecto potenciado por Fixer se redondea hacia arriba
+        // antes de sumarse, igual que en la calculadora.
+        if (stat === "hpMax" || stat === "gpMax" || stat === "hpCaido")
+          v = Math.ceil(v - 1e-9) || 0;
         if (!totales[stat]) {
           totales[stat] = info.tipo === "suma" ? { suma: 0 } : { factor: 1, factores: [] };
         }
@@ -68206,7 +68255,11 @@ abrirMenuTrajes(null, null, true);
 
   function textoTotal(stat, total) {
     var info = ESTADISTICAS[stat];
-    if (info.tipo === "suma") return "+" + fmtNum(total.suma) + (info.unidad || "");
+    if (info.tipo === "suma") {
+      var esVida = stat === "hpMax" || stat === "gpMax" || stat === "hpCaido";
+      return "+" + (esVida ? String(Math.ceil(total.suma - 1e-9) || 0)
+                           : fmtNum(total.suma)) + (info.unidad || "");
+    }
     return fmtPct(total.factor, info.defensa);
   }
   function totalesOrdenados(armado) {
@@ -68214,20 +68267,21 @@ abrirMenuTrajes(null, null, true);
     return ORDEN_TOTALES.filter(function (stat) { return totales[stat]; })
       .map(function (stat) { return { stat: stat, total: totales[stat] }; });
   }
-  // Resumen corto de efectos para la tarjeta: solo los bonos
-  // de daño de α, β, γ, cuerpo a cuerpo y acción especial
-  // (esta última vía Daño a PV/PG), y los de recarga de las
-  // habilidades y la acción especial, que son los que se
-  // aplican en esta ficha.
+  // Resumen corto de efectos para la tarjeta: los bonos de
+  // daño de α, β, γ, cuerpo a cuerpo y acción especial (esta
+  // última vía Daño a PV/PG), los de recarga de las
+  // habilidades y la acción especial, y los de PV/PG máximo,
+  // que son los que se aplican en esta ficha.
   function resumenEfectosTarjeta(armado) {
     var claves = ["atkAlfa","atkBeta","atkGamma","atkMelee","atkHP","atkGP",
-                  "recAlfa","recBeta","recGamma","recEspecial"];
+                  "recAlfa","recBeta","recGamma","recEspecial",
+                  "hpMax","gpMax"];
     var partes = totalesOrdenados(armado)
       .filter(function (t) { return claves.indexOf(t.stat) !== -1; })
       .map(function (t) {
         return ESTADISTICAS[t.stat].nombre + " <b>" + textoTotal(t.stat, t.total) + "</b>";
       });
-    return partes.length ? partes.join(" · ") : "Sin bonos de daño ni recarga para las habilidades y el cuerpo a cuerpo.";
+    return partes.length ? partes.join(" · ") : "Sin bonos de daño, recarga ni vida para esta ficha.";
   }
 
   function normalizar(texto) {
@@ -68752,13 +68806,26 @@ abrirMenuTrajes(null, null, true);
   }
 
   function pintarVitales() {
-    // PV y PG quedan en base: en esta ficha solo se aplican
-    // los bonos de daño y recarga de las habilidades, el
-    // cuerpo a cuerpo y la acción especial.
-    document.getElementById("valorPV").textContent =
-      VARIANTES[varianteActual].pv;
-    document.getElementById("valorPG").textContent =
-      VARIANTES[varianteActual].pg;
+    // PV y PG con el aumento del traje colocado: bono de
+    // PV/PG máximo del T.U.N.I.N.G. normal ya con Fixer (y
+    // con su interruptor respetado, porque totalesBonos se
+    // recalcula al apagarlo), redondeado hacia arriba a
+    // entero, sin decimales, igual que en la calculadora.
+    // Sin traje, quedan en base.
+    var extraVida = function (stat) {
+      var total = totalesBonos && totalesBonos[stat];
+      return total ? (Math.ceil(total.suma - 1e-9) || 0) : 0;
+    };
+    var basePV = VARIANTES[varianteActual].pv;
+    var basePG = VARIANTES[varianteActual].pg;
+    var extraPV = extraVida("hpMax");
+    var extraPG = extraVida("gpMax");
+    document.getElementById("valorPV").textContent = basePV + extraPV;
+    document.getElementById("valorPG").textContent = basePG + extraPG;
+    document.getElementById("detallePV").textContent =
+      "Base " + basePV + (extraPV ? " · +" + extraPV : " · sin aumento");
+    document.getElementById("detallePG").textContent =
+      "Base " + basePG + (extraPG ? " · +" + extraPG : " · sin aumento");
     document.getElementById("barraPV").style.width = "100%";
     document.getElementById("barraPG").style.width = "100%";
   }
@@ -70285,7 +70352,7 @@ abrirMenuTrajes(null, null, true);
     document.getElementById("panelBonos").hidden = true;
     pintarTodo();
     mostrarAviso("Traje colocado", elegido.nombre +
-      " · Daño final y recarga ya con sus bonos.");
+      " · PV/PG, daño final y recarga ya con sus bonos.");
     document.getElementById("trajeSlot").scrollIntoView({ block: "center" });
   }
   function quitarBonos(desdeRanura) {
