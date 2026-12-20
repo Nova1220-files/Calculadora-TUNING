@@ -4439,7 +4439,7 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 
   <section class="panel-desplegable" id="panelBonos" hidden aria-labelledby="tituloPanelBonos">
     <h2 id="tituloPanelBonos">Bonos de traje · Mis T.U.N.I.N.G.</h2>
-    <p class="panel-intro">Elige un T.U.N.I.N.G. guardado y se aplican sus <strong>bonos de daño de α, β, γ, el cuerpo a cuerpo y la acción especial, de recarga de las habilidades y la acción especial, y de PV/PG máximo</strong>: el daño final de cada golpe o proyectil, el tiempo de recarga ya reducido y la vida ya aumentada, redondeada hacia arriba y sin decimales. Solo se muestran los de <strong id="introBonosPersonaje">Midoriya</strong>, el personaje que estás viendo.</p>
+    <p class="panel-intro">Elige un T.U.N.I.N.G. guardado y se aplican sus <strong>bonos de daño de α, β, γ, el cuerpo a cuerpo y la acción especial, de recarga de las habilidades y la acción especial, y de PV/PG máximo</strong>: el daño final de cada golpe o proyectil, el tiempo de recarga ya reducido y la vida ya aumentada, sin decimales: el decimal interno se trunca al mostrarla, como en el juego (359,3 se ve 359). Solo se muestran los de <strong id="introBonosPersonaje">Midoriya</strong>, el personaje que estás viendo.</p>
     <div class="cuenta-bonos" id="cuentaBonos"></div>
     <div class="pestanas-guardados" role="group" aria-label="Mostrar guardados">
       <button type="button" data-pestana="todos" aria-pressed="true">Todos<span class="conteo-pestana" data-conteo="todos">0</span></button>
@@ -56814,26 +56814,27 @@ function fixerDeColumna(columna){
     .filter(x => x.memoria).length;
   return llenas === 5 ? factorFixer(e.nivel) : null;
 }
-// La vida no lleva decimales: PV máximo, PG máximo y PV derribado
-// se redondean hacia arriba al entero siguiente, como el daño por
-// golpe. Cada efecto de vida potenciado por Fixer se redondea así
-// antes de sumarse al total (ej. +3 PV con Fixer ×2.1 = +7 PV, no
-// +6.3), para que la ranura, el desglose y el total cuadren.
+// La vida se suma con su decimal interno exacto (Fixer puede dar
+// +6.3 PV) y solo se trunca al mostrarla, sin redondear hacia
+// arriba como el daño: verificado en el juego el 19 dic 2026,
+// 359.3 PV se muestran 359, no 360. Aplica igual a PV máximo,
+// PG máximo y PV derribado. El épsilon evita que un entero exacto
+// con error de coma flotante (359.999…99) caiga un punto.
 const ESTADISTICAS_VIDA = new Set(["hpMax", "gpMax", "hpCaido"]);
 function esEstadisticaVida(stat){ return ESTADISTICAS_VIDA.has(stat); }
-function redondearVida(v){ return Math.ceil(v - 1e-9) || 0; }
+function truncarVida(v){ return Math.floor(v + 1e-9) || 0; }
 // Aplica Fixer a un valor ya calculado por nivel de ranura normal:
 // suma (PV/PG/saltos) se multiplica entera; porcentaje solo su
 // bonificación sobre 1 (en defensa, la reducción: 0.975 con ×1.4 → 0.965).
-// Si la suma es de vida, el resultado se redondea hacia arriba.
+// La vida conserva su decimal exacto para sumarse; se trunca solo
+// al mostrarla (truncarVida), nunca por efecto antes de sumar.
 function aplicarFixer(valor, info, factor, stat){
   if (!factor || factor === 1) return valor;
-  const potenciado = info.tipo === "suma" ? valor * factor
-                                          : 1 + (valor - 1) * factor;
-  return esEstadisticaVida(stat) ? redondearVida(potenciado) : potenciado;
+  return info.tipo === "suma" ? valor * factor
+                              : 1 + (valor - 1) * factor;
 }
 // Números sumados con Fixer pueden quedar con un decimal (ej. la
-// altura de salto); la vida ya va redondeada a entero, sin decimal.
+// altura de salto); la vida se muestra truncada a entero.
 function formatearNumero(v){
   return String(Math.round(v * 10) / 10);
 }
@@ -57186,7 +57187,7 @@ function sumaAzul(stat){
 // fila específica, cuánto suma y que es condicional/temporal.
 function textoAporteAzul(a){
   const cuanto = a.suma !== null
-    ? `+${esEstadisticaVida(a.stats[0]) ? redondearVida(a.suma)
+    ? `+${esEstadisticaVida(a.stats[0]) ? truncarVida(a.suma)
                                         : formatearNumero(a.suma)}${ESTADISTICAS[a.stats[0]].unidad || ""}`
     : `${a.factor < 1 ? "−" : "+"}${Math.abs((a.factor - 1) * 100).toFixed(0)}%`;
   return `${a.etiqueta}: ${cuanto} · condicional/temporal (${a.condicion})`;
@@ -58584,7 +58585,9 @@ function textoEfectos(mem, nivel, factor = 1){
     const pct = x => factor === 1 ? x.toFixed(1)
                                   : String(parseFloat(x.toFixed(2)));
     let valor;
-    if (info.tipo === "suma") valor = `+${formatearNumero(v)}${info.unidad || ""}`;
+    // La vida se muestra truncada (sin decimal), aunque por dentro
+    // sume su decimal exacto y el total se trunque al final.
+    if (info.tipo === "suma") valor = `+${esEstadisticaVida(stat) ? truncarVida(v) : formatearNumero(v)}${info.unidad || ""}`;
     else if (info.defensa) valor = `−${pct((1 - v) * 100)}%`;
     else valor = `+${pct((v - 1) * 100)}%`;
     return `${info.nombre} <b>${valor}</b>`;
@@ -58953,14 +58956,14 @@ function crearAportes(entradas, total, decimales, sufijo, recortarCero = false){
   }).filter(a => a.redondeado !== 0);
 }
 // Desglose de vida (PV/PG/PV derribado), siempre en enteros: el
-// total extra se redondea hacia arriba y el redondeo se carga al
-// aporte de Fixer, que es el que traía el decimal (Base 350 con
-// +6 de T.U.N.I.N.G. y +3.3 de Fixer se lee 360 · +6 +4, sin
-// decimal en el total ni en el desglose).
+// extra exacto se trunca y el decimal perdido se carga al aporte
+// de Fixer, que es el que lo traía (Base 350 con +6 de
+// T.U.N.I.N.G. y +3.3 de Fixer suma 359.3 y se lee 359 · +6 +3,
+// como lo muestra el juego, sin decimal en total ni desglose).
 function crearAportesVida(extra, extraSin, extraAzul = 0){
   const tuning = Math.round(extraSin || 0);
   const azul = Math.round(extraAzul || 0);
-  const fixer = redondearVida(extra) - tuning - azul;
+  const fixer = truncarVida(extra) - tuning - azul;
   return [["tuning", "T.U.N.I.N.G.", tuning],
           ["fixer", "Fixer", fixer],
           ["especial", "T.U.N.I.N.G. especial", azul]]
@@ -58993,10 +58996,10 @@ const ESCALA_BARRA = {
 function formatoTotal(clave, v){
   const info = ESTADISTICAS[clave];
   if (info.tipo === "suma") {
-    // La vida va en enteros redondeados hacia arriba; el salto
-    // sí puede llevar decimal.
+    // La vida va en enteros truncados; el salto sí puede llevar
+    // decimal.
     const esVida = esEstadisticaVida(clave);
-    return { principal:`+${esVida ? redondearVida(v.suma)
+    return { principal:`+${esVida ? truncarVida(v.suma)
                                    : formatearNumero(v.suma)}${info.unidad || ""}`,
              detalle:"",
              magnitud: Math.min(100, v.suma / 48 * 100),
@@ -59061,11 +59064,11 @@ function filaStat(clave, v){
 }
 
 function tarjetaVida(clase, etiqueta, base, extra, extraSin, extraAzul = 0){
-  // PV, PG y PV derribado: total entero, redondeado hacia arriba.
-  const total = redondearVida(base + extra);
+  // PV, PG y PV derribado: total entero truncado (359.3 → 359).
+  const total = truncarVida(base + extra);
   // El aumento se desglosa igual que el resto: tuning en blanco, el
   // extra de Fixer en morado y el de la especial en azul, en
-  // enteros que suman el total ya redondeado.
+  // enteros que suman el total ya truncado.
   const aportes = crearAportesVida(extra, extraSin, extraAzul);
   const aporteDe = tipo => {
     const a = aportes.find(x => x.tipo === tipo);
@@ -59389,8 +59392,8 @@ function pintarResumenAliados(){
     .join(" · ");
   const hayAliado = companeros.some(rol => rol);
   $("resumenAliados").innerHTML =
-    `Totales ahora: PV <span class="pv">${redondearVida(personaje.hpBase + hpExtra)}</span>` +
-    ` · PG <span class="pg">${redondearVida(personaje.gpBase + gpExtra)}</span>` +
+    `Totales ahora: PV <span class="pv">${truncarVida(personaje.hpBase + hpExtra)}</span>` +
+    ` · PG <span class="pg">${truncarVida(personaje.gpBase + gpExtra)}</span>` +
     ` · Ranuras ${datosNormales}/10 · ★ ${activas}/2<br>` +
     (resumenEfectos().length
       ? `Efectos activos: ${resumenEfectos().map(r => r.texto).join(" · ")}<br>`
@@ -59598,8 +59601,8 @@ function pintarTotales(){
   }).join("");
 
   $("barraMovil").innerHTML =
-    `<span>PV <span class="pv">${redondearVida(personaje.hpBase + hpExtra)}</span></span>` +
-    `<span>PG <span class="pg">${redondearVida(personaje.gpBase + gpExtra)}</span></span>` +
+    `<span>PV <span class="pv">${truncarVida(personaje.hpBase + hpExtra)}</span></span>` +
+    `<span>PG <span class="pg">${truncarVida(personaje.gpBase + gpExtra)}</span></span>` +
     `<span>${datosNormales}/10 ranuras</span>` +
     `<span><span class="estrella">★</span> ${activas}/2 activas</span>`;
   // Mismo resumen, junto a la selección de aliados
@@ -60373,7 +60376,7 @@ async function generarImagenArmado(modo){
     ctx.fillText(etiqueta.toUpperCase(), x + 24, y + 40);
     // (ancho = colAncho en PV/PG; la fila de PV derribado va aparte)
     ctx.fillStyle = color; ctx.font = fuente(900, 64);
-    ctx.fillText(String(redondearVida(total)), x + 24, y + 104);
+    ctx.fillText(String(truncarVida(total)), x + 24, y + 104);
     if (extra) {
       const aportes = crearAportesVida(extra, extraSin, extraAzul);
       dibujarSegmentosDerecha([
@@ -60396,7 +60399,7 @@ async function generarImagenArmado(modo){
     const extraD = t.hpCaido ? t.hpCaido.suma : 0;
     const extraSinD = t.hpCaido ? t.hpCaido.sumaSin : 0;
     const extraAzulD = t.hpCaido ? (t.hpCaido.sumaAzul || 0) : 0;
-    const totalD = redondearVida(PV_DERRIBADO_BASE + extraD);
+    const totalD = truncarVida(PV_DERRIBADO_BASE + extraD);
     rr(M, y, ANCHO, 138, 16);
     ctx.fillStyle = "#1d1a16"; ctx.fill();
     ctx.strokeStyle = "#4b4436"; ctx.lineWidth = 2; ctx.stroke();
@@ -67942,11 +67945,9 @@ abrirMenuTrajes(null, null, true);
         var stat = efecto[0], info = ESTADISTICAS[stat];
         var v = PATRONES[efecto[1]][entrada.nivel - 1];
         if (fixer !== 1) v = info.tipo === "suma" ? v * fixer : 1 + (v - 1) * fixer;
-        // La vida (PV/PG/PV derribado) no lleva decimales: cada
-        // efecto potenciado por Fixer se redondea hacia arriba
-        // antes de sumarse, igual que en la calculadora.
-        if (stat === "hpMax" || stat === "gpMax" || stat === "hpCaido")
-          v = Math.ceil(v - 1e-9) || 0;
+        // La vida (PV/PG/PV derribado) conserva su decimal exacto
+        // al sumarse, igual que en la calculadora; se trunca solo
+        // al mostrarla (359.3 → 359, verificado en el juego).
         if (!totales[stat]) {
           totales[stat] = info.tipo === "suma" ? { suma: 0 } : { factor: 1, factores: [] };
         }
@@ -68257,7 +68258,7 @@ abrirMenuTrajes(null, null, true);
     var info = ESTADISTICAS[stat];
     if (info.tipo === "suma") {
       var esVida = stat === "hpMax" || stat === "gpMax" || stat === "hpCaido";
-      return "+" + (esVida ? String(Math.ceil(total.suma - 1e-9) || 0)
+      return "+" + (esVida ? String(Math.floor(total.suma + 1e-9) || 0)
                            : fmtNum(total.suma)) + (info.unidad || "");
     }
     return fmtPct(total.factor, info.defensa);
@@ -68809,12 +68810,12 @@ abrirMenuTrajes(null, null, true);
     // PV y PG con el aumento del traje colocado: bono de
     // PV/PG máximo del T.U.N.I.N.G. normal ya con Fixer (y
     // con su interruptor respetado, porque totalesBonos se
-    // recalcula al apagarlo), redondeado hacia arriba a
-    // entero, sin decimales, igual que en la calculadora.
+    // recalcula al apagarlo), truncado a entero sin decimales
+    // (359.3 → 359), igual que en la calculadora y en el juego.
     // Sin traje, quedan en base.
     var extraVida = function (stat) {
       var total = totalesBonos && totalesBonos[stat];
-      return total ? (Math.ceil(total.suma - 1e-9) || 0) : 0;
+      return total ? (Math.floor(total.suma + 1e-9) || 0) : 0;
     };
     var basePV = VARIANTES[varianteActual].pv;
     var basePG = VARIANTES[varianteActual].pg;
