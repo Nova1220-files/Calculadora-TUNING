@@ -2389,6 +2389,33 @@
   button.marcador-prestado:disabled{opacity:.55;cursor:wait}
   .insignia-visibilidad.prestado{border-color:var(--acento);
     color:var(--acento)}
+  /* Popularidad en la tarjeta, como la referencia: pastilla
+     verde con el símbolo de tendencia (línea en zigzag que
+     sube, con punta de flecha) y el conteo, junto al nombre
+     (sin leyenda debajo de la tarjeta) y, en el Top 10,
+     cinta diagonal «POPULAR» en la esquina superior derecha
+     de la foto. La cinta no captura toques y el marcador de
+     prestado baja para no quedar tapado por ella. */
+  .conteo-popular{display:inline-flex;align-items:center;gap:5px;
+    vertical-align:middle;margin-left:7px;padding:2px 10px;
+    border-radius:999px;background:#12362a;color:#2fe6a7;
+    border:1.5px solid rgba(47,230,167,.45);
+    font-size:.82rem;font-weight:900;line-height:1.35;
+    white-space:nowrap}
+  .conteo-popular svg{width:1.3em;height:1.3em;display:block;
+    flex:none}
+  .cinta-popular{position:absolute;top:17px;right:-36px;z-index:5;
+    width:132px;padding:4px 0;transform:rotate(45deg);
+    background:linear-gradient(90deg,#17c98d,#2fe6a7);
+    color:#052e20;text-align:center;font-size:.72rem;
+    font-weight:900;letter-spacing:.14em;pointer-events:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .tarjeta-tuning.popular button.marcador-prestado{top:68px}
+  .top-populares{margin-top:18px}
+  .top-populares[hidden]{display:none !important}
+  .top-populares h3{margin:0;font-size:1.35rem;font-weight:900;
+    color:#2fe6a7;line-height:1.2}
+  .top-populares .lista-tunings{margin-top:12px}
   /* Re-publicar apagado sin cambios: se nota que no se puede
      tocar todavía, distinto del «Publicar» activo. */
   button.btn-publicar-tuning:disabled{opacity:.42;
@@ -4873,6 +4900,15 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
         cuenta; con Discord, toca el marcador de un publicado
         ajeno para guardarlo en tus T.U.N.I.N.G. prestados y
         editarlo desde ahí.</p>
+      <!-- Top 10 Populares: los publicados con más puntos
+           (cuentas que lo guardaron como prestado), aparte de
+           la lista con filtros de abajo. Lo pinta
+           pintarTopPopulares(); sin puntos todavía, no se ve. -->
+      <section class="top-populares" id="topPopulares" hidden
+        aria-labelledby="tituloTopPopulares">
+        <h3 id="tituloTopPopulares">🔥 Top 10 Populares</h3>
+        <div class="lista-tunings" id="listaTopPopulares"></div>
+      </section>
       <input class="cuenta-buscador" id="buscadorPublicados" type="search"
         placeholder="Buscar por traje, personaje o etiqueta"
         aria-label="Buscar T.U.N.I.N.G. publicados">
@@ -62714,12 +62750,16 @@ abrirMenuTrajes(null, null, true);
         guardado === completo.slice(0, 80).trim();
     });
   }
-  function tarjetaHTML(fila, origen) {
+  function tarjetaHTML(fila, origen, esTopPopular) {
     // En «Publicados» lo propio sigue siendo propio: se carga
     // para editarlo, no como copia de otro usuario. El marcador
     // de prestado va solo en publicados ajenos, arriba a la
     // derecha de la foto: contorno si no está prestado, relleno
-    // si ya está en prestados.
+    // si ya está en prestados. En el Top 10 Populares la misma
+    // tarjeta lleva además la cinta «POPULAR» en esa esquina
+    // (el marcador baja) y la pastilla ↗N junto al nombre; la
+    // pastilla va en toda tarjeta con puntos, sin leyenda
+    // debajo.
     var esMio = origen === "mis" ||
       !!(usuario && fila.usuario_id === usuario.id);
     var prestado = origen === "mis" && esPrestado(fila);
@@ -62750,6 +62790,9 @@ abrirMenuTrajes(null, null, true);
         'stroke-linejoin="round">' +
         '<path d="M6 3.5h12V21l-6-4.2L6 21Z"/></svg></button>';
     }
+    var cintaPopular = esTopPopular
+      ? '<span class="cinta-popular" aria-hidden="true">POPULAR</span>'
+      : "";
     var foto;
     if (disponible) {
       var altFoto = "Traje " + info.traje + " de " + info.personaje +
@@ -62772,7 +62815,7 @@ abrirMenuTrajes(null, null, true);
         (info.soloConsolaPC
           ? '<span class="traje-global-consola">Solo consola/PC</span>'
           : "") +
-        marcador +
+        marcador + cintaPopular +
         esquinaEspecialElegida(especiales[0], 0) +
         esquinaEspecialElegida(especiales[1], 1) +
         "</div>";
@@ -62780,7 +62823,7 @@ abrirMenuTrajes(null, null, true);
       foto = '<div class="skin-vistas traje-global-foto">' +
         '<span class="sin-vista" role="img" ' +
         'aria-label="Personaje o traje ya no disponible">?</span>' +
-        marcador +
+        marcador + cintaPopular +
         esquinaEspecialElegida(especiales[0], 0) +
         esquinaEspecialElegida(especiales[1], 1) +
         "</div>";
@@ -62902,14 +62945,36 @@ abrirMenuTrajes(null, null, true);
       ? ""
       : '<div class="tarjeta-tuning-meta">' + escapar(meta) +
         "</div>";
+    // Pastilla de popularidad junto al nombre, como la
+    // referencia: símbolo de tendencia (zigzag que sube con
+    // punta de flecha, dibujado en SVG) + conteo. Sustituye
+    // a la leyenda «Guardado como prestado ×N» que iba
+    // debajo, en la línea de la fecha.
+    var puntos = popularidadLista ? puntosPopularidad(fila) : 0;
+    var pastillaPopular = puntos > 0
+      ? '<span class="conteo-popular" role="img" title="' +
+        "Guardado como prestado ×" + puntos +
+        '" aria-label="Guardado como prestado ' + puntos +
+        (puntos === 1 ? " vez" : " veces") +
+        '"><svg aria-hidden="true" focusable="false" ' +
+        'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.6" stroke-linecap="round" ' +
+        'stroke-linejoin="round">' +
+        '<polyline points="2 17 8.5 10.5 13.5 15.5 22 7">' +
+        '</polyline><polyline points="16 7 22 7 22 13">' +
+        '</polyline></svg><span aria-hidden="true">' + puntos +
+        "</span></span>"
+      : "";
     return '<article class="tarjeta-tuning traje-global-card' +
       (disponible
         ? " rareza-" + info.rareza.toLowerCase() : "") +
+      (esTopPopular ? " popular" : "") +
       '" data-id="' + escapar(fila.id) + '">' +
       foto +
       '<div class="tarjeta-tuning-cabecera">' +
         '<div class="tarjeta-tuning-nombre">' +
-        escapar(tituloTarjeta) + "</div>" + insignia +
+        escapar(tituloTarjeta) + pastillaPopular + "</div>" +
+        insignia +
       "</div>" +
       subtituloTarjeta +
       bloqueEtiqueta +
@@ -62918,11 +62983,7 @@ abrirMenuTrajes(null, null, true);
           (info.fecha ? " · " + escapar(info.fecha) : "") + "</div>"
         : "") +
       '<div class="tarjeta-tuning-meta">Editado el ' +
-        escapar(fechaLegible(fila.actualizado_en)) +
-        (popularidadLista && puntosPopularidad(fila) > 0
-          ? " · Guardado como prestado ×" +
-            puntosPopularidad(fila)
-          : "") + "</div>" +
+        escapar(fechaLegible(fila.actualizado_en)) + "</div>" +
       '<div class="tarjeta-tuning-acciones">' + acciones + "</div>" +
       '<div class="confirmar-borrado" hidden>' +
         (prestado
@@ -62946,7 +63007,7 @@ abrirMenuTrajes(null, null, true);
   var vistaAlternaGuardados = false;
   function sincronizarRotacionGuardados() {
     var fotos = document.querySelectorAll(
-      "#listaMis .skin-vistas, #listaPublicados .skin-vistas");
+      "#listaMis .skin-vistas, #listaPublicados .skin-vistas, #listaTopPopulares .skin-vistas");
     var conAlterna = Array.prototype.some.call(fotos, function (f) {
       return f.querySelector(".skin-vista.alterna");
     });
@@ -62963,7 +63024,7 @@ abrirMenuTrajes(null, null, true);
       if (document.hidden || !vistaApartado) return;
       vistaAlternaGuardados = !vistaAlternaGuardados;
       document.querySelectorAll(
-        "#listaMis .skin-vistas, #listaPublicados .skin-vistas")
+        "#listaMis .skin-vistas, #listaPublicados .skin-vistas, #listaTopPopulares .skin-vistas")
         .forEach(function (f) {
           f.classList.toggle("alterna", vistaAlternaGuardados);
         });
@@ -63407,7 +63468,27 @@ abrirMenuTrajes(null, null, true);
       ["paginacionMisArriba", "paginacionMisAbajo"],
       paginacion, "mis");
   }
+  // Top 10 Populares, aparte de la lista con filtros: los
+  // publicados con puntos, de más a menos (empate por
+  // añadidos recientes, como el orden Popularidad), con su
+  // cinta «POPULAR» y la pastilla ↗N. Sin conteo disponible
+  // o sin ningún punto todavía, la sección no se ve. Los
+  // filtros y la paginación de abajo no lo tocan.
+  function pintarTopPopulares() {
+    var seccion = $("topPopulares");
+    if (!seccion) return;
+    var top = popularidadLista
+      ? ordenarPopularidad(publicados.filter(function (f) {
+          return puntosPopularidad(f) > 0;
+        })).slice(0, 10)
+      : [];
+    seccion.hidden = !top.length;
+    $("listaTopPopulares").innerHTML = top.map(function (fila) {
+      return tarjetaHTML(fila, "publicados", true);
+    }).join("");
+  }
   function pintarPublicados() {
+    pintarTopPopulares();
     var texto = textoBusqueda("buscadorPublicados");
     var textoCreador = textoBusqueda("buscadorCreadorPublicados");
     var personajeId = $("filtroPersonajePublicados").value;
@@ -64456,6 +64537,9 @@ abrirMenuTrajes(null, null, true);
       if (respuesta.error) throw respuesta.error;
       respuesta.data.perfilOriginal = fila.perfil || null;
       misTunings.unshift(respuesta.data);
+      // El punto nuevo se refleja ya en la pastilla ↗N y en
+      // el Top 10, sin recargar la página.
+      await cargarPopularidad();
       pintarPublicados();
       pintarMis();
       // Sin caja fija: se limpia cualquier estado anterior de
@@ -64518,6 +64602,9 @@ abrirMenuTrajes(null, null, true);
         actualizarBotonesGuardar();
       }
       cerrarModalCuenta(false);
+      // El punto quitado se refleja ya en la pastilla ↗N y
+      // en el Top 10, sin recargar la página.
+      await cargarPopularidad();
       pintarMis();
       pintarPublicados();
       mostrarAvisoAccionLista(estadoId,
@@ -64756,6 +64843,11 @@ abrirMenuTrajes(null, null, true);
     accionLista(e, true);
   });
   $("listaPublicados").addEventListener("click", function (e) {
+    accionLista(e, false);
+  });
+  // Las tarjetas del Top 10 son publicados como las de la
+  // lista: mismo oyente (cargar copia, marcador, etiquetas).
+  $("listaTopPopulares").addEventListener("click", function (e) {
     accionLista(e, false);
   });
   // Buscadores, filtros, orden y pestañas siempre vuelven a
