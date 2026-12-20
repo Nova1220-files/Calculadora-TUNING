@@ -62323,12 +62323,11 @@ abrirMenuTrajes(null, null, true);
       "Te llevamos a Discord para autorizar la vinculación. " +
       "Tu armado actual se conserva al volver.");
     try {
+      // Sin redirectTo: Supabase vuelve a su Site URL, que es
+      // la URL pública de la calculadora.
       var respuesta = await cliente.auth.signInWithOAuth({
         provider: "discord",
-        options: {
-          redirectTo: window.location.origin,
-          scopes: "identify"
-        }
+        options: { scopes: "identify" }
       });
       if (respuesta.error) throw respuesta.error;
       // Con redirect, el navegador sale hacia Discord y esta
@@ -70714,11 +70713,8 @@ abrirMenuTrajes(null, null, true);
       // Al volver de Discord, reabrir este panel.
       sessionStorage.setItem("info-personajes-abrir-bonos", "1");
     } catch (e) { /* sin almacenamiento, el OAuth sigue */ }
+    // Sin redirectTo: Supabase vuelve a su Site URL pública.
     var opciones = { scopes: "identify" };
-    if (/^https?:$/.test(window.location.protocol)) {
-      opciones.redirectTo =
-        window.location.origin + window.location.pathname;
-    }
     try {
       var respuesta = await clienteCuenta.auth.signInWithOAuth({
         provider: "discord", options: opciones
