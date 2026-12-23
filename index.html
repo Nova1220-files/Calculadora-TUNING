@@ -1447,68 +1447,248 @@
   footer{max-width:1080px;margin:0 auto;padding:0 14px 30px;color:var(--suave);
     font-size:.78rem;line-height:1.6}
 
-  /* ---------- Pantalla previa: vincular Discord o invitado ---------- */
-  /* Pantalla separada a pantalla completa: se ve siempre al abrir
-     o recargar el enlace (el script junto a <body> pone la clase
-     antes de pintar la calculadora) y al volver con «Inicio» desde
-     la principal. Pasar como invitado no se guarda: ninguna visita
-     nueva se salta la previa. Vincular Discord usa OAuth real
-     con Supabase; con sesión, la previa ofrece entrar directo
-     con el perfil vinculado. */
+  /* ---------- Pantalla previa / inicio ---------- */
+  /* Inicio a pantalla completa, tipo menú del juego: fondo
+     oscuro cálido con diagonales tenues, logo de la comunidad
+     arriba y como marca de agua tras el título, franja y
+     acentos con los cinco colores de rol y paneles con
+     esquinas recortadas. Un solo botón principal de entrada:
+     «Entrar a la calculadora» con sesión vinculada, o
+     «Entrar como invitado» (con «Vincular Discord» debajo)
+     sin ella. Se ve siempre al abrir o recargar y al volver
+     con «Inicio»; pasar como invitado no se guarda. Vincular
+     usa OAuth real con Supabase. */
   .previa{display:none}
   html.con-previa main,html.con-previa footer,
   html.con-previa .barra-movil,html.con-previa .mas-efectos{display:none}
-  html.con-previa .previa{display:grid;place-items:center;
-    min-height:100dvh;padding:18px 14px
-    calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
-  .previa-tarjeta{width:100%;max-width:660px;background:var(--panel);
-    border:1.5px solid var(--borde);border-radius:18px;overflow:hidden}
-  .previa-roles{display:flex;height:9px}
+  html.con-previa .previa{display:block;position:relative;
+    isolation:isolate;overflow:hidden;min-height:100dvh;
+    background:
+      radial-gradient(720px 430px at 90% -6%,
+        rgba(232,174,20,.22),transparent 62%),
+      radial-gradient(640px 470px at -14% 108%,
+        rgba(47,127,196,.17),transparent 60%),
+      repeating-linear-gradient(115deg,
+        rgba(255,255,255,.028) 0 1px,transparent 1px 27px),
+      linear-gradient(160deg,#261d12 0%,#171410 48%,#110e0b 100%)}
+  /* Logo de la comunidad como marca de agua: el fondo negro de
+     la imagen se funde con el de la pantalla (screen) y solo
+     quedan las huellas blancas, muy tenues tras el título. */
+  .previa-marca-agua{position:absolute;z-index:-1;top:88px;
+    right:-130px;width:min(560px,94vw);aspect-ratio:1;
+    object-fit:cover;opacity:.13;mix-blend-mode:screen;
+    pointer-events:none}
+  .previa-roles{position:absolute;top:0;left:0;right:0;
+    height:7px;display:flex}
   .previa-roles i{flex:1}
-  .previa-roles .r-agr{background:var(--agresor)}
-  .previa-roles .r-tan{background:var(--tanque)}
-  .previa-roles .r-din{background:var(--dinamico)}
-  .previa-roles .r-tec{background:var(--tecnico)}
-  .previa-roles .r-pro{background:var(--protector)}
-  .previa-cuerpo{padding:34px 30px 30px;text-align:center}
-  .previa-cuerpo h1{margin:0;font-size:2rem;line-height:1.12;font-weight:900;
-    letter-spacing:.03em;text-transform:uppercase}
-  .previa-cuerpo h1:focus{outline:none}
-  .previa-juego{margin-top:6px;color:var(--acento);font-size:.92rem;
-    font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-  .previa-explicacion{max-width:520px;margin:16px auto 0;color:var(--suave);
-    font-size:1rem;font-weight:700;line-height:1.55}
-  .previa-explicacion b{color:var(--texto)}
-  .previa-opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    margin-top:26px;text-align:left}
-  button.previa-opcion{display:flex;align-items:center;gap:13px;min-height:88px;
-    min-width:0;padding:16px 18px;border-radius:14px;text-align:left}
-  button.previa-opcion .opcion-texto{flex:1;min-width:0}
-  button.previa-opcion .opcion-titulo{display:block;font-size:1.12rem;
+  .previa-roles .r-agr,.previa-roles-mini .r-agr{background:var(--agresor)}
+  .previa-roles .r-tan,.previa-roles-mini .r-tan{background:var(--tanque)}
+  .previa-roles .r-din,.previa-roles-mini .r-din{background:var(--dinamico)}
+  .previa-roles .r-tec,.previa-roles-mini .r-tec{background:var(--tecnico)}
+  .previa-roles .r-pro,.previa-roles-mini .r-pro{background:var(--protector)}
+  .previa-contenido{width:100%;max-width:720px;margin:0 auto;
+    min-height:100dvh;display:flex;flex-direction:column;gap:24px;
+    padding:36px 20px calc(24px +
+      max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+  .previa-marca{display:flex;align-items:center;gap:14px}
+  .previa-logo{flex:none;width:58px;height:58px;object-fit:cover;
+    display:block;background:#000;border:2px solid var(--acento);
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,
+      14px 100%,0 calc(100% - 14px))}
+  .previa-marca-texto{min-width:0;line-height:1.25}
+  .previa-marca-texto strong{display:block;font-size:1.02rem;
+    font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+  .previa-marca-texto span{color:var(--suave);font-weight:700;
+    font-size:.94rem}
+  .previa-tiras{display:flex;gap:7px;margin-left:auto;padding-right:4px}
+  .previa-tiras i{width:11px;height:27px;transform:skewX(-18deg)}
+  .previa-tiras .r-agr{background:var(--agresor)}
+  .previa-tiras .r-tan{background:var(--tanque)}
+  .previa-tiras .r-din{background:var(--dinamico)}
+  .previa-tiras .r-tec{background:var(--tecnico)}
+  .previa-tiras .r-pro{background:var(--protector)}
+  .previa-kicker{display:flex;align-items:center;gap:12px;margin:0;
+    color:var(--acento);font-size:.98rem;font-weight:900;
+    letter-spacing:.14em;text-transform:uppercase}
+  .previa-kicker i{flex:none;width:42px;height:9px;
+    background:var(--agresor);transform:skewX(-32deg)}
+  .previa-hero h1{margin:14px 0 0;font-size:clamp(2.55rem,11vw,4.4rem);
+    line-height:.99;font-weight:900;letter-spacing:.005em;
+    text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+  .previa-hero h1:focus{outline:none}
+  .previa-hero h1 span{color:var(--acento)}
+  .previa-explicacion{max-width:520px;margin:16px 0 0;color:#e3d7bf;
+    font-size:1.09rem;font-weight:600;line-height:1.5}
+  .previa-cifras{display:grid;grid-template-columns:repeat(3,1fr);
+    gap:11px;margin-top:26px}
+  .previa-cifra{background:rgba(34,29,21,.92);
+    border:1.5px solid var(--borde);padding:13px 15px 12px;
+    clip-path:polygon(0 0,100% 0,100% 100%,15px 100%,
+      0 calc(100% - 15px))}
+  .previa-cifra:nth-child(1){border-top:5px solid var(--agresor)}
+  .previa-cifra:nth-child(2){border-top:5px solid var(--dinamico)}
+  .previa-cifra:nth-child(3){border-top:5px solid var(--protector)}
+  .previa-cifra strong{display:block;font-size:1.95rem;line-height:1.05;
+    font-weight:900}
+  .previa-cifra span{display:block;margin-top:3px;color:var(--suave);
+    font-size:.78rem;font-weight:900;letter-spacing:.09em;
+    text-transform:uppercase}
+  .previa-panel{display:flex;flex-direction:column;gap:14px;
+    background:linear-gradient(165deg,#241d14,#1a1611);
+    border:1.5px solid rgba(242,194,48,.7);padding:20px;
+    clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,
+      24px 100%,0 calc(100% - 24px));
+    filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
+  /* Cuenta resumida en una fila: avatar real de Discord,
+     nombre, «Discord vinculado» y acceso a «Mis T.U.N.I.N.G.» */
+  .previa-cuenta{display:flex;align-items:center;gap:14px}
+  .previa-avatar{flex:none;width:62px;height:62px;border-radius:50%;
+    display:grid;place-items:center;overflow:hidden;
+    background:#5865f2;color:#fff;border:3px solid #f7f2e6;
+    font-size:1.55rem;font-weight:900}
+  .previa-avatar img{width:100%;height:100%;object-fit:cover;
+    display:block}
+  .previa-cuenta-texto{flex:1;min-width:0;line-height:1.3}
+  .previa-cuenta-nombre{display:block;font-size:1.28rem;
+    font-weight:900;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .previa-cuenta-estado{display:flex;align-items:center;gap:8px;
+    margin-top:3px;color:#8fe3a8;font-weight:800;font-size:.98rem}
+  .previa-cuenta-estado i{flex:none;width:11px;height:11px;
+    border-radius:50%;background:#3ecf6e}
+  button.previa-mis{flex:none;min-height:54px;padding:8px 15px;
+    background:var(--panel2);color:var(--texto);
+    border:1.5px solid var(--borde);border-radius:0;text-align:left;
+    font-size:.98rem;line-height:1.25;
+    clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,
+      13px 100%,0 calc(100% - 13px))}
+  button.previa-mis:hover{border-color:var(--acento);color:var(--acento)}
+  /* Botón principal único de entrada, amarillo en dos tonos */
+  button.previa-entrar{display:flex;align-items:center;gap:14px;
+    width:100%;min-height:86px;padding:16px 20px;border:0;
+    border-radius:0;text-align:left;color:#241a05;
+    background:linear-gradient(180deg,#ffd94d 0 54%,var(--acento) 54% 100%);
+    clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,
+      20px 100%,0 calc(100% - 20px))}
+  button.previa-entrar:hover{background:linear-gradient(180deg,
+    #ffe27a 0 54%,#ffd34d 54% 100%)}
+  .previa-entrar .opcion-texto,.previa-vincular .opcion-texto{
+    flex:1;min-width:0}
+  .previa-entrar .opcion-titulo{display:block;
+    font-size:clamp(1.02rem,4.6vw,1.24rem);font-weight:900;
+    letter-spacing:-.01em;
+    line-height:1.15;text-transform:uppercase}
+  .previa-entrar .opcion-detalle{display:block;margin-top:5px;
+    font-size:.96rem;font-weight:700;opacity:.82}
+  .previa-entrar .opcion-flecha{flex:none;width:36px;height:36px}
+  /* Variante invitado: «Vincular Discord» azul bajo el principal */
+  button.previa-vincular{display:flex;align-items:center;gap:13px;
+    width:100%;min-height:68px;padding:13px 18px;border:0;
+    border-radius:0;text-align:left;background:#5865f2;color:#fff;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,
+      16px 100%,0 calc(100% - 16px))}
+  button.previa-vincular:hover{background:#4752c4}
+  .previa-vincular .opcion-icono{flex:none;width:31px;height:31px}
+  .previa-vincular .opcion-titulo{display:block;font-size:1.12rem;
     font-weight:900;line-height:1.2}
-  button.previa-opcion .opcion-detalle{display:block;margin-top:4px;
-    font-size:.88rem;font-weight:700;line-height:1.4;opacity:.88}
-  button.previa-opcion .opcion-icono{flex:none;width:34px;height:34px}
-  button.btn-vincular-discord{background:#5865f2;color:#fff;
-    border-color:rgba(0,0,0,.45)}
-  button.btn-vincular-discord:hover{background:#4752c4}
-  .previa-estado{margin-top:16px;background:#2a2113;
-    border:1.5px solid var(--acento);border-radius:14px;
-    padding:16px 18px;text-align:left}
-  .previa-estado h2{margin:0;font-size:1.05rem;font-weight:900;
+  .previa-vincular .opcion-detalle{display:block;margin-top:3px;
+    font-size:.9rem;font-weight:700;opacity:.88}
+  .previa-nota-vincular{margin:0;color:var(--suave);font-size:.93rem;
+    font-weight:600;line-height:1.5}
+  /* Avisos de vinculación (abriendo Discord, error): solo
+     aparecen cuando hay algo que decir, sin botón de entrada
+     repetido en la vista normal. */
+  .previa-estado{background:#2a2113;border:1.5px solid var(--acento);
+    padding:15px 17px;
+    clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,
+      15px 100%,0 calc(100% - 15px))}
+  .previa-estado h2{margin:0;font-size:1.02rem;font-weight:900;
     letter-spacing:.04em;text-transform:uppercase;color:var(--acento)}
-  .previa-estado p{margin:7px 0 14px;color:#e8dfca;font-size:.95rem;
+  .previa-estado p{margin:7px 0 13px;color:#e8dfca;font-size:.95rem;
     font-weight:700;line-height:1.5}
-  .previa-estado button{min-height:50px}
+  .previa-estado button{min-height:48px}
+  .previa-accesos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button.previa-acceso{display:flex;align-items:center;gap:10px;
+    min-width:0;min-height:76px;padding:14px 15px;border-radius:0;
+    background:var(--panel2);color:var(--texto);
+    border:1.5px solid var(--borde);text-align:left;
+    clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,
+      15px 100%,0 calc(100% - 15px))}
+  button.previa-acceso:hover{border-color:var(--acento)}
+  button.previa-acceso .acceso-texto{flex:1;min-width:0;line-height:1.3}
+  button.previa-acceso strong{display:block;font-size:1.04rem;
+    font-weight:900}
+  button.previa-acceso small{display:block;margin-top:3px;
+    color:var(--suave);font-size:.88rem;font-weight:700}
+  button.previa-acceso .acceso-flecha{flex:none;width:23px;height:23px;
+    color:var(--acento)}
+  .previa-roles-mini{display:flex;gap:9px;margin-top:2px}
+  .previa-roles-mini i{flex:1;height:5px}
+  /* Abajo, separados del panel: reportar y comunidad */
+  html.con-previa .previa-comunidad{margin-top:auto;padding-top:0;
+    border-top:0;flex-wrap:nowrap;gap:12px}
+  html.con-previa .previa-comunidad .btn-comunidad{min-height:58px;
+    border-radius:0;padding:10px 14px;
+    clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,
+      15px 100%,0 calc(100% - 15px))}
+  html.con-previa .previa-comunidad .btn-reportar-error{
+    flex:0 1 37%;background:rgba(34,29,21,.95)}
+  html.con-previa .previa-comunidad .btn-unirse-discord{flex:1 1 auto;
+    background:#5865f2;color:#fff;border-color:rgba(0,0,0,.45)}
+  html.con-previa .previa-comunidad .btn-unirse-discord:hover{
+    background:#4752c4}
+  /* El recorte de esquinas cortaría el contorno de foco:
+     en la previa el foco se marca por dentro. */
+  html.con-previa .previa button:focus-visible,
+  html.con-previa .previa a.btn-comunidad:focus-visible{
+    outline:none;box-shadow:inset 0 0 0 3px #fff}
   @media(max-width:600px){
-    html.con-previa .previa{padding:12px 8px
-      calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
-    .previa-cuerpo{padding:26px 16px 20px}
-    .previa-cuerpo h1{font-size:1.55rem}
-    .previa-explicacion{font-size:.95rem}
-    .previa-opciones{grid-template-columns:1fr;margin-top:22px}
-    button.previa-opcion{min-height:78px;padding:14px 16px}
-    .previa-estado button{width:100%}
+    /* Compacto para que en móvil se vea la pantalla completa,
+       con «Reportar error» y «Comunidad de Discord» abajo sin
+       desplazar. */
+    .previa-contenido{gap:15px;padding:24px 16px calc(16px +
+      max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .previa-marca-agua{top:56px;right:-150px}
+    .previa-logo{width:47px;height:47px}
+    .previa-tiras i{width:9px;height:23px}
+    .previa-hero h1{margin-top:10px;font-size:2.32rem}
+    .previa-explicacion{margin-top:11px;font-size:.99rem;
+      line-height:1.42}
+    .previa-cifras{gap:9px;margin-top:16px}
+    .previa-cifra{padding:9px 12px 9px}
+    .previa-cifra strong{font-size:1.38rem}
+    .previa-cifra span{font-size:.7rem}
+    .previa-panel{padding:14px;gap:10px}
+    .previa-avatar{width:54px;height:54px}
+    .previa-cuenta-nombre{font-size:1.14rem}
+    button.previa-mis{padding:8px 12px;font-size:.92rem}
+    button.previa-entrar{min-height:72px;padding:12px 16px}
+    button.previa-vincular{min-height:60px;padding:10px 16px}
+    .previa-vincular .opcion-titulo{font-size:1.05rem}
+    .previa-vincular .opcion-detalle{font-size:.84rem}
+    .previa-nota-vincular{font-size:.88rem;line-height:1.42}
+    button.previa-acceso{min-height:66px;padding:10px 11px;gap:7px}
+    button.previa-acceso strong{font-size:.91rem;white-space:nowrap}
+    button.previa-acceso small{font-size:.77rem;white-space:nowrap}
+    button.previa-acceso .acceso-flecha{width:19px;height:19px}
+    html.con-previa .previa-comunidad{gap:10px}
+    html.con-previa .previa-comunidad .btn-comunidad{
+      padding:10px 9px;font-size:.9rem}
+    html.con-previa .previa-comunidad .btn-reportar-error{
+      flex-basis:35%}
+  }
+  @media(min-width:900px){
+    .previa-marca-agua{top:60px;right:34%;width:660px}
+    .previa-contenido{max-width:1040px;display:grid;
+      grid-template-columns:1.04fr .96fr;
+      grid-template-areas:"marca marca" "hero panel"
+        "comunidad comunidad";
+      align-content:center;gap:30px 40px;padding:44px 28px calc(30px +
+        max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .previa-marca{grid-area:marca}
+    .previa-hero{grid-area:hero;align-self:center}
+    .previa-panel{grid-area:panel;align-self:center}
+    .previa-comunidad{grid-area:comunidad}
   }
 
   /* ---------- Parte superior de la principal ---------- */
@@ -4117,52 +4297,104 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
 </script>
 
 <section class="previa" id="previa" aria-labelledby="tituloPrevia">
-  <div class="previa-tarjeta">
-    <div class="previa-roles" aria-hidden="true">
-      <i class="r-agr"></i><i class="r-tan"></i><i class="r-din"></i><i class="r-tec"></i><i class="r-pro"></i>
+  <img class="previa-marca-agua" src="assets/icono-comunidad.jpg"
+    alt="" aria-hidden="true">
+  <div class="previa-roles" aria-hidden="true">
+    <i class="r-agr"></i><i class="r-tan"></i><i class="r-din"></i><i class="r-tec"></i><i class="r-pro"></i>
+  </div>
+  <div class="previa-contenido">
+    <div class="previa-marca">
+      <img class="previa-logo" src="assets/icono-comunidad.jpg"
+        alt="Logo de la comunidad de Discord">
+      <div class="previa-marca-texto">
+        <strong>Ultra Rumble</strong>
+        <span>Herramienta de fans</span>
+      </div>
+      <div class="previa-tiras" aria-hidden="true">
+        <i class="r-agr"></i><i class="r-tan"></i><i class="r-din"></i><i class="r-tec"></i><i class="r-pro"></i>
+      </div>
     </div>
-    <div class="previa-cuerpo">
-      <h1 id="tituloPrevia" tabindex="-1">Calculadora de T.U.N.I.N.G.</h1>
-      <div class="previa-juego">My Hero Ultra Rumble</div>
-      <p class="previa-explicacion">Arma tus T.U.N.I.N.G. sin cuenta. Si vinculas
-        <b>Discord</b>, podrás <b>guardarlos</b> y verlos o editarlos
-        desde otros dispositivos.</p>
-      <div class="previa-opciones">
-        <button id="btnVincularPrevia" type="button"
-          class="previa-opcion btn-vincular-discord"
-          aria-expanded="false" aria-controls="estadoVinculacion">
-          <svg class="opcion-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          <span class="opcion-texto">
-            <span class="opcion-titulo">Vincular Discord</span>
-            <span class="opcion-detalle">Guarda tus T.U.N.I.N.G. en tu cuenta</span>
-          </span>
-        </button>
-        <button id="btnPasarCalculadora" type="button" class="previa-opcion">
-          <svg class="opcion-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-          <span class="opcion-texto">
-            <span class="opcion-titulo">Pasar a la calculadora</span>
-            <span class="opcion-detalle">Como invitado, sin cuenta</span>
-          </span>
+    <div class="previa-hero">
+      <p class="previa-kicker" aria-hidden="true"><i></i>Arma tu build</p>
+      <h1 id="tituloPrevia" tabindex="-1">Calculadora<br>de <span>T.U.N.I.N.G.</span></h1>
+      <p class="previa-explicacion">Elige un traje, coloca tus memorias
+        y mira al instante cuánto suben tus estadísticas.</p>
+      <div class="previa-cifras">
+        <div class="previa-cifra"><strong>42</strong><span>Personajes</span></div>
+        <div class="previa-cifra"><strong>68</strong><span>Sets</span></div>
+        <div class="previa-cifra"><strong>1.790</strong><span>Trajes</span></div>
+      </div>
+    </div>
+    <div class="previa-panel">
+      <div class="previa-cuenta" id="previaCuenta" hidden>
+        <span class="previa-avatar" aria-hidden="true">
+          <img id="previaAvatarImg" alt="" referrerpolicy="no-referrer" hidden>
+          <span id="previaAvatarInicial">N</span>
+        </span>
+        <span class="previa-cuenta-texto">
+          <span class="previa-cuenta-nombre" id="previaNombreCuenta">Hola</span>
+          <span class="previa-cuenta-estado"><i aria-hidden="true"></i>Discord vinculado</span>
+        </span>
+        <button id="btnPreviaMis" type="button" class="previa-mis">
+          Mis<br>T.U.N.I.N.G.
         </button>
       </div>
+      <button id="btnPasarCalculadora" type="button" class="previa-entrar">
+        <span class="opcion-texto">
+          <span class="opcion-titulo">Entrar como invitado</span>
+          <span class="opcion-detalle">Sin cuenta, directo a armar</span>
+        </span>
+        <svg class="opcion-flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 8 8-8 8"/></svg>
+      </button>
+      <button id="btnVincularPrevia" type="button"
+        class="previa-vincular btn-vincular-discord"
+        aria-expanded="false" aria-controls="estadoVinculacion">
+        <svg class="opcion-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        <span class="opcion-texto">
+          <span class="opcion-titulo">Vincular Discord</span>
+          <span class="opcion-detalle">Guarda tus T.U.N.I.N.G. en tu cuenta</span>
+        </span>
+      </button>
+      <p class="previa-nota-vincular" id="previaNotaVincular">Vincular
+        Discord solo sirve para guardar, publicar y ver tus
+        T.U.N.I.N.G. en otros dispositivos.</p>
       <div class="previa-estado" id="estadoVinculacion" hidden>
         <h2 id="tituloEstadoVinculacion">Vinculación</h2>
         <p id="textoEstadoVinculacion"></p>
         <button id="btnSeguirInvitado" type="button">Seguir como invitado</button>
       </div>
-      <div class="acciones-comunidad previa-comunidad"
-        aria-label="Comunidad y ayuda">
-        <button type="button" class="btn-comunidad btn-reportar-error"
-          data-accion-comunidad="reportar" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
-          Reportar error
+      <div class="previa-accesos">
+        <button id="btnPreviaPublicados" type="button" class="previa-acceso">
+          <span class="acceso-texto">
+            <strong>Ver publicados</strong>
+            <small>Builds comunidad</small>
+          </span>
+          <svg class="acceso-flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 8 8-8 8"/></svg>
         </button>
-        <a class="btn-comunidad btn-unirse-discord"
-          href="https://discord.gg/6H2dkqFhjx" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          Unirse a la comunidad de Discord
-        </a>
+        <button id="btnPreviaInfo" type="button" class="previa-acceso">
+          <span class="acceso-texto">
+            <strong>Información</strong>
+            <small>Daño y recarga</small>
+          </span>
+          <svg class="acceso-flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 8 8-8 8"/></svg>
+        </button>
       </div>
+      <div class="previa-roles-mini" aria-hidden="true">
+        <i class="r-agr"></i><i class="r-tan"></i><i class="r-din"></i><i class="r-tec"></i><i class="r-pro"></i>
+      </div>
+    </div>
+    <div class="acciones-comunidad previa-comunidad"
+      aria-label="Comunidad y ayuda">
+      <button type="button" class="btn-comunidad btn-reportar-error"
+        data-accion-comunidad="reportar" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
+        Reportar error
+      </button>
+      <a class="btn-comunidad btn-unirse-discord"
+        href="https://discord.gg/6H2dkqFhjx" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        Comunidad de Discord
+      </a>
     </div>
   </div>
 </section>
@@ -61013,6 +61245,20 @@ abrirMenuTrajes(null, null, true);
     .addEventListener("click", pasarACalculadora);
   document.getElementById("btnSeguirInvitado")
     .addEventListener("click", pasarACalculadora);
+  // Accesos rápidos del inicio: entran a la principal y abren
+  // el mismo apartado que su botón de arriba («Mis T.U.N.I.N.G.»
+  // solo se ve con sesión vinculada, «Ver publicados» e
+  // «Información» también como invitado).
+  [["btnPreviaMis", "btnMisTunings"],
+   ["btnPreviaPublicados", "btnVerPublicados"],
+   ["btnPreviaInfo", "btnApartadoInfo"]].forEach(function (par) {
+    var boton = document.getElementById(par[0]);
+    if (!boton) return;
+    boton.addEventListener("click", function () {
+      pasarACalculadora();
+      document.getElementById(par[1]).click();
+    });
+  });
   document.getElementById("btnVolverPrevia")
     .addEventListener("click", function () {
       document.getElementById("estadoVinculacion").hidden = true;
@@ -62060,30 +62306,50 @@ abrirMenuTrajes(null, null, true);
   // ---------- Estado de sesión en previa y principal ----------
   function actualizarPrevia() {
     var btnVincular = $("btnVincularPrevia");
-    var titulo = btnVincular.querySelector(".opcion-titulo");
-    var detalle = btnVincular.querySelector(".opcion-detalle");
-    var detallePasar = $("btnPasarCalculadora")
-      .querySelector(".opcion-detalle");
-    var estado = $("estadoVinculacion");
+    var btnEntrar = $("btnPasarCalculadora");
+    var tituloEntrar = btnEntrar.querySelector(".opcion-titulo");
+    var detalleEntrar = btnEntrar.querySelector(".opcion-detalle");
     if (usuario) {
-      titulo.textContent = "Entrar como " + nombreUsuario();
-      detalle.textContent = "Sesión de Discord vinculada";
-      detallePasar.textContent = "Con tu sesión vinculada";
-      $("tituloEstadoVinculacion").textContent = "Discord vinculado";
-      $("textoEstadoVinculacion").textContent =
-        "Hola, " + nombreUsuario() + ". Tus armados guardados " +
-        "están en «Mis T.U.N.I.N.G.» y puedes guardar el actual " +
-        "desde los totales.";
-      $("btnSeguirInvitado").textContent = "Entrar a la calculadora";
-      estado.hidden = false;
-      btnVincular.setAttribute("aria-expanded", "true");
+      var nombre = nombreUsuario();
+      tituloEntrar.textContent = "Entrar a la calculadora";
+      detalleEntrar.textContent = "Con tu sesión vinculada";
+      btnVincular.hidden = true;
+      $("previaNotaVincular").hidden = true;
+      $("estadoVinculacion").hidden = true;
+      btnVincular.setAttribute("aria-expanded", "false");
+      $("previaNombreCuenta").textContent = "Hola, " + nombre;
+      var img = $("previaAvatarImg");
+      var inicial = $("previaAvatarInicial");
+      inicial.textContent =
+        (nombre.charAt(0) || "N").toUpperCase();
+      var url = avatarUsuario();
+      if (url) {
+        img.onerror = function () {
+          img.hidden = true;
+          inicial.hidden = false;
+        };
+        img.src = url;
+        img.hidden = false;
+        inicial.hidden = true;
+      } else {
+        img.removeAttribute("src");
+        img.hidden = true;
+        inicial.hidden = false;
+      }
+      $("previaCuenta").hidden = false;
     } else {
-      titulo.textContent = "Vincular Discord";
-      detalle.textContent = "Guarda tus T.U.N.I.N.G. en tu cuenta";
-      detallePasar.textContent = "Como invitado, sin cuenta";
+      tituloEntrar.textContent = "Entrar como invitado";
+      detalleEntrar.textContent = "Sin cuenta, directo a armar";
+      btnVincular.hidden = false;
+      $("previaNotaVincular").hidden = false;
+      $("previaCuenta").hidden = true;
+      btnVincular.querySelector(".opcion-titulo").textContent =
+        "Vincular Discord";
+      btnVincular.querySelector(".opcion-detalle").textContent =
+        "Guarda tus T.U.N.I.N.G. en tu cuenta";
       $("btnSeguirInvitado").textContent = "Seguir como invitado";
       btnVincular.setAttribute("aria-expanded",
-        String(!estado.hidden));
+        String(!$("estadoVinculacion").hidden));
     }
   }
   function mostrarEstadoPrevia(titulo, texto) {
@@ -65832,7 +66098,7 @@ abrirMenuTrajes(null, null, true);
     "kirishima": {"grupo":"kirishima","etiqueta":"Kirishima","nombreFicha":"Eijiro Kirishima","rol":"Tanque","nombreSet":"Kirishima Tanque","estiloNombre":"Original","estilo":"Kirishima Tanque · Original","retrato":"assets/info-personajes/retratos/kirishima.webp","retratoAlt":"Retrato de Eijiro Kirishima en su estilo Original","pv":400,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Espada de furia","descripcion":"Carga hacia delante mientras encadena varios cortes y acaba con un último tajo.","fotos":[{"src":"assets/info-personajes/dones/kirishima-alfa.webp","modalidad":"Don α","pie":"Espada de furia","nota":"imagen sin fondo del juego","alt":"Kirishima usando Espada de furia, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","nota":"8 cortes en Nv. 1–3, 10 en Nv. 4–8 y 14 en Nv. 9 · se puede cancelar y aplicar solo el tajo final","downPower":1,"fijo":11},{"nombre":"Golpe de cierre","downPower":null,"downPorNivel":[120,120,120,150,150,150,150,150,150],"valores":[54,56,58,60,62,64,66,68,70]}],"municion":[2,2,2,3,3,3,3,3,3],"recarga":[6,6,6,6,6,6,6,6,6],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[6,6,6,8,8,8,8,8,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Rango de la carga ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango de la carga ↑"],"totales":[{"nombre":"Total · Ataque completo","nombreCorto":"Total Ataque completo","maximo":false,"margen":true,"nota":"Margen: mínimo solo el cierre, máximo con todos los cortes (8 en Nv. 1–3, 10 en 4–8, 14 en 9); se puede cancelar","partes":[{"golpe":"Golpe","vecesMin":0,"vecesMaxPorNivel":[8,8,8,10,10,10,10,10,14],"margen":true},{"golpe":"Golpe de cierre"}]}]},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Contraataque rojo","descripcion":"Corre hacia delante embistiendo con todas sus fuerzas.","fotos":[{"src":"assets/info-personajes/dones/kirishima-beta.webp","modalidad":"Don β","pie":"Contraataque rojo","nota":"imagen sin fondo del juego","alt":"Kirishima usando Contraataque rojo, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","downPower":null,"downPorNivel":[250,250,250,200,200,200,200,200,150],"valores":[100,105,110,120,124,128,132,136,140]}],"municion":[3,3,3,3,3,3,3,3,3],"recarga":[8,8,8,7,7,7,7,7,6],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[8,8,8,7,7,7,7,7,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑, Rango de la carga ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑, Rango de la carga ↑"]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Explosión roja","descripcion":"Ataque con el que da un puñetazo contra el suelo y genera una onda expansiva. Mientras está en el aire, saltará y caerá en picado.","fotos":[{"src":"assets/info-personajes/dones/kirishima-gamma.webp","modalidad":"Don γ","pie":"Explosión roja","nota":"imagen sin fondo del juego","alt":"Kirishima usando Explosión roja, imagen sin fondo del juego"}],"golpes":[{"nombre":"Área de impacto · onda expansiva","downPower":null,"downPorNivel":[250,250,250,200,200,200,200,200,150],"valores":[135,140,145,155,160,170,180,190,200]}],"municion":[1,1,1,1,1,1,1,1,1],"recarga":[8,8,8,7,7,7,7,7,6],"retraso":[0,0,0,0,0,0,0,0,0],"penalizacion":[8,8,8,7,7,7,7,7,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑"]}],"melee":[{"nombre":"Melee terrestre 1","dano":25,"downPower":100},{"nombre":"Melee terrestre 2","dano":25,"downPower":100},{"nombre":"Melee terrestre 3","dano":90,"downPower":500},{"nombre":"Melee aéreo","dano":70,"downPower":250,"nota":"Primer uso"}],"especial":{"titulo":"Endurecimiento","descripcion":"Endurecimiento: Aumenta su defensa durante un período de tiempo determinado y no recula al recibir ataques. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/kirishima-1.webp","modalidad":"Acción especial","pie":"Endurecimiento","nota":"imagen sin fondo del juego","alt":"Kirishima usando su acción especial Endurecimiento, imagen sin fondo del juego"}],"recarga":0.2,"medidor":200,"consumo":10,"reposicion":1,"gradual":true,"penalizacion":39,"dano":null,"downPower":null},"fuente":"https://es.ultrarumble.com/character/8","colorSet":"#e8ae14","sobreSet":"#241a02","iconoRol":"assets/info-personajes/rol-tanque.webp","bando":"Héroe"},
     "kirishima-red": {"grupo":"kirishima","etiqueta":"Kirishima","nombreFicha":"Eijiro Kirishima","rol":"Agresor","nombreSet":"Kirishima Agresor","estiloNombre":"Red Drive","estilo":"Kirishima Agresor · Red Drive","retrato":"assets/info-personajes/retratos/kirishima-red.webp","retratoAlt":"Retrato de Eijiro Kirishima en su estilo Red Drive","pv":300,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Red Drive","descripcion":"Ataque giratorio con el que se lanza hacia delante y golpea con un corte. Podrás saltar y correr por la pared mientras estás cargando el ataque y, si mantienes pulsado el botón, podrás seguir cargándolo.","fotos":[{"src":"assets/info-personajes/dones/kirishima-red-alfa.webp","modalidad":"Don α","pie":"Red Drive","nota":"imagen sin fondo del juego","alt":"Kirishima usando Red Drive, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","nota":"golpes repetidos mientras dura el efecto","downPower":50,"valores":[38,40,42,46,48,50,52,54,57]},{"nombre":"Último golpe","downPower":200,"valores":[38,40,42,46,48,50,52,54,57]}],"municion":[100,100,100,150,150,150,150,150,200],"recarga":[0.2,0.2,0.2,0.19,0.19,0.19,0.19,0.19,0.18],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[6,6,6,6,6,6,6,6,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Rango de movimiento ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Rango de movimiento ↑"],"municionSufijo":"medidor"},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Red Spirit","descripcion":"Saca un escudo que bloquea proyectiles y ataques enemigos, golpea con el brazo para lanzar una onda de choque. Mantén pulsado para cargar: la onda de choque aumentará su alcance y causará más daño. También puedes esprintar mientras el escudo está activo.","fotos":[{"src":"assets/info-personajes/dones/kirishima-red-beta.webp","modalidad":"Don β","pie":"Red Spirit","nota":"imagen sin fondo del juego","alt":"Kirishima usando Red Spirit, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","nota":"sin daño","downPower":500,"fijo":0,"sinDano":true},{"nombre":"Proyectil normal","downPower":250,"valores":[88,92,96,100,104,108,112,116,120]},{"nombre":"Proyectil cargado","downPower":500,"valores":[120,124,128,132,136,140,144,148,152]}],"municion":[140,140,140,170,170,170,170,170,200],"recarga":[10,10,10,9,9,9,9,9,8],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[8,8,8,7.5,7.5,7.5,7.5,7.5,7],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Tiempo de activación ↑, Rango de disparo ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Tiempo de activación ↑, Rango de disparo ↑"],"municionSufijo":"medidor"},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Red Strike","descripcion":"Lanza rocas enormes hacia su objetivo. Estas rebotarán contra las paredes y el suelo y se romperán después de un período de tiempo determinado.","fotos":[{"src":"assets/info-personajes/dones/kirishima-red-gamma.webp","modalidad":"Don γ","pie":"Red Strike","nota":"imagen sin fondo del juego","alt":"Kirishima usando Red Strike, imagen sin fondo del juego"}],"golpes":[{"nombre":"Proyectil","downPower":250,"valores":[78,80,82,87,89,91,93,95,100]}],"municion":[3,3,3,4,4,4,5,5,5],"recarga":[4,4,4,4,4,4,4,4,4],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑","Daño ↑","Daño ↑, Tamaño ↑"]}],"melee":[{"nombre":"Melee terrestre 1","dano":25,"downPower":100},{"nombre":"Melee terrestre 2","dano":25,"downPower":100},{"nombre":"Melee terrestre 3","dano":90,"downPower":500},{"nombre":"Melee aéreo","dano":70,"downPower":250,"nota":"Primer uso"}],"especial":{"titulo":"Endurecimiento","descripcion":"Endurecimiento: Aumenta su defensa durante un período de tiempo determinado y no recula al recibir ataques. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/kirishima-1.webp","modalidad":"Acción especial","pie":"Endurecimiento","nota":"imagen sin fondo del juego","alt":"Kirishima usando su acción especial Endurecimiento, imagen sin fondo del juego"}],"recarga":0.2,"medidor":200,"consumo":10,"reposicion":1,"gradual":true,"penalizacion":39,"dano":null,"downPower":null},"fuente":"https://es.ultrarumble.com/character/8?variant=1","colorSet":"#c93b32","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-agresor.webp","bando":"Héroe"},
     "momo": {"grupo":"momo","etiqueta":"Momo","nombreFicha":"Momo Yaoyorozu","rol":"Protector","nombreSet":"Momo Protector","estiloNombre":"Original","estilo":"Momo Protector · Original","retrato":"assets/info-personajes/retratos/momo.webp","retratoAlt":"Retrato de Momo Yaoyorozu en su estilo Original","pv":350,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Creación - Lid acalorada","descripcion":"Crea un arma contundente y ataca haciéndola girar para lanzar ondas de choque. Mantén pulsado el botón para atacar continuamente.","fotos":[{"src":"assets/info-personajes/dones/momo-alfa.webp","modalidad":"Don α","pie":"Creación - Lid acalorada","nota":"imagen sin fondo del juego","alt":"Momo usando Creación - Lid acalorada, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","downPower":175,"valores":[44,46,48,50,52,54,56,58,60]}],"municion":[6,6,6,7,7,7,7,7,8],"recarga":[1,1,1,1,1,1,1,1,1],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[5,5,5,5,5,5,5,5,5],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑"]},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Creación - Muro invulnerable","descripcion":"Crea un escudo y lo coloca en un punto determinado. Mantén pulsado el botón para sujetarlo con firmeza y embestir con él. El escudo desaparecerá tras recibir una cantidad determinada de daño o tras un período de tiempo determinado.","fotos":[{"src":"assets/info-personajes/dones/momo-beta.webp","modalidad":"Don β","pie":"Creación - Muro invulnerable","nota":"imagen sin fondo del juego","alt":"Momo usando Creación - Muro invulnerable, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","nota":"de 10 a 999 golpes según el nivel","downPower":500,"valores":[110,115,120,125,130,135,140,145,150]}],"municion":[2,2,2,2,2,2,2,2,2],"recarga":[12,12,12,10,10,10,10,10,8],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[12,12,12,10,10,10,10,10,8],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Rango de la carga ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑, Rango de la carga ↑"]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Creación - Tempestad de balas","descripcion":"Crea un cañón y lo coloca en el suelo para disparar. Los proyectiles impactarán como un fuego artificial.","fotos":[{"src":"assets/info-personajes/dones/momo-gamma.webp","modalidad":"Don γ","pie":"Creación - Tempestad de balas","nota":"imagen sin fondo del juego","alt":"Momo usando Creación - Tempestad de balas, imagen sin fondo del juego"}],"golpes":[{"nombre":"Proyectil","downPower":250,"valores":[80,85,90,95,98,101,104,107,110]},{"nombre":"Proyectil pequeño","nota":"hasta 6 proyectiles · a un mismo enemigo le dan 5 tras el proyectil grande antes de caer con inmunidad","downPower":50,"valores":[20,24,28,32,36,40,44,48,50]}],"municion":[2,2,2,2,2,2,2,2,3],"recarga":[7,7,7,7,7,7,7,7,7],"retraso":[0,0,0,0,0,0,0,0,0],"penalizacion":[13,13,13,11,11,11,11,11,15],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑"]}],"melee":[{"nombre":"Melee terrestre 1","dano":25,"downPower":100},{"nombre":"Melee terrestre 2","dano":25,"downPower":100},{"nombre":"Melee terrestre 3","dano":70,"downPower":500},{"nombre":"Melee aéreo","dano":60,"downPower":250,"nota":"Primer uso"}],"especial":{"titulo":"Bolsa de la Suerte de Yaoyorozu","descripcion":"Bolsa de la Suerte de Yaoyorozu: Crea la Bolsa de la Suerte de Yaoyorozu, con la que se pueden obtener objetos. Cuando un aliado quede noqueado, uno de los objetos que se pueden crear será una tarjeta de resurrección. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/momo-1.webp","modalidad":"Acción especial","pie":"Bolsa de la Suerte de Yaoyorozu","nota":"imagen sin fondo del juego","alt":"Momo usando su acción especial Bolsa de la Suerte de Yaoyorozu, imagen sin fondo del juego"}],"recarga":180,"cargas":1,"penalizacion":180,"dano":null,"downPower":null},"fuente":"https://es.ultrarumble.com/character/10","colorSet":"#379e5c","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-protector.webp","bando":"Héroe"},
-    "momo-cannon": {"grupo":"momo","etiqueta":"Momo","nombreFicha":"Momo Yaoyorozu","rol":"Agresor","nombreSet":"Momo Agresor","estiloNombre":"Cañón electromagnético","estilo":"Momo Agresor · Cañón electromagnético","retrato":"assets/info-personajes/retratos/momo-cannon.webp","retratoAlt":"Retrato de Momo Yaoyorozu en su estilo Cañón electromagnético","pv":300,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Cañón ametrallador estilo Yaoyorozu","descripcion":"Dispara con el arma creada en la dirección a la que apuntas. Mientras mantienes pulsado, ataca de forma continua. Si sigues disparando sin parar, lanzarás misiles que persiguen al enemigo.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-alfa.webp","modalidad":"Don α","pie":"Cañón ametrallador estilo Yaoyorozu","nota":"imagen sin fondo del juego","alt":"Momo usando Cañón ametrallador estilo Yaoyorozu, imagen sin fondo del juego"}],"golpes":[{"nombre":"Ametralladora","nota":"proyectiles repetidos mientras dura el efecto","downPower":10,"valores":[1,1,1,2,2,2,2,2,3]},{"nombre":"Misil","downPower":200,"valores":[39,40,41,42,43,44,45,46,47]}],"municion":[60,60,60,70,70,70,70,70,80],"recarga":[0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[6,6,6,6,6,6,6,6,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑"],"municionSufijo":"medidor"},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Espada del destello elegante","descripcion":"Crea una naginata y se lanza en la dirección a la que apuntas. Corta hacia arriba al enemigo alcanzado.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-beta.webp","modalidad":"Normal","pie":"Espada del destello elegante","nota":"imagen sin fondo del juego","alt":"Momo usando Espada del destello elegante, imagen sin fondo del juego"},{"src":"assets/info-personajes/dones/momo-cannon-beta-2.webp","modalidad":"Mantener pulsado","pie":"Espada y escudo: doble vals circular","nota":"imagen sin fondo del juego","alt":"Momo usando Espada y escudo: doble vals circular, imagen sin fondo del juego"}],"golpes":[{"nombre":"Embestida","nota":"cargarla no aumenta el daño","downPower":20,"valores":[20,21,22,23,24,25,26,27,28]},{"nombre":"Corte ascendente","downPower":300,"valores":[49,50,51,52,53,54,55,56,57]},{"nombre":"Corte giratorio 1","downPower":null,"valores":[39,40,41,42,43,44,45,46,47]},{"nombre":"Corte giratorio 2","downPower":300,"valores":[49,50,51,52,53,54,55,56,57]}],"municion":[2,2,2,3,3,3,3,3,3],"recarga":[7,7,7,7,7,7,7,7,6],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[10,10,10,12,12,12,12,12,10],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Rango ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑"],"totales":[{"nombre":"Total · Embestida y corte","nombreCorto":"Total Embestida y corte","maximo":false,"nota":"Suma si todas las partes conectan al mismo enemigo","partes":[{"golpe":"Embestida"},{"golpe":"Corte ascendente"}]},{"nombre":"Total · Doble vals circular","nombreCorto":"Total Doble vals circular","maximo":false,"nota":"Suma si todas las partes conectan al mismo enemigo","partes":[{"golpe":"Corte giratorio 1"},{"golpe":"Corte giratorio 2"}]}]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Cañón electromagnético","descripcion":"Coloca un cañón electromagnético y dispara en la dirección a la que apuntas una bala que atraviesa muros. Mientras está activo, puedes volver a pulsar el botón para disparar durante otras acciones, y mantener pulsado para volver a colocarlo en el sitio. Si tu ataque golpea a un enemigo, el cañón lo tendrá como objetivo durante un tiempo determinado. El cañón se electrifica con los ataques de un aliado Denki Kaminari, y paraliza a los enemigos alcanzados por sus balas. Si un aliado Denki Kaminari (Chispa) usa su don especial β, el rayo caerá sobre el cañón colocado.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-gamma.webp","modalidad":"Don γ","pie":"Cañón electromagnético","nota":"imagen sin fondo del juego","alt":"Momo usando Cañón electromagnético, imagen sin fondo del juego"}],"golpes":[{"nombre":"Disparo","nota":"parálisis con el cañón electrificado, sin daño extra","downPower":300,"valores":[80,81,83,85,87,89,91,93,95]}],"municion":[100,100,100,100,100,100,100,100,100],"recarga":[7,7,7,6,6,6,6,6,5],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[9,9,9,8,8,8,8,8,7],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tiempo de activación ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tiempo de activación ↑"],"municionSufijo":"medidor"}],"melee":[{"nombre":"Melee terrestre 1","dano":25,"downPower":100},{"nombre":"Melee terrestre 2","dano":25,"downPower":100},{"nombre":"Melee terrestre 3","dano":70,"downPower":500},{"nombre":"Melee aéreo","dano":60,"downPower":250,"nota":"Primer uso"}],"especial":{"titulo":"Bolsa de la Suerte de Yaoyorozu","descripcion":"Bolsa de la Suerte de Yaoyorozu: Crea la Bolsa de la Suerte de Yaoyorozu, con la que se pueden obtener objetos. Cuando un aliado quede noqueado, uno de los objetos que se pueden crear será una tarjeta de resurrección. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/momo-1.webp","modalidad":"Acción especial","pie":"Bolsa de la Suerte de Yaoyorozu","nota":"imagen sin fondo del juego","alt":"Momo usando su acción especial Bolsa de la Suerte de Yaoyorozu, imagen sin fondo del juego"}],"recarga":180,"cargas":1,"penalizacion":180,"dano":null,"downPower":null},"fuente":"https://es.ultrarumble.com/character/10?variant=1","colorSet":"#c93b32","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-agresor.webp","bando":"Héroe"},
+    "momo-cannon": {"grupo":"momo","etiqueta":"Momo","nombreFicha":"Momo Yaoyorozu","rol":"Agresor","nombreSet":"Momo Agresor","estiloNombre":"Cañón electromagnético","estilo":"Momo Agresor · Cañón electromagnético","retrato":"assets/info-personajes/retratos/momo-cannon.webp","retratoAlt":"Retrato de Momo Yaoyorozu en su estilo Cañón electromagnético","pv":300,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Cañón ametrallador estilo Yaoyorozu","descripcion":"Dispara con el arma creada en la dirección a la que apuntas. Mientras mantienes pulsado, ataca de forma continua. Si sigues disparando sin parar, lanzarás misiles que persiguen al enemigo.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-alfa.webp","modalidad":"Don α","pie":"Cañón ametrallador estilo Yaoyorozu","nota":"imagen sin fondo del juego","alt":"Momo usando Cañón ametrallador estilo Yaoyorozu, imagen sin fondo del juego"}],"golpes":[{"nombre":"Ametralladora","nota":"proyectiles repetidos mientras dura el efecto","downPower":10,"valores":[1,1,1,2,2,2,2,2,3]},{"nombre":"Misil","downPower":200,"valores":[39,40,41,42,43,44,45,46,47]}],"municion":[60,60,60,70,70,70,70,70,80],"recarga":[0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[6,6,6,6,6,6,6,6,6],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Tamaño ↑"],"municionSufijo":"medidor"},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Espada del destello elegante","descripcion":"Crea una naginata y se lanza en la dirección a la que apuntas. Corta hacia arriba al enemigo alcanzado.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-beta.webp","modalidad":"Normal","pie":"Espada del destello elegante","nota":"imagen sin fondo del juego","alt":"Momo usando Espada del destello elegante, imagen sin fondo del juego"},{"src":"assets/info-personajes/dones/momo-cannon-beta-2.webp","modalidad":"Mantener pulsado","pie":"Espada y escudo: doble vals circular","nota":"imagen sin fondo del juego","alt":"Momo usando Espada y escudo: doble vals circular, imagen sin fondo del juego"}],"golpes":[{"nombre":"Embestida","nota":"cargarla no aumenta el daño","downPower":20,"valores":[20,21,22,23,24,25,26,27,28]},{"nombre":"Corte ascendente","downPower":300,"valores":[49,50,51,52,53,54,55,56,57]},{"nombre":"Corte giratorio 1","downPower":null,"valores":[39,40,41,42,43,44,45,46,47]},{"nombre":"Corte giratorio 2","downPower":300,"valores":[49,50,51,52,53,54,55,56,57]}],"municion":[2,2,2,3,3,3,3,3,3],"recarga":[7,7,7,7,7,7,7,7,6],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[10,10,10,12,12,12,12,12,10],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Rango ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑"],"totales":[{"nombre":"Total · Embestida y corte","nombreCorto":"Total Embestida y corte","maximo":false,"nota":"Suma si todas las partes conectan al mismo enemigo","partes":[{"golpe":"Embestida"},{"golpe":"Corte ascendente"}]},{"nombre":"Total · Doble vals circular","nombreCorto":"Total Doble vals circular","maximo":false,"nota":"Suma si todas las partes conectan al mismo enemigo","partes":[{"golpe":"Embestida"},{"golpe":"Corte giratorio 1"},{"golpe":"Corte giratorio 2"}]}]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Cañón electromagnético","descripcion":"Coloca un cañón electromagnético y dispara en la dirección a la que apuntas una bala que atraviesa muros. Mientras está activo, puedes volver a pulsar el botón para disparar durante otras acciones, y mantener pulsado para volver a colocarlo en el sitio. Si tu ataque golpea a un enemigo, el cañón lo tendrá como objetivo durante un tiempo determinado. El cañón se electrifica con los ataques de un aliado Denki Kaminari, y paraliza a los enemigos alcanzados por sus balas. Si un aliado Denki Kaminari (Chispa) usa su don especial β, el rayo caerá sobre el cañón colocado.","fotos":[{"src":"assets/info-personajes/dones/momo-cannon-gamma.webp","modalidad":"Don γ","pie":"Cañón electromagnético","nota":"imagen sin fondo del juego","alt":"Momo usando Cañón electromagnético, imagen sin fondo del juego"}],"golpes":[{"nombre":"Disparo","nota":"parálisis con el cañón electrificado, sin daño extra","downPower":300,"valores":[80,81,83,85,87,89,91,93,95]}],"municion":[100,100,100,100,100,100,100,100,100],"recarga":[7,7,7,6,6,6,6,6,5],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[9,9,9,8,8,8,8,8,7],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tiempo de activación ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tiempo de activación ↑"],"municionSufijo":"medidor"}],"melee":[{"nombre":"Melee terrestre 1","dano":25,"downPower":100},{"nombre":"Melee terrestre 2","dano":25,"downPower":100},{"nombre":"Melee terrestre 3","dano":70,"downPower":500},{"nombre":"Melee aéreo","dano":60,"downPower":250,"nota":"Primer uso"}],"especial":{"titulo":"Bolsa de la Suerte de Yaoyorozu","descripcion":"Bolsa de la Suerte de Yaoyorozu: Crea la Bolsa de la Suerte de Yaoyorozu, con la que se pueden obtener objetos. Cuando un aliado quede noqueado, uno de los objetos que se pueden crear será una tarjeta de resurrección. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/momo-1.webp","modalidad":"Acción especial","pie":"Bolsa de la Suerte de Yaoyorozu","nota":"imagen sin fondo del juego","alt":"Momo usando su acción especial Bolsa de la Suerte de Yaoyorozu, imagen sin fondo del juego"}],"recarga":180,"cargas":1,"penalizacion":180,"dano":null,"downPower":null},"fuente":"https://es.ultrarumble.com/character/10?variant=1","colorSet":"#c93b32","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-agresor.webp","bando":"Héroe"},
     "tokoyami": {"grupo":"tokoyami","etiqueta":"Tokoyami","nombreFicha":"Fumikage Tokoyami","rol":"Tanque","nombreSet":"Tokoyami Tanque","estiloNombre":"Original","estilo":"Tokoyami Tanque · Original","retrato":"assets/info-personajes/retratos/tokoyami.webp","retratoAlt":"Retrato de Fumikage Tokoyami en su estilo Original","pv":300,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Ragnárok","descripcion":"Sombra Oscura se lanzará en dirección al objetivo, atravesando a los enemigos y moviéndose a lo largo de las paredes y el suelo.","fotos":[{"src":"assets/info-personajes/dones/tokoyami-alfa.webp","modalidad":"Don α","pie":"Ragnárok","nota":"imagen sin fondo del juego","alt":"Tokoyami usando Ragnárok, imagen sin fondo del juego"}],"golpes":[{"nombre":"Golpe","downPower":225,"valores":[50,52,54,55,56,57,58,59,60]}],"municion":[3,3,3,3,3,3,3,3,3],"recarga":[3,3,3,2.5,2.5,2.5,2.5,2.5,2],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[6,6,6,5,5,5,5,5,4],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑"]},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Sombra espiral de tinieblas","descripcion":"Sombra Oscura se lanzará en dirección al objetivo y, si golpea a un enemigo u obstáculo, se girará dentro de un alcance determinado y lanzará un ataque.","fotos":[{"src":"assets/info-personajes/dones/tokoyami-beta.webp","modalidad":"Don β","pie":"Sombra espiral de tinieblas","nota":"imagen sin fondo del juego","alt":"Tokoyami usando Sombra espiral de tinieblas, imagen sin fondo del juego"}],"golpes":[{"nombre":"Área de impacto · sombra girando","nota":"hasta 5 golpes","downPower":93,"valores":[16,17,18,19,20,21,22,23,24]}],"municion":[1,1,1,1,1,1,1,1,1],"recarga":[12,12,12,11,11,11,11,11,10],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[12,12,12,11,11,11,11,11,10],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑"],"totales":[{"nombre":"Total · Ataque completo","nombreCorto":"Total Ataque completo","maximo":true,"nota":"Suma máxima si conectan todos los golpes al mismo enemigo","partes":[{"golpe":"Área de impacto · sombra girando","veces":5}]}]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Escudo de sombra azabache","descripcion":"Sombra Oscura aparece y bloquea los disparos y ataques enemigos. Se podrá activar aún estando tumbado y se podrá cancelar si se vuelve a pulsar el botón o se ataca una vez más. Mantén pulsado el botón para hacer que Sombra Oscura salga en la dirección a la que apunte la cámara. Podrás hacer otras acciones mientras Sombra Oscura esté presente.","fotos":[{"src":"assets/info-personajes/dones/tokoyami-gamma.webp","modalidad":"Don γ","pie":"Escudo de sombra azabache","nota":"imagen sin fondo del juego","alt":"Tokoyami usando Escudo de sombra azabache, imagen sin fondo del juego"}],"golpes":[{"nombre":"Sin daño","downPower":null,"fijo":0,"sinDano":true}],"municion":[150,160,170,190,200,210,220,230,250],"recarga":[0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[14,14,14,13,13,13,13,13,12],"subidas":["Nivel inicial.","Resistencia ↑","Resistencia ↑","Resistencia ↑, Velocidad de recarga ↑, Tamaño ↑","Resistencia ↑","Resistencia ↑","Resistencia ↑","Resistencia ↑","Resistencia ↑, Velocidad de recarga ↑, Tamaño ↑"],"municionSufijo":"medidor"}],"melee":[{"nombre":"Melee terrestre 1","dano":10,"downPower":100},{"nombre":"Melee terrestre 2","dano":30,"downPower":100},{"nombre":"Melee terrestre 3","dano":50,"downPower":500},{"nombre":"Melee aéreo","dano":40,"downPower":100,"nota":"Primer uso"},{"nombre":"Melee terrestre 1 · Sombra Oscura","dano":10,"downPower":125,"nota":"Con Black Ankh"},{"nombre":"Melee terrestre 2 · Sombra Oscura","dano":30,"downPower":75,"nota":"Con Black Ankh"},{"nombre":"Melee terrestre 3 · Sombra Oscura","dano":50,"downPower":75,"nota":"Con Black Ankh"},{"nombre":"Melee aéreo · Sombra Oscura","dano":70,"downPower":450,"nota":"Con Black Ankh"},{"nombre":"Corte · Sombra Oscura","dano":50,"downPower":25,"nota":"Con Black Ankh"},{"nombre":"Corte aéreo · Sombra Oscura","dano":60,"downPower":200,"nota":"Con Black Ankh"},{"nombre":"Onda de choque · Sombra Oscura","dano":30,"downPower":500,"nota":"Con Black Ankh"}],"especial":{"titulo":"Black Ankh · Alas de brazos azabache","descripcion":"Black Ankh: Pulsa brevemente el botón para envolverte con Sombra Oscura. Mientras esté activo el efecto, los ataques cuerpo a cuerpo y tus movimientos se potenciarán. Pulsa de nuevo el botón o usa un don especial para cancelar la técnica. Alas de brazos azabache: Mantén pulsado el botón para saltar más alto. Puede activarse en el aire. Impúlsate en el aire para planear cuando quieras. Puede activarse mientras Black Ankh esté activo y se pueden utilizar objetos mientras se planea. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/tokoyami-1.webp","modalidad":"Acción especial","pie":"Black Ankh","nota":"imagen sin fondo del juego","alt":"Tokoyami usando su acción especial Black Ankh, imagen sin fondo del juego"},{"src":"assets/info-personajes/accion-especial/tokoyami-2.webp","modalidad":"Acción especial","pie":"Alas de brazos azabache","nota":"imagen sin fondo del juego","alt":"Tokoyami usando su acción especial Alas de brazos azabache, imagen sin fondo del juego"}],"recarga":0.2,"medidor":100,"consumo":25,"reposicion":1,"gradual":true,"penalizacion":29,"dano":null,"downPower":null,"casosEspeciales":[["Salto de Alas","50 %","por uso · forma normal"],["Salto con Black Ankh","35 %","por uso"],["Planeo","sin consumo","con esprint aéreo"]]},"fuente":"https://es.ultrarumble.com/character/11","colorSet":"#e8ae14","sobreSet":"#241a02","iconoRol":"assets/info-personajes/rol-tanque.webp","bando":"Héroe"},
     "denki": {"grupo":"denki","etiqueta":"Denki","nombreFicha":"Denki Kaminari","rol":"Agresor","nombreSet":"Denki Agresor","estiloNombre":"Original","estilo":"Denki Agresor · Original","retrato":"assets/info-personajes/retratos/denki.webp","retratoAlt":"Retrato de Denki Kaminari en su estilo Original","pv":350,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Electrobjetivo","descripcion":"Lanza una bola de electricidad que permanece en el aire durante un tiempo Las bolas se conectan entre sí mediante una corriente eléctrica, y los enemigos que entren en contacto con ellas quedan paralizados","fotos":[{"src":"assets/info-personajes/dones/denki-alfa.webp","modalidad":"Don α","pie":"Electrobjetivo","nota":"imagen sin fondo del juego","alt":"Denki usando Electrobjetivo, imagen sin fondo del juego"}],"golpes":[{"nombre":"Proyectil","nota":"parálisis","downPower":100,"valores":[54,56,58,60,62,64,66,68,70]},{"nombre":"Área de efecto · corriente entre bolas","nota":"golpes repetidos mientras dura el efecto · parálisis","downPower":90,"valores":[20,21,22,24,25,26,27,28,30]}],"municion":[7,7,7,8,8,8,8,8,9],"recarga":[1,1,1,1,1,1,1,1,1],"retraso":[2,2,2,2,2,2,2,2,2],"penalizacion":[5,5,5,5,5,5,5,5,5],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Rango de enlace ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑, Rango de enlace ↑"]},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Descarga indiscriminada de 1,3 millones de voltios","descripcion":"Emite electricidad con un largo alcance que, además, puede golpear a los enemigos a través de las paredes. Si se mantiene pulsado el botón, seguirá descargando electricidad, pero, si se agota la técnica, quedará atontado.","fotos":[{"src":"assets/info-personajes/dones/denki-beta.webp","modalidad":"Don β","pie":"Descarga indiscriminada de 1,3 millones de voltios","nota":"imagen sin fondo del juego","alt":"Denki usando Descarga indiscriminada de 1,3 millones de voltios, imagen sin fondo del juego"}],"golpes":[{"nombre":"Área de efecto · descarga","nota":"golpes repetidos mientras dura el efecto · parálisis","downPower":20,"valores":[28,30,32,34,36,38,39,41,42]},{"nombre":"Área de daño · impacto","nota":"parálisis","downPower":50,"valores":[12,13,14,15,16,17,18,19,20]}],"municion":[20,20,20,25,25,25,25,25,30],"recarga":[11,11,11,10,10,10,10,10,9],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[11,11,11,10,10,10,10,10,9],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑, Tiempo de activación ↑, Reduce el tiempo de atontamiento.","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango ↑, Tiempo de activación ↑, Reduce el tiempo de atontamiento."],"municionSufijo":"medidor"},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Pistola paralizante humana","descripcion":"Avanza hacia su objetivo rodeado de electricidad. Los enemigos golpeados por este ataque quedarán paralizados.","fotos":[{"src":"assets/info-personajes/dones/denki-gamma.webp","modalidad":"Don γ","pie":"Pistola paralizante humana","nota":"imagen sin fondo del juego","alt":"Denki usando Pistola paralizante humana, imagen sin fondo del juego"}],"golpes":[{"nombre":"Impacto","nota":"parálisis","downPower":10,"valores":[10,12,14,16,18,20,22,24,25]},{"nombre":"Golpe","nota":"parálisis","downPower":250,"valores":[80,85,90,95,97,99,100,105,110]}],"municion":[2,2,2,2,2,2,2,2,2],"recarga":[10,10,10,9,9,9,9,9,8],"retraso":[0,0,0,0,0,0,0,0,0],"penalizacion":[14,14,14,12,12,12,12,12,10],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Tamaño ↑"],"totales":[{"nombre":"Total · Ataque completo","nombreCorto":"Total Ataque completo","maximo":false,"nota":"Suma si todas las partes conectan al mismo enemigo","partes":[{"golpe":"Impacto"},{"golpe":"Golpe"}]}]}],"melee":[{"nombre":"Melee terrestre 1","dano":20,"downPower":100,"nota":"Parálisis"},{"nombre":"Melee terrestre 2","dano":10,"downPower":25,"nota":"Hasta 3 golpes · parálisis"},{"nombre":"Melee terrestre 3","dano":70,"downPower":500,"nota":"Parálisis"},{"nombre":"Melee aéreo","dano":60,"downPower":250,"nota":"Primer uso · parálisis"}],"especial":{"titulo":"Electrificación","descripcion":"Electrificación: Se envuelve en electricidad. Los enemigos alcanzados quedarán paralizados y no podrán moverse durante un período de tiempo determinado. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/denki-1.webp","modalidad":"Acción especial","pie":"Electrificación","nota":"imagen sin fondo del juego","alt":"Denki usando su acción especial Electrificación, imagen sin fondo del juego"}],"recarga":0.15,"medidor":100,"consumo":5,"reposicion":1,"gradual":true,"penalizacion":9,"golpes":[{"nombre":"Especial","nota":"parálisis","dano":20,"downPower":150}]},"fuente":"https://es.ultrarumble.com/character/7","colorSet":"#c93b32","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-agresor.webp","bando":"Héroe"},
     "denki-lightning": {"grupo":"denki","etiqueta":"Denki","nombreFicha":"Denki Kaminari","rol":"Tecnico","nombreSet":"Denki Técnico","estiloNombre":"Relámpago","estilo":"Denki Técnico · Relámpago","retrato":"assets/info-personajes/retratos/denki-lightning.webp","retratoAlt":"Retrato de Denki Kaminari en su estilo Relámpago","pv":350,"pg":250,"dones":[{"letra":"α","statDano":"atkAlfa","statRecarga":"recAlfa","tipo":"Don especial","nombre":"Electrotridente","descripcion":"Dispara balas eléctricas en forma de abanico. Si golpean a un enemigo varias veces, lo paralizarán.","fotos":[{"src":"assets/info-personajes/dones/denki-lightning-alfa.webp","modalidad":"Normal","pie":"Electrotridente","nota":"imagen sin fondo del juego","alt":"Denki usando Electrotridente, imagen sin fondo del juego"},{"src":"assets/info-personajes/dones/denki-lightning-alfa-2.webp","modalidad":"En modo de puntería","pie":"Cerradura electrónica","nota":"imagen sin fondo del juego","alt":"Denki usando Cerradura electrónica, imagen sin fondo del juego"}],"golpes":[{"nombre":"Dispersión horizontal","nota":"hasta 3 proyectiles · parálisis","downPower":84,"valores":[31,32,33,35,36,37,38,39,41]},{"nombre":"Teledirigido","nota":"hasta 6 proyectiles · máximo 3 marcados a un mismo enemigo · parálisis","downPower":55,"valores":[25,26,27,30,31,32,33,34,35]}],"municion":[7,7,7,8,8,8,8,8,9],"recarga":[2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[5,5,5,5,5,5,5,5,5],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Disparos ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Disparos ↑"],"totales":[{"nombre":"Total · Dispersión horizontal","nombreCorto":"Total Dispersión horizontal","maximo":true,"nota":"Suma máxima si conectan todos los proyectiles al mismo enemigo","partes":[{"golpe":"Dispersión horizontal","veces":3}]},{"nombre":"Total · Cerradura electrónica","nombreCorto":"Total Cerradura electrónica","maximo":true,"nota":"Máximo a un mismo enemigo: solo se le pueden marcar 3 α, así que el total suma 3 teledirigidos","partes":[{"golpe":"Teledirigido","veces":3}]}]},{"letra":"β","statDano":"atkBeta","statRecarga":"recBeta","tipo":"Don especial","nombre":"Voltio rastreador","descripcion":"Lanza un proyectil que despliega 3 minas (4 en Nv. 9) que siguen a los enemigos que se acerquen a ellas. Si un enemigo recibe algún impacto, su posición se volverá visible para ti y para tus aliados a través de las paredes.","fotos":[{"src":"assets/info-personajes/dones/denki-lightning-beta.webp","modalidad":"Don β","pie":"Voltio rastreador","nota":"imagen sin fondo del juego","alt":"Denki usando Voltio rastreador, imagen sin fondo del juego"}],"golpes":[{"nombre":"Proyectil","nota":"despliega las minas · parálisis","downPower":5,"fijo":10},{"nombre":"Mina teledirigida","unidad":"minas","nota":"despliega 3 minas (4 en Nv. 9) · parálisis","downPower":null,"downPorNivel":[80,80,80,80,80,80,80,80,60],"valores":[20,21,22,24,25,26,27,28,23]}],"municion":[2,2,2,2,2,2,2,2,2],"recarga":[8,8,8,8,8,8,8,8,8],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[11,11,11,11,11,11,11,11,11],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Tiempo de efecto ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Minas ↑, Rango ↑, Tiempo de efecto ↑"],"totales":[{"nombre":"Total · Proyectil + minas","nombreCorto":"Total proyectil + minas","maximo":true,"nota":"Máximo a un mismo enemigo: recibe el proyectil que despliega las minas y después las 3 minas en Nv. 1 a 8 y las 4 minas en Nv. 9","partes":[{"golpe":"Proyectil"},{"golpe":"Mina teledirigida","vecesPorNivel":[3,3,3,3,3,3,3,3,4]}]}]},{"letra":"γ","statDano":"atkGamma","statRecarga":"recGamma","tipo":"Don especial","nombre":"Camino relámpago","descripcion":"Se lanza hacia delante y crea una explosión eléctrica a su alrededor. Cuantas más veces impacte, más daño hará: la embestida y el área de impacto aumentan tras golpear a cada enemigo, con el escalado registrado hasta 4 enemigos siguiendo ese orden. Mantén pulsado el botón para realizar dos cargas consecutivas. Al golpear a un enemigo con la carga, podrás lanzar dos más.","fotos":[{"src":"assets/info-personajes/dones/denki-lightning-gamma.webp","modalidad":"Don γ","pie":"Camino relámpago","nota":"imagen sin fondo del juego","alt":"Denki usando Camino relámpago, imagen sin fondo del juego"}],"golpes":[{"nombre":"Embestida · 1.er enemigo","nota":"primer impacto · parálisis · sube al golpear a más enemigos, hasta 4 siguiendo ese orden","downPower":50,"valores":[50,52,54,56,57,58,59,60,62]},{"nombre":"Embestida · 2.º enemigo","nota":"tras golpear al primer enemigo · parálisis","downPower":50,"valores":[75,77,79,81,82,83,84,85,87]},{"nombre":"Embestida · 3.er enemigo","nota":"tras golpear a 2 enemigos · parálisis","downPower":50,"valores":[100,102,104,106,107,108,109,110,112]},{"nombre":"Embestida · 4.º enemigo","nota":"tras golpear a 3 enemigos · parálisis · siguiendo el patrón de +25 por enemigo","downPower":50,"valores":[125,127,129,131,132,133,134,135,137]},{"nombre":"Área de impacto · sin impactar","nota":"parálisis","downPower":167,"valores":[17,18,19,20,21,22,23,24,25]},{"nombre":"Área de impacto · tras 1 enemigo","nota":"parálisis","downPower":167,"valores":[27,28,29,30,31,32,33,34,35]},{"nombre":"Área de impacto · tras 2 enemigos","nota":"parálisis","downPower":167,"valores":[37,38,39,40,41,42,43,44,45]},{"nombre":"Área de impacto · tras 3 enemigos","nota":"parálisis","downPower":167,"valores":[47,48,49,50,51,52,53,54,55]},{"nombre":"Área de impacto · tras 4 enemigos","nota":"parálisis · siguiendo el patrón de +10 por enemigo","downPower":167,"valores":[57,58,59,60,61,62,63,64,65]}],"municion":[2,2,2,2,2,2,2,2,2],"recarga":[9,9,9,8.5,8.5,8.5,8.5,8.5,8],"retraso":[1,1,1,1,1,1,1,1,1],"penalizacion":[11,11,11,10,10,10,10,10,9],"subidas":["Nivel inicial.","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango de la carga ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑","Daño ↑, Velocidad de recarga ↑, Rango de la carga ↑"],"totales":[{"nombre":"Total · Ataque completo","nombreCorto":"Total Ataque completo","maximo":true,"nota":"Máximo a un mismo enemigo: primera embestida + las 3 áreas ya escaladas tras golpear a 1, 2 y 3 enemigos; ahí pasa de 500 de Down Power, cae y gana frames de inmunidad y el área tras 4 enemigos ya no le da a ese mismo enemigo. Escalado registrado hasta 4 enemigos siguiendo ese orden","partes":[{"golpe":"Embestida · 1.er enemigo"},{"golpe":"Área de impacto · tras 1 enemigo"},{"golpe":"Área de impacto · tras 2 enemigos"},{"golpe":"Área de impacto · tras 3 enemigos"}]}]}],"melee":[{"nombre":"Melee terrestre 1","dano":20,"downPower":100,"nota":"Parálisis"},{"nombre":"Melee terrestre 2","dano":10,"downPower":25,"nota":"Hasta 3 golpes · parálisis"},{"nombre":"Melee terrestre 3","dano":70,"downPower":500,"nota":"Parálisis"},{"nombre":"Melee aéreo","dano":60,"downPower":250,"nota":"Primer uso · parálisis"}],"especial":{"titulo":"Electrificación","descripcion":"Electrificación: Se envuelve en electricidad. Los enemigos alcanzados quedarán paralizados y no podrán moverse durante un período de tiempo determinado. Con un traje colocado, su recarga recibe el bono de Recarga Acción especial; si inflige daño, también se le aplica el bono de daño a PV/PG.","fotos":[{"src":"assets/info-personajes/accion-especial/denki-1.webp","modalidad":"Acción especial","pie":"Electrificación","nota":"imagen sin fondo del juego","alt":"Denki usando su acción especial Electrificación, imagen sin fondo del juego"}],"recarga":0.15,"medidor":100,"consumo":5,"reposicion":1,"gradual":true,"penalizacion":9,"golpes":[{"nombre":"Especial","nota":"parálisis","dano":20,"downPower":150}]},"fuente":"https://es.ultrarumble.com/character/7?variant=1","colorSet":"#7e52b8","sobreSet":"#ffffff","iconoRol":"assets/info-personajes/rol-tecnico.webp","bando":"Héroe"},
