@@ -1507,6 +1507,144 @@
   .previa-tiras .r-din{background:var(--dinamico)}
   .previa-tiras .r-tec{background:var(--tecnico)}
   .previa-tiras .r-pro{background:var(--protector)}
+
+  /* Estandartes colgando en el espacio vacío superior, a la
+     derecha para no tapar el logo: tres verticales terminados
+     en punta, sin nombres, el central ligeramente más largo y
+     al frente, después el derecho y al fondo el izquierdo.
+     Rotan con crossfade entre dos conjuntos que ocupan el
+     mismo sitio, sin saltos de layout: los personajes de la
+     temporada (orden de salida: izquierda Momo Agresora,
+     centro Jiro Tanque y derecha Denki Dinámico; personaje
+     grande y completo sobresaliendo por los lados sin
+     sobreponerse con los demás, e icono de rol sobre su
+     cabeza, detrás de él, con degradado hacia abajo) y las
+     siluetas de la siguiente temporada en orden inverso
+     (izquierda silueta 1, centro silueta 3 y derecha silueta
+     2; estandarte multicolor con los cinco colores de rol y
+     signo de interrogación blanco sobre la cabeza, detrás de
+     la silueta, desvaneciéndose hacia abajo).
+     El contenido reserva arriba el alto del estandarte
+     central para que cuelguen sin tapar la marca ni el
+     panel. */
+  .previa{--est-ancho:clamp(58px,16vw,88px);
+    --est-alto:min(236px,29dvh);
+    --est-alto-centro:min(264px,33dvh)}
+  .previa-estandartes{position:absolute;z-index:1;top:7px;
+    right:max(22px,calc((100vw - 1040px)/2 + 30px));
+    display:flex;align-items:flex-start;gap:clamp(34px,5vw,52px);
+    pointer-events:none}
+  .estandarte{position:relative;flex:none;width:var(--est-ancho);
+    height:var(--est-alto)}
+  .estandarte-centro{height:var(--est-alto-centro);z-index:3}
+  .estandarte-derecha{z-index:2}
+  .estandarte-izquierda{z-index:1}
+  /* Clavo dorado del que cuelga cada estandarte */
+  .estandarte::before{content:"";position:absolute;z-index:4;
+    top:-4px;left:50%;width:9px;height:9px;margin-left:-4.5px;
+    border-radius:50%;background:var(--acento);
+    box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .estandarte-fondo{position:absolute;inset:0;
+    background:linear-gradient(180deg,#eec33f,#9c7412);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),
+      50% 100%,0 calc(100% - 34px));
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
+  .estandarte-fondo i{position:absolute;inset:2.5px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 32px),
+      50% 100%,0 calc(100% - 32px))}
+  /* Paleta viva de rol como base de cada estandarte:
+     Momo Agresora rojo, Jiro Tanque dorado y Denki
+     Dinámico azul, avivados porque los tonos oscuros
+     anteriores se veían apagados; el degradado aclara
+     arriba y oscurece abajo, con la misma textura
+     diagonal, pero con transición suave entre tonos: las
+     franjas se desvanecen gradualmente, sin cortes duros. */
+  .estandarte-izquierda .capa-temporada .estandarte-fondo i{background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.13) 0,
+      rgba(0,0,0,.03) 5.5px,rgba(0,0,0,0) 11px,
+      rgba(0,0,0,.03) 16.5px,rgba(0,0,0,.13) 22px),
+    linear-gradient(180deg,#b8432f,#9e3524 45%,#6b2014)}
+  .estandarte-centro .capa-temporada .estandarte-fondo i{background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0,
+      rgba(0,0,0,.03) 5.5px,rgba(0,0,0,0) 11px,
+      rgba(0,0,0,.03) 16.5px,rgba(0,0,0,.12) 22px),
+    linear-gradient(180deg,#c99a22,#b08216 45%,#7d5c0d)}
+  .estandarte-derecha .capa-temporada .estandarte-fondo i{background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.13) 0,
+      rgba(0,0,0,.03) 5.5px,rgba(0,0,0,0) 11px,
+      rgba(0,0,0,.03) 16.5px,rgba(0,0,0,.13) 22px),
+    linear-gradient(180deg,#3875a6,#2d6391 45%,#1d4669)}
+  /* Icono de rol sobre la cabeza y detrás del personaje,
+     desvaneciéndose hacia abajo */
+  .estandarte-rol{position:absolute;z-index:1;top:5%;left:50%;
+    width:138%;max-width:none;transform:translateX(-50%);
+    opacity:.96;
+    -webkit-mask-image:linear-gradient(180deg,#000 52%,
+      transparent 97%);
+    mask-image:linear-gradient(180deg,#000 52%,transparent 97%)}
+  .estandarte-personaje{position:absolute;z-index:2;top:21%;
+    left:50%;width:148%;max-width:none;
+    transform:translateX(-50%);
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+  /* Rotación entre conjuntos: cada estandarte lleva dos capas
+     en el mismo sitio (temporada y siluetas) y el crossfade
+     solo cambia su opacidad, en cascada según el orden de
+     salida: primero el centro, después la derecha y al final
+     la izquierda. El guion al final de la previa alterna la
+     clase cada pocos segundos, solo con la previa visible. */
+  .estandarte-capa{position:absolute;inset:0;
+    transition:opacity 1.4s ease-in-out}
+  .estandarte-centro .estandarte-capa{transition-delay:0s}
+  .estandarte-derecha .estandarte-capa{transition-delay:.18s}
+  .estandarte-izquierda .estandarte-capa{transition-delay:.36s}
+  .capa-siluetas{opacity:0}
+  .previa-estandartes.mostrando-siluetas .capa-temporada{opacity:0}
+  .previa-estandartes.mostrando-siluetas .capa-siluetas{opacity:1}
+  @media(prefers-reduced-motion:reduce){
+    .estandarte-capa{transition:none}
+  }
+  /* Estandarte de silueta: los cinco colores de rol en franjas
+     diagonales descendentes a 45° (rojo arriba a la derecha,
+     dorado, azul, morado y verde en la punta), con degradado
+     suave entre colores y mesetas equilibradas para que se
+     aprecien los cinco pese a la silueta y la punta: el rojo
+     y el verde ocupan más recorrido del eje porque en las
+     esquinas solo se ven en triángulo. */
+  .capa-siluetas .estandarte-fondo i{background:
+    repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0,
+      rgba(0,0,0,.03) 5.5px,rgba(0,0,0,0) 11px,
+      rgba(0,0,0,.03) 16.5px,rgba(0,0,0,.12) 22px),
+    linear-gradient(225deg,
+      #b73b2b 0%,#b73b2b 15%,
+      #c28b18 23%,#c28b18 32%,
+      #2d6391 42%,#2d6391 52%,
+      #5c418c 60%,#5c418c 70%,
+      #1e7a4e 80%,#1e7a4e 100%)}
+  /* Signo de interrogación blanco sobre la cabeza, detrás de
+     la silueta y desvaneciéndose hacia abajo */
+  .estandarte-interrogante{position:absolute;z-index:1;top:2%;
+    left:50%;transform:translateX(-50%);color:#fff;
+    font-size:calc(var(--est-ancho)*.85);font-weight:900;
+    line-height:.92;text-shadow:0 3px 6px rgba(0,0,0,.35);
+    -webkit-mask-image:linear-gradient(180deg,#000 55%,
+      transparent 96%);
+    mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+  /* Silueta grande sobresaliendo por los lados, sin
+     sobreponerse con las demás */
+  .estandarte-silueta{position:absolute;z-index:2;top:14%;
+    left:50%;width:126%;max-width:none;
+    transform:translateX(-50%);
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  html.con-previa .previa-contenido{
+    padding-top:calc(var(--est-alto-centro) + 30px)}
+  @media(max-width:600px){
+    .previa{--est-ancho:58px;--est-alto:min(204px,27dvh);
+      --est-alto-centro:min(230px,30dvh)}
+    .previa-estandartes{right:18px;gap:34px}
+    .estandarte-silueta{width:142%;top:15%}
+    html.con-previa .previa-contenido{
+      padding-top:calc(var(--est-alto-centro) + 22px)}
+  }
   .previa-kicker{display:flex;align-items:center;gap:12px;margin:0;
     color:var(--acento);font-size:.98rem;font-weight:900;
     letter-spacing:.14em;text-transform:uppercase}
@@ -4302,6 +4440,57 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
   <div class="previa-roles" aria-hidden="true">
     <i class="r-agr"></i><i class="r-tan"></i><i class="r-din"></i><i class="r-tec"></i><i class="r-pro"></i>
   </div>
+  <!-- Dos conjuntos en el mismo sitio, rotando con crossfade:
+       personajes de la temporada y siluetas de la siguiente en
+       orden inverso (centro silueta 3, derecha silueta 2,
+       izquierda silueta 1) -->
+  <div class="previa-estandartes" aria-hidden="true">
+    <div class="estandarte estandarte-izquierda">
+      <div class="estandarte-capa capa-temporada">
+        <span class="estandarte-fondo"><i></i></span>
+        <img class="estandarte-rol"
+          src="assets/catalogo-especiales/roles/agresor.webp" alt="">
+        <img class="estandarte-personaje"
+          src="assets/info-personajes/retratos/momo-cannon.webp" alt="">
+      </div>
+      <div class="estandarte-capa capa-siluetas">
+        <span class="estandarte-fondo"><i></i></span>
+        <span class="estandarte-interrogante">?</span>
+        <img class="estandarte-silueta"
+          src="assets/siluetas-temporada/silueta-1.png" alt="">
+      </div>
+    </div>
+    <div class="estandarte estandarte-centro">
+      <div class="estandarte-capa capa-temporada">
+        <span class="estandarte-fondo"><i></i></span>
+        <img class="estandarte-rol"
+          src="assets/catalogo-especiales/roles/tanque.webp" alt="">
+        <img class="estandarte-personaje"
+          src="assets/info-personajes/retratos/jiro.webp" alt="">
+      </div>
+      <div class="estandarte-capa capa-siluetas">
+        <span class="estandarte-fondo"><i></i></span>
+        <span class="estandarte-interrogante">?</span>
+        <img class="estandarte-silueta"
+          src="assets/siluetas-temporada/silueta-3.png" alt="">
+      </div>
+    </div>
+    <div class="estandarte estandarte-derecha">
+      <div class="estandarte-capa capa-temporada">
+        <span class="estandarte-fondo"><i></i></span>
+        <img class="estandarte-rol"
+          src="assets/catalogo-especiales/roles/dinamico.webp" alt="">
+        <img class="estandarte-personaje"
+          src="assets/info-personajes/retratos/denki-spark.webp" alt="">
+      </div>
+      <div class="estandarte-capa capa-siluetas">
+        <span class="estandarte-fondo"><i></i></span>
+        <span class="estandarte-interrogante">?</span>
+        <img class="estandarte-silueta"
+          src="assets/siluetas-temporada/silueta-2.png" alt="">
+      </div>
+    </div>
+  </div>
   <div class="previa-contenido">
     <div class="previa-marca">
       <img class="previa-logo" src="assets/icono-comunidad.jpg"
@@ -4398,6 +4587,28 @@ try { sessionStorage.removeItem("calculadora-tuning-invitado"); } catch (e) {}
     </div>
   </div>
 </section>
+<script>
+// Rotación de los estandartes de la previa: alterna con
+// crossfade entre los personajes de la temporada y las
+// siluetas de la siguiente. Solo gira con la previa visible
+// (al entrar a la calculadora se pausa donde iba) y no gira
+// si la persona prefiere movimiento reducido.
+(function () {
+  var estandartes = document.querySelector(".previa-estandartes");
+  if (!estandartes) return;
+  if (window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  setInterval(function () {
+    if (document.hidden) return;
+    if (!document.documentElement.classList.contains("con-previa")) {
+      return;
+    }
+    estandartes.classList.toggle("mostrando-siluetas");
+  }, 6500);
+})();
+</script>
 
 <main>
   <!-- Arriba a la derecha «Ver T.U.N.I.N.G. publicados» y
